@@ -147,7 +147,3 @@ Mac layout of the buttons and is not run.
 | `linux/` | this build, `run.sh`, the jack tools, the tests, the script builder's installer |
 | `matron/src/platform/linux/` | the desktop parts of norns: the Noodles window (`sdl_window.cc`), its panes (`vpanes.cc`), the skins, the virtual grid, arc, keys and crow, the menus (`window_menu.cc`), SETUP (`settings.cc`), HARD (`hw_norns.cc`), scripts to and from a hardware norns through its maiden (`norns_files.cc`), MIDI through JACK (`device_midi_jack.inc`), the shared memory for the plugin (`remote.c`) |
 | `plugin/` | the DAW bridge (`daw_bridge.c`, `bridge_core.c`, `bridge_protocol.h`) and the plugin's side of it (`bridge_client.h`, `remote_protocol.h`, the knob strip and panels) |
-| `blocks/` | the script builder in maiden (`linux/install-blocks.sh` puts it there) |
-| `electra/` | the Electra One mod and preset |
-| `guide/` | the manual and its pictures (still the Windows edition) |
-| `vcv/` | the VCV Rack module: still Windows code |
