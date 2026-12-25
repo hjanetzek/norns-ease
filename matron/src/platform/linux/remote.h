@@ -39,6 +39,9 @@ void remote_ready(int ready);
 void remote_script(int state, const char *path, const char *real_path);
 // the screen's display list of this frame (linux/display-list.md)
 void remote_dlist(const void *data, size_t length);
+// the virtual crow: plugged, the inputs' and outputs' volts, the inputs' modes, the scope
+void remote_crow(int plugged, const double in[2], const double out[4], const char mode[2][32],
+                 const float scope_min[6][160], const float scope_max[6][160]);
 
 #ifdef __cplusplus
 }

@@ -1,8 +1,9 @@
 /*
- * headless_devices.cc: the virtual grid and arc when norns runs with no window (NORNS_HEADLESS),
- * for a host that shows them itself (zynthian's norns widget): plugged in and played through the
- * remote protocol (plugin/remote_protocol.h, UDP), their lights in the shared memory's GRID and
- * ARC blocks (remote.c). The Noodles window has its own (sdl_window.cc, vpanes.cc), with its
+ * headless_devices.cc: the virtual grid, arc and crow and the X/Y pad when norns runs with no
+ * window (NORNS_HEADLESS), for a host that shows them itself (zynthian's norns widget): plugged in
+ * and played through the remote protocol (plugin/remote_protocol.h, UDP), what they show in the
+ * shared memory's GRID, ARC and CROW blocks (remote.c); the X/Y pad's slots in the PARAMS block
+ * (SN_PARAMS asks for it). The Noodles window has its own (sdl_window.cc, vpanes.cc), with its
  * panes, the hardware norns and a real grid's mirror.
  *
  * A host keeps a device plugged by saying so again and again (SN_GRID_PLUG / SN_ARC_PLUG, n 0 or
@@ -10,6 +11,7 @@
  * count: the device stays while either wants it.
  */
 #include <pthread.h>
+#include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,7 +21,10 @@
 #include "../../../../plugin/remote_protocol.h"
 #include "device_common.h"
 #include "device_list.h"
+#include "event_types.h"
+#include "events.h"
 #include "remote.h"
+#include "vcrow_device.h"
 #include "vgrid_device.h"
 #include "vgrid_skin.h"
 
@@ -32,6 +37,15 @@ static int grid_size = 2; // vgrid_sizes: 1 8x8, 2 16x8, 3 16x16
 static uint64_t grid_until[2], arc_until[2]; // ms: each n's plug holds until then (0: not plugged)
 static double arc_turns[VARC_RINGS];
 static int arc_pushed;
+static vcrow_device_t *crow;
+static uint64_t crow_until[2];
+static double crow_in[VCROW_INPUTS]; // the inputs, as the host set them (kept over an unplug)
+
+static void run_lua(const char *line) {
+    union event_data *ev = event_data_new(EVENT_EXEC_CODE_LINE);
+    ev->exec_code_line.line = strdup(line);
+    event_post(ev);
+}
 
 static uint64_t now_ms(void) {
     struct timespec t;
@@ -61,6 +75,35 @@ static void arc_changed(void *) {
         remote_arc(&ring[0][0], intensity, arc_turns);
     }
     pthread_mutex_unlock(&lock);
+}
+
+static void crow_changed(void *) {
+    if (pthread_mutex_trylock(&lock) != 0) return;
+    if (crow) {
+        static vcrow_view_t v;
+        vcrow_view(crow, &v);
+        remote_crow(1, v.in, v.out, v.mode, v.scope_min, v.scope_max);
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+static void sync_crow(uint64_t now) {
+    const bool wanted = crow_until[0] > now || crow_until[1] > now;
+    if (!wanted && crow) {
+        dev_list_remove(DEV_TYPE_CROW, vcrow_path(crow));
+        vcrow_close(crow);
+        crow = NULL;
+        remote_crow(0, NULL, NULL, NULL, NULL, NULL);
+    } else if (wanted && !crow) {
+        // the firmware is norns' own lua/core/crow/virtual.lua, in the norns home
+        const char *home = getenv("HOME");
+        char lua_dir[600];
+        snprintf(lua_dir, sizeof lua_dir, "%s/norns/lua", home ? home : ".");
+        crow = vcrow_open(lua_dir, crow_changed, NULL);
+        if (!crow) return;
+        for (int n = 0; n < VCROW_INPUTS; n++) vcrow_set_input(crow, n, crow_in[n]);
+        dev_list_add(DEV_TYPE_CROW, vcrow_path(crow), strdup("crow (virtual)"), NULL);
+    }
 }
 
 // under lock: plugged in or out as wanted (norns lets go of a device before it goes)
@@ -132,6 +175,40 @@ static void control(int kind, int n, int value) {
             arc_news = true;
         }
         break;
+    case SN_CROW_PLUG:
+        if (n == 0 || n == 1) crow_until[n] = value ? now + PLUG_LAPSE_MS : 0;
+        sync_crow(now);
+        break;
+    case SN_CROW_IN: // millivolts
+        if (n >= 1 && n <= VCROW_INPUTS) {
+            const double v = value / 1000.0;
+            crow_in[n - 1] = v < -5 ? -5 : (v > 10 ? 10 : v);
+            if (crow) vcrow_set_input(crow, n - 1, crow_in[n - 1]);
+        }
+        break;
+    // the X/Y pad, as the window's (lua/core/menu.lua): a way moved (n 1 X, 2 Y, value 0-10000),
+    // a slot's parameter (n slot 1-6, value params' index, 0 none), how much it moves it (0-100)
+    case SN_XY: {
+        char line[48];
+        const double v = value < 0 ? 0 : value > 10000 ? 1 : value / 10000.0;
+        snprintf(line, sizeof line, n == 1 ? "_norns.xy(%.4f, nil)" : "_norns.xy(nil, %.4f)", v);
+        run_lua(line);
+        break;
+    }
+    case SN_XY_MAP:
+    case SN_XY_DEPTH: {
+        if (n < 1 || n > 6) break;
+        char line[48];
+        snprintf(line, sizeof line, kind == SN_XY_MAP ? "_norns.xy_assign(%d, %d)" : "_norns.xy_amount(%d, %d)", n, value);
+        run_lua(line);
+        break;
+    }
+    case SN_PARAMS: { // the knob list again, with the X/Y pad's slots (the PARAMS block)
+        char line[48];
+        snprintf(line, sizeof line, "_norns.knob_params(%d)", n ? n : 1);
+        run_lua(line);
+        break;
+    }
     case SN_ARC_KEY:
         if (arc && n >= 0 && n < VARC_RINGS) {
             const int bit = 1 << n, down = value != 0;
@@ -158,6 +235,7 @@ static void *lapse(void *) {
         pthread_mutex_lock(&lock);
         sync_grid(now_ms());
         sync_arc(now_ms());
+        sync_crow(now_ms());
         pthread_mutex_unlock(&lock);
         grid_changed(NULL);
         arc_changed(NULL);

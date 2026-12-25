@@ -57,6 +57,17 @@ resources). `norns-run` keeps its home in `${XDG_DATA_HOME:-~/.local/share}/norn
   init has run, running, error). `norns-shm-peek` prints both
 - the controls: norns' OSC on UDP 10111 (`/remote/key n z`, `/remote/enc n delta`, `/param/<id>
   value`), or lua on matron's websocket (ws://127.0.0.1:5555)
+- the virtual grid, arc and crow and the X/Y pad, for a host that shows them
+  (`matron/src/platform/linux/headless_devices.cc`): `sn_control_t` (`plugin/remote_protocol.h`)
+  by UDP to 10204 + 10 * instance. `SN_GRID_PLUG`, `SN_ARC_PLUG`, `SN_CROW_PLUG` n 1 value 1
+  plugs the device in and keeps it plugged while it is said again; value 0, or 3 s without it,
+  unplugs. The grid's size: `SN_GRID_PLUG` n 2, 1-3 = 8x8, 16x8, 16x16. Then `SN_GRID_KEY` (n = x
+  + 16 y), `SN_ARC_ENC` (ticks, 1024 a turn), `SN_ARC_KEY`, `SN_CROW_IN` (input 1-2, millivolts),
+  `SN_XY` (1 X, 2 Y, 0-10000), `SN_XY_MAP`, `SN_XY_DEPTH`. What they show is in the GRID, ARC and
+  CROW blocks; the pad's slots in PARAMS (`X`, `A` lines; `SN_PARAMS` asks for them again)
+- the screen as drawing commands, for a host that draws it at its own size: the DLIST block
+  ([display-list.md](display-list.md)); `share/norns/python/norns_display.py` replays it on any
+  QPainter
 
 The norns home is `../norns-home` (`NORNS_HOME=` to put it elsewhere), with the layout of
 `/home/we` on a norns: `norns` links to this repository, scripts go in `dust/code`. Logs are

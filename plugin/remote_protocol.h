@@ -78,6 +78,8 @@ enum {
     SN_XY_MAP = 17,   // n: slot 1-6, value: the parameter's number, 0: none
     SN_XY_DEPTH = 19, // n: slot 1-6, value: how much the pad moves it, 0-100 (18 is SN_FOLLOWED)
     SN_FOLLOWED = 18, // inside Noodles only: a mod's controller moved knob n (1-16), X or Y (17, 18), or an amount (19-24)
+    SN_CROW_PLUG = 20, // n 1: value 1 a host wants the virtual crow (said again and again), 0 no more
+    SN_CROW_IN = 21,   // n: input 1-2, value: its voltage in millivolts (-5000 to 10000)
 };
 
 // the computer keys of the norns window (window_keys.c), for the plugin and the module.

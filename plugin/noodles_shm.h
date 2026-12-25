@@ -57,6 +57,7 @@ extern "C" {
 #define NSHM_F_PRMV (1u << 6)
 #define NSHM_F_SCRIPT (1u << 7)
 #define NSHM_F_DLIST (1u << 8)
+#define NSHM_F_CROW (1u << 9)
 
 // header.ready
 enum { NSHM_STARTING = 0, NSHM_READY = 1, NSHM_FAILED = 2 };
@@ -69,6 +70,7 @@ enum { NSHM_STARTING = 0, NSHM_READY = 1, NSHM_FAILED = 2 };
 #define NSHM_PRMV_MAGIC 0x564d5250u   // "PRMV"
 #define NSHM_SCRIPT_MAGIC 0x50524353u // "SCRP"
 #define NSHM_DLIST_MAGIC 0x54534c44u  // "DLST"
+#define NSHM_CROW_MAGIC 0x574f5243u   // "CROW"
 
 typedef struct {
     uint32_t magic, version, size; // the block's
@@ -198,6 +200,19 @@ typedef struct {
     uint8_t buf[2][NSHM_DLIST_BYTES];
 } nshm_dlist_t;
 
+// the virtual crow (features NSHM_F_CROW, after DLIST): what the window's crow pane shows
+#define NSHM_CROW_SCOPE 160 // the last 2 s in bins of 12.5 ms
+typedef struct {
+    nshm_head_t h;                // frame: moves with every change
+    int32_t plugged;              // 0: no virtual crow
+    uint32_t reserved;
+    float in[2];                  // the inputs' voltages
+    float out[4];                 // the outputs'
+    char mode[2][32];             // what each input does ("stream 0.10", "change rising"...)
+    float scope_min[6][NSHM_CROW_SCOPE]; // inputs 1-2, outputs 1-4: each bin's lowest voltage,
+    float scope_max[6][NSHM_CROW_SCOPE]; // and its highest, oldest first
+} nshm_crow_t;
+
 typedef struct {
     nshm_header_t header;
     nshm_screen_t screen;
@@ -209,6 +224,7 @@ typedef struct {
     nshm_prmv_t prmv;     // (added: the blocks before it keep their places)
     nshm_script_t script; // (added after prmv)
     nshm_dlist_t dlist;   // (added after script)
+    nshm_crow_t crow;     // (added after dlist)
 } nshm_t;
 
 // the layout of version 1: a change here is a new version
@@ -218,14 +234,16 @@ static_assert(offsetof(nshm_t, screen) == 64 && sizeof(nshm_screen_t) == 33048, 
 static_assert(offsetof(nshm_t, prmv) == 100456 && sizeof(nshm_prmv_value_t) == 48, "version 1, then prmv");
 static_assert(offsetof(nshm_t, script) == 280712 && offsetof(nshm_t, header.ready) == 36, "prmv, then script");
 static_assert(offsetof(nshm_t, dlist) == 281760 && sizeof(nshm_dlist_t) == 262192, "script, then dlist");
-static_assert(sizeof(nshm_t) == 543952, "file");
+static_assert(offsetof(nshm_t, crow) == 543952 && sizeof(nshm_crow_t) == 7792, "dlist, then crow");
+static_assert(sizeof(nshm_t) == 551744, "file");
 #else
 _Static_assert(sizeof(nshm_header_t) == 64, "header");
 _Static_assert(offsetof(nshm_t, screen) == 64 && sizeof(nshm_screen_t) == 33048, "screen block");
 _Static_assert(offsetof(nshm_t, prmv) == 100456 && sizeof(nshm_prmv_value_t) == 48, "version 1, then prmv");
 _Static_assert(offsetof(nshm_t, script) == 280712 && offsetof(nshm_t, header.ready) == 36, "prmv, then script");
 _Static_assert(offsetof(nshm_t, dlist) == 281760 && sizeof(nshm_dlist_t) == 262192, "script, then dlist");
-_Static_assert(sizeof(nshm_t) == 543952, "file");
+_Static_assert(offsetof(nshm_t, crow) == 543952 && sizeof(nshm_crow_t) == 7792, "dlist, then crow");
+_Static_assert(sizeof(nshm_t) == 551744, "file");
 #endif
 
 static inline uint64_t nshm_now_ms(void) {

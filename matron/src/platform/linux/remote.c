@@ -129,12 +129,13 @@ static int open_file(void) {
     head(&s->prmv.h, NSHM_PRMV_MAGIC, sizeof s->prmv);
     head(&s->script.h, NSHM_SCRIPT_MAGIC, sizeof s->script);
     head(&s->dlist.h, NSHM_DLIST_MAGIC, sizeof s->dlist);
+    head(&s->crow.h, NSHM_CROW_MAGIC, sizeof s->crow);
     const char *home = getenv("HOME");
     if (home) snprintf(s->home.path, sizeof s->home.path, "%s", home);
     s->header.version = NSHM_VERSION;
     s->header.size = sizeof *s;
     s->header.features =
-        NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV | NSHM_F_SCRIPT | NSHM_F_DLIST;
+        NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV | NSHM_F_SCRIPT | NSHM_F_DLIST | NSHM_F_CROW;
     s->header.instance = (uint32_t)instance;
     s->header.instance_id = (uint32_t)(nshm_now_ms() * 2654435761u) ^ (uint32_t)getpid();
     s->header.heartbeat_ms = nshm_now_ms();
@@ -182,7 +183,7 @@ static void *listen_thread(void *arg) {
     for (;;) {
         sn_control_t c;
         ssize_t got = recv(s, &c, sizeof c, 0);
-        if (got == (ssize_t)sizeof c && c.kind >= SN_KEY && c.kind <= SN_XY_DEPTH && c.kind != SN_FOLLOWED) {
+        if (got == (ssize_t)sizeof c && c.kind >= SN_KEY && c.kind <= SN_CROW_IN && c.kind != SN_FOLLOWED) {
             if ((c.kind == SN_KEY || c.kind == SN_ENC || c.kind == SN_NUDGE) && (c.n < 1 || c.n > 3)) continue;
             on_control(c.kind, c.n, c.value);
         }
@@ -376,6 +377,30 @@ void remote_dlist(const void *data, size_t length) {
         d->which = other;
         d->h.frame++;
         __atomic_store_n(&d->seq, (s | 1u) + 1u, __ATOMIC_RELEASE);
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+void remote_crow(int plugged, const double in[2], const double out[4], const char mode[2][32],
+                 const float scope_min[6][160], const float scope_max[6][160]) {
+    pthread_mutex_lock(&lock);
+    if (shm) {
+        nshm_crow_t *c = &shm->crow;
+        nshm_write_begin(shm);
+        c->plugged = plugged;
+        for (int i = 0; i < 2; i++) c->in[i] = plugged ? (float)in[i] : 0;
+        for (int i = 0; i < 4; i++) c->out[i] = plugged ? (float)out[i] : 0;
+        if (plugged) {
+            memcpy(c->mode, mode, sizeof c->mode);
+            memcpy(c->scope_min, scope_min, sizeof c->scope_min);
+            memcpy(c->scope_max, scope_max, sizeof c->scope_max);
+        } else {
+            memset(c->mode, 0, sizeof c->mode);
+            memset(c->scope_min, 0, sizeof c->scope_min);
+            memset(c->scope_max, 0, sizeof c->scope_max);
+        }
+        c->h.frame++;
+        nshm_write_end(shm);
     }
     pthread_mutex_unlock(&lock);
 }
