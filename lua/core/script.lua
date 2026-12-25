@@ -11,6 +11,9 @@ local Script = {}
 Script.clear = function()
   print("# script clear")
   _norns.free_engine()
+  -- a load still waiting for its engine is over: its answer may never come (a script loaded
+  -- before SuperCollider was up), and a stuck flag would refuse every engine from now on
+  require('core/engine').is_loading = false
 
   if cleanup ~= nil then
     local ok, err

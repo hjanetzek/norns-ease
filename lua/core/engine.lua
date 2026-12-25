@@ -88,6 +88,7 @@ end
 -- @return - false if an engine load is already pending (nothing happens), true otherwise
 Engine.load = function(name, callback)
   if engine.is_loading then
+    print("### engine " .. tostring(name) .. " not loaded: " .. tostring(Engine.name) .. " is still loading")
     return false
   else
     if type(callback) == 'function' then
