@@ -20,7 +20,7 @@ set(T ${R}/third-party)
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
 pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET
-  lua53 cairo cairo-ft sdl2 liblo sndfile jack libudev libevdev glib-2.0 avahi-compat-libdns_sd)
+  lua53 cairo cairo-ft sdl2 liblo sndfile jack libcurl libudev libevdev glib-2.0 avahi-compat-libdns_sd)
 find_package(nng REQUIRED) # no .pc file, a CMake package
 
 foreach(sub crone/softcut/softcut-lib/src third-party/link/include third-party/lua-cjson)
@@ -92,7 +92,7 @@ list(FILTER CORE EXCLUDE REGEX "/crone/src/(cos_win|convert)")
 option(NOODLES_WINDOW "the Noodles window" ON)
 if(NOODLES_WINDOW)
   list(FILTER CORE EXCLUDE REGEX "/norns/main\\.cpp$") # noodles_main.cc instead
-  set(WINDOW_SOURCES ${L}/noodles_main.cc ${L}/sdl_window.cc ${L}/vpanes.cc ${L}/pending.cc
+  set(WINDOW_SOURCES ${L}/noodles_main.cc ${L}/sdl_window.cc ${L}/vpanes.cc ${L}/norns_files.cc
     ${L}/window_menu.cc ${L}/settings.cc ${L}/hw_norns.cc ${R}/plugin/menu.c
     ${L}/device_skin.c ${L}/skin_theme.c ${L}/window_keys.c
     ${L}/vgrid_proto.c ${L}/vgrid_skin.c ${L}/vgrid_device.c ${L}/vgrid_turn.c ${L}/varc_skin.c

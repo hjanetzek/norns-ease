@@ -20,13 +20,12 @@
 #include "jack_client.h"
 #include "grid_mirror.h"
 #include "hw_norns.h"
-#include "install_win.h"
 #include "remote.h"
 #include "../../../../plugin/drop_sample.h"
 #include "../../../../plugin/knob_params.h"
 #include "../../../../plugin/knob_menu.h"
 #include "window_menu.h"
-#include "send_win.h"
+#include "norns_files.h"
 #include "settings.h"
 #include <string>
 #include "sdl_bridge.h"
@@ -1079,9 +1078,9 @@ static void button_press(int c) {
     if (c == SKIN_SETUP) {
         settings_menu(the_window, geom.s > 0 ? geom.s : 1, [](int script, const std::string &controller) {
             if (script == 1) run_lua("_norns.send_loaded_script()");
-            if (script == 2) get_script();
+            if (script == 2) get_script(the_window, geom.s > 0 ? geom.s : 1);
             if (script == 3) hw_switch(hw_state() == HW_OFF);
-            if (script == 4) install_script();
+            if (script == 4) install_script(the_window, geom.s > 0 ? geom.s : 1);
             if (!controller.empty()) {
                 // a long bracket, so that no name needs escaping
                 run_lua(("_norns.midi_controller([==[" + controller + "]==])").c_str());

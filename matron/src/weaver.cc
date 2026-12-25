@@ -57,7 +57,7 @@
 #ifdef NOODLES_UI
 extern "C" void settings_controller_now(const char *name); // platform/linux/settings.cc
 #include "platform/linux/hw_norns.h"
-#include "platform/linux/send_win.h"
+#include "platform/linux/norns_files.h"
 #include "platform/linux/sdl_bridge.h"
 #endif
 
