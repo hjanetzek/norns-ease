@@ -162,6 +162,9 @@ Script.load = function(filename)
     path = norns.state.path
   else
     filename = string.sub(filename,1,1) == "/" and filename or _path["dust"]..filename
+    -- a script given by its real path (another home than /home/we): the names below count
+    -- from /home/we/dust/code
+    if _norns.to_virtual then filename = _norns.to_virtual(filename) end
     path, scriptname = filename:match("^(.*)/([^.]*).*$")
     name = string.sub(path, string.len(_path["code"]) + 1)
     -- append scriptname to the name if it doesn't match directory name in case multiple scripts reside in the same directory

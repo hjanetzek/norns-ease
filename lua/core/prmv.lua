@@ -139,10 +139,18 @@ end
 local clear = ParamSet.clear
 ParamSet.clear = function(self, ...)
   clear(self, ...)
-  if self == params then
-    ready = false -- a script goes; the next one's init adds its parameters
-    prmv.publish()
-  end
+  if self == params then ready = false end -- Script.clear adds norns' own again right after
+end
+
+-- a script cleared (also when none follows): norns' own parameters are back, and they are the list
+local Script = require 'core/script'
+local script_clear = Script.clear
+Script.clear = function(...)
+  local r = script_clear(...)
+  script_from = math.huge
+  ready = true
+  prmv.publish()
+  return r
 end
 
 hook.script_pre_init:register("prmv", function()
