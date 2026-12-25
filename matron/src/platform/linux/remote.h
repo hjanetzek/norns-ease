@@ -33,6 +33,10 @@ void remote_params(const char *text, size_t length);
 // the script's parameters (noodles_shm.h, PRMV): the layout, count records; one record's value
 void remote_prmv_layout(const char *text, size_t length, int count);
 void remote_prmv_value(int record, double value, const char *text);
+// norns has started (NSHM_READY) or failed to (NSHM_FAILED)
+void remote_ready(int ready);
+// the script: NSHM_SCRIPT_*, its path as norns names it and in the norns home
+void remote_script(int state, const char *path, const char *real_path);
 
 #ifdef __cplusplus
 }

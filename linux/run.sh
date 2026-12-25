@@ -10,6 +10,8 @@
 #   NORNS_HEADLESS=1   no window: the screen goes to the shared memory only (plugin/noodles_shm.h)
 #   NORNS_MIDI=virtual only norns' virtual device (matron-midi:virtual in/out), no physical ports
 #   NORNS_AUTOCONNECT=0  crone and the default routes stay off the audio interface
+#   NORNS_SCRIPT       a script to start with instead of the one of last time (its path, real
+#                      or /home/we/...)
 #   NOODLES_INSTANCE   the shared memory's instance (0)
 #
 # logs: <norns home>/norns.log, sclang.log and daw-bridge.log. SYSTEM > SLEEP stops it, RESTART

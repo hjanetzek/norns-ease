@@ -684,6 +684,17 @@ void w_init(void) {
     lua_register_norns("platform", &_platform);
     lua_register_norns("platform_factory", &_platform_factory);
     lua_register_norns("platform_shield", &_platform_shield);
+    // norns has started, the script it runs (lua/core/shm_state.lua, plugin/noodles_shm.h)
+    lua_register_norns("publish_ready", [](lua_State *l) -> int {
+        remote_ready((int)luaL_checkinteger(l, 1));
+        lua_settop(l, 0);
+        return 0;
+    });
+    lua_register_norns("publish_script", [](lua_State *l) -> int {
+        remote_script((int)luaL_checkinteger(l, 1), luaL_optstring(l, 2, ""), luaL_optstring(l, 3, ""));
+        lua_settop(l, 0);
+        return 0;
+    });
     // the parameters with their ranges and values (lua/core/prmv.lua, plugin/noodles_shm.h PRMV)
     lua_register_norns("prmv_layout", [](lua_State *l) -> int {
         size_t n;

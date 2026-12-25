@@ -84,6 +84,20 @@ state.resume = function()
   hid.update_devices()
   state.resumed = true
 
+  -- NORNS_SCRIPT (norns-run's environment): this script instead of the one of last time
+  local wanted = os.getenv("NORNS_SCRIPT")
+  if wanted and wanted ~= "" then
+    if _norns.to_virtual then wanted = _norns.to_virtual(wanted) end
+    if util.file_exists(wanted) then
+      print("NORNS_SCRIPT: " .. wanted)
+      norns.script.load(wanted)
+    else
+      norns.script.clear()
+      norns.scripterror("NORNS_SCRIPT not found: " .. wanted)
+    end
+    return
+  end
+
   -- only resume the script if we shut down cleanly
   if state.clean_shutdown and state.script ~= '' then
     -- resume last file

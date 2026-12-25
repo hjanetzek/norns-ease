@@ -25,6 +25,14 @@ int main(int argc, char **argv) {
     NSHM_READ(&r, header, h);
     printf("%s: Noodles %u, pid %u, start %08x, heartbeat %llu ms ago, features %#x\n", path, h.instance, h.pid,
            h.instance_id, (unsigned long long)(nshm_now_ms() - h.heartbeat_ms), h.features);
+    const char *ready[] = {"starting", "ready", "failed"};
+    printf("norns: %s\n", h.ready <= 2 ? ready[h.ready] : "?");
+    static nshm_script_t script;
+    if ((h.features & NSHM_F_SCRIPT) && NSHM_READ(&r, script, script)) {
+        const char *states[] = {"none", "loading", "running", "error"};
+        printf("script: %s %s (%s, frame %u)\n", script.state <= 3 ? states[script.state] : "?", script.path,
+               script.real_path, script.h.frame);
+    }
     static nshm_home_t home;
     static nshm_params_t params;
     nshm_grid_t grid;

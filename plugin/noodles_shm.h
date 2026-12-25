@@ -18,6 +18,8 @@
  *   moved within NSHM_WATCH_MS, else once a second: nobody looks.
  * - pid and heartbeat (CLOCK_MONOTONIC ms, renewed every NSHM_HEARTBEAT_MS) say Noodles runs;
  *   instance_id is new at every start, so a reader lets go of what it latched (held keys).
+ *   ready says when norns has finished starting (SuperCollider up, the last script resumed):
+ *   load a script only then. SYSTEM > RESTART makes a new file (new instance_id)
  * - controls go the other way by UDP (remote_protocol.h), on port SN_REMOTE_PORT + 10 * instance.
  */
 #pragma once
@@ -53,6 +55,10 @@ extern "C" {
 #define NSHM_F_HOME (1u << 4)
 #define NSHM_F_PARAMS (1u << 5)
 #define NSHM_F_PRMV (1u << 6)
+#define NSHM_F_SCRIPT (1u << 7)
+
+// header.ready
+enum { NSHM_STARTING = 0, NSHM_READY = 1, NSHM_FAILED = 2 };
 #define NSHM_SCREEN_MAGIC 0x4e524353u // "SCRN"
 #define NSHM_GRID_MAGIC 0x44495247u   // "GRID"
 #define NSHM_ARC_MAGIC 0x20435241u    // "ARC "
@@ -60,6 +66,7 @@ extern "C" {
 #define NSHM_HOME_MAGIC 0x454d4f48u   // "HOME"
 #define NSHM_PARAMS_MAGIC 0x4d524150u // "PARM"
 #define NSHM_PRMV_MAGIC 0x564d5250u   // "PRMV"
+#define NSHM_SCRIPT_MAGIC 0x50524353u // "SCRP"
 
 typedef struct {
     uint32_t magic, version, size; // the block's
@@ -76,7 +83,7 @@ typedef struct {
     uint32_t instance;     // NOODLES_INSTANCE
     uint32_t instance_id;  // new at every start of Noodles
     uint32_t pid;          // 0 once Noodles has stopped
-    uint32_t reserved0;
+    uint32_t ready;        // NSHM_STARTING, NSHM_READY (startup done), NSHM_FAILED (it timed out)
     uint64_t heartbeat_ms; // CLOCK_MONOTONIC
     uint32_t reserved[4];
 } nshm_header_t;
@@ -163,6 +170,17 @@ typedef struct {
     nshm_prmv_value_t values[NSHM_PRMV_MAX];
 } nshm_prmv_t;
 
+// the script norns runs (features NSHM_F_SCRIPT, after PRMV). frame moves with every load, clear
+// and change of state
+enum { NSHM_SCRIPT_NONE = 0, NSHM_SCRIPT_LOADING = 1, NSHM_SCRIPT_RUNNING = 2, NSHM_SCRIPT_ERROR = 3 };
+typedef struct {
+    nshm_head_t h;
+    uint32_t state;      // NSHM_SCRIPT_*: loading until its init has run (after its engine loaded)
+    uint32_t reserved;
+    char path[512];      // as norns names it: /home/we/dust/code/<name>/<name>.lua; "" for none
+    char real_path[512]; // the same file in the norns home
+} nshm_script_t;
+
 typedef struct {
     nshm_header_t header;
     nshm_screen_t screen;
@@ -171,7 +189,8 @@ typedef struct {
     nshm_follow_t follow;
     nshm_home_t home;
     nshm_params_t params;
-    nshm_prmv_t prmv; // (added: the blocks before it keep their places)
+    nshm_prmv_t prmv;     // (added: the blocks before it keep their places)
+    nshm_script_t script; // (added after prmv)
 } nshm_t;
 
 // the layout of version 1: a change here is a new version
@@ -179,12 +198,14 @@ typedef struct {
 static_assert(sizeof(nshm_header_t) == 64, "header");
 static_assert(offsetof(nshm_t, screen) == 64 && sizeof(nshm_screen_t) == 33048, "screen block");
 static_assert(offsetof(nshm_t, prmv) == 100456 && sizeof(nshm_prmv_value_t) == 48, "version 1, then prmv");
-static_assert(sizeof(nshm_t) == 280712, "file");
+static_assert(offsetof(nshm_t, script) == 280712 && offsetof(nshm_t, header.ready) == 36, "prmv, then script");
+static_assert(sizeof(nshm_t) == 281760, "file");
 #else
 _Static_assert(sizeof(nshm_header_t) == 64, "header");
 _Static_assert(offsetof(nshm_t, screen) == 64 && sizeof(nshm_screen_t) == 33048, "screen block");
 _Static_assert(offsetof(nshm_t, prmv) == 100456 && sizeof(nshm_prmv_value_t) == 48, "version 1, then prmv");
-_Static_assert(sizeof(nshm_t) == 280712, "file");
+_Static_assert(offsetof(nshm_t, script) == 280712 && offsetof(nshm_t, header.ready) == 36, "prmv, then script");
+_Static_assert(sizeof(nshm_t) == 281760, "file");
 #endif
 
 static inline uint64_t nshm_now_ms(void) {

@@ -51,6 +51,10 @@ resources). `norns-run` keeps its home in `${XDG_DATA_HOME:-~/.local/share}/norn
   ports stay with whoever owns them
 - `NORNS_AUTOCONNECT=0`: crone's inputs and outputs 1-2 stay unconnected (the engine routes them);
   crone to softcut and SuperCollider stays
+- `NORNS_SCRIPT=<path>`: the script to start with (instead of the one of last time)
+- in the shared memory: `header.ready` (0 starting, 1 ready, 2 failed: load scripts only once it
+  is 1) and the SCRIPT block (the running script's paths, and its state: none, loading until its
+  init has run, running, error). `norns-shm-peek` prints both
 - the controls: norns' OSC on UDP 10111 (`/remote/key n z`, `/remote/enc n delta`, `/param/<id>
   value`), or lua on matron's websocket (ws://127.0.0.1:5555)
 

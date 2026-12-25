@@ -127,12 +127,13 @@ static int open_file(void) {
     head(&s->home.h, NSHM_HOME_MAGIC, sizeof s->home);
     head(&s->params.h, NSHM_PARAMS_MAGIC, sizeof s->params);
     head(&s->prmv.h, NSHM_PRMV_MAGIC, sizeof s->prmv);
+    head(&s->script.h, NSHM_SCRIPT_MAGIC, sizeof s->script);
     const char *home = getenv("HOME");
     if (home) snprintf(s->home.path, sizeof s->home.path, "%s", home);
     s->header.version = NSHM_VERSION;
     s->header.size = sizeof *s;
     s->header.features =
-        NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV;
+        NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV | NSHM_F_SCRIPT;
     s->header.instance = (uint32_t)instance;
     s->header.instance_id = (uint32_t)(nshm_now_ms() * 2654435761u) ^ (uint32_t)getpid();
     s->header.heartbeat_ms = nshm_now_ms();
@@ -164,6 +165,7 @@ void remote_close(void) {
     pthread_mutex_unlock(&lock);
     if (!s) return;
     pthread_join(beat_thread, NULL);
+    __atomic_store_n(&s->header.ready, NSHM_STARTING, __ATOMIC_RELEASE);
     __atomic_store_n(&s->header.pid, 0, __ATOMIC_RELEASE); // readers that keep it mapped: gone
     unlink(shm_file);
     munmap(s, sizeof *s);
@@ -335,6 +337,25 @@ void remote_prmv_value(int record, double value, const char *text) {
             shm->prmv.h.frame++;
             nshm_write_end(shm);
         }
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+void remote_ready(int ready) {
+    pthread_mutex_lock(&lock);
+    if (shm) __atomic_store_n(&shm->header.ready, (uint32_t)ready, __ATOMIC_RELEASE);
+    pthread_mutex_unlock(&lock);
+}
+
+void remote_script(int state, const char *path, const char *real_path) {
+    pthread_mutex_lock(&lock);
+    if (shm) {
+        nshm_write_begin(shm);
+        shm->script.state = (uint32_t)state;
+        snprintf(shm->script.path, sizeof shm->script.path, "%s", path ? path : "");
+        snprintf(shm->script.real_path, sizeof shm->script.real_path, "%s", real_path ? real_path : "");
+        shm->script.h.frame++;
+        nshm_write_end(shm);
     }
     pthread_mutex_unlock(&lock);
 }

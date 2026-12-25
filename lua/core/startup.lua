@@ -37,6 +37,7 @@ json = _json
 
 -- load menu
 require 'core/menu'
+require 'core/shm_state' -- (after menu: it watches norns.init_done and norns.scripterror)
 
 -- wire tape callbacks to audio.tape
 _norns.tape_status = function(ps, pp, pl, rs, rp, loop)
@@ -89,9 +90,12 @@ _norns.startup_status.ok = function()
   -- report engines
   _norns.report_engines()
   wifi.init()
+  -- a host may load scripts now (plugin/noodles_shm.h header.ready)
+  if _norns.publish_ready then _norns.publish_ready(1) end
 end
 
 _norns.startup_status.timeout = function()
+  if _norns.publish_ready then _norns.publish_ready(2) end
   norns.script.clear()
   print("norns.startup_status.timeout")
   local cmd="find ~/dust -name *.sc -type f -printf '%p %f\n' | sort -k2 | uniq -f1 --all-repeated=separate"

@@ -204,6 +204,7 @@ end
 
 -- for the core: a real path as scripts know it (script.lua takes a script loaded by its real path)
 _norns.to_virtual = to_virtual
+_norns.to_real = to_real
 
 -- events from C that carry a file path, handled by lua functions defined later
 local PATH_EVENTS = {tape_play_file = true, tape_rec_file = true, file_chosen = true, file_dropped = true}
