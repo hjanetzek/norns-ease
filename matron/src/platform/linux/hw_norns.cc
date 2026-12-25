@@ -1,7 +1,8 @@
 #include "hw_norns.h"
 
-#include <windows.h>
-#include <winhttp.h>
+#include <nng/nng.h>
+#include <nng/protocol/bus0/bus.h>
+#include <nng/transport/ws/websocket.h>
 
 #include <pthread.h>
 #include <stdio.h>
@@ -26,7 +27,7 @@ void (*listener)(int state, bool failed);
 void (*painter)(const unsigned char *level);
 void (*lister)(const char *text);
 std::string knobs[22]; // under lock: what each of the 16 knobs and 6 X/Y slots has yet to send
-const DWORD KNOBS_MS = 15;
+const uint64_t KNOBS_MS = 15;
 std::map<int, std::string> moves; // MIDI that keeps changing: under lock, the newest of each
 std::set<int> sounding;           // under lock: notes on over there, channel * 128 + note
 
@@ -34,7 +35,7 @@ std::set<int> sounding;           // under lock: notes on over there, channel * 
 // has changed, a character per pixel: '0' + its level
 const size_t PIXELS = 128 * 64;
 const char MARK[] = "NOODLES:";
-const DWORD EVERY_MS = 30; // and straight after a knob or key
+const uint64_t EVERY_MS = 30; // and straight after a knob or key
 // (the table makes the text quickly: gsub looks each pixel up without calling lua)
 const char ASK[] = "do local p=screen.peek(0,0,128,64) if p~=_noodles_p then _noodles_p=p local t={} "
                    "for i=0,15 do t[string.char(i)]=string.char(48+i) end print('NOODLES:'..p:gsub('.',t)) end "
@@ -165,32 +166,39 @@ std::string midi_line(int status, int d1, int d2) {
     return text;
 }
 
-HINTERNET open_socket(HINTERNET *session, HINTERNET *connection) {
-    const wchar_t *host = _wgetenv(L"NOODLES_NORNS_HOST");
-    *session = WinHttpOpen(L"Noodles", WINHTTP_ACCESS_TYPE_NO_PROXY, NULL, NULL, 0);
-    if (!*session) return NULL;
-    WinHttpSetTimeouts(*session, 8000, 8000, 4000, 4000);
-    *connection = WinHttpConnect(*session, host ? host : L"norns.local", 5555, 0);
-    if (!*connection) return NULL;
-    HINTERNET request = WinHttpOpenRequest(*connection, L"GET", L"/", NULL, NULL, NULL, 0);
-    if (!request) return NULL;
-    HINTERNET socket = NULL;
-    if (WinHttpSetOption(request, WINHTTP_OPTION_UPGRADE_TO_WEB_SOCKET, NULL, 0) &&
-        WinHttpSendRequest(request, L"Sec-WebSocket-Protocol: bus.sp.nanomsg.org\r\n", (DWORD)-1, NULL, 0, 0, 0) &&
-        WinHttpReceiveResponse(request, NULL)) {
-        socket = WinHttpWebSocketCompleteUpgrade(request, 0);
+uint64_t now_ms(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (uint64_t)t.tv_sec * 1000u + (uint64_t)t.tv_nsec / 1000000u;
+}
+
+// matron's websocket on the hardware norns (ws-wrapper there is nng's bus protocol over a
+// websocket, "bus.sp.nanomsg.org", which nng speaks itself). NOODLES_NORNS_HOST: another host
+bool open_socket(nng_socket *sock) {
+    const char *host = getenv("NOODLES_NORNS_HOST");
+    char url[300];
+    snprintf(url, sizeof url, "ws://%s:5555/", host && *host ? host : "norns.local");
+    if (nng_bus0_open(sock) != 0) return false;
+    nng_socket_set_ms(*sock, NNG_OPT_SENDTIMEO, 4000);
+    // text frames both ways, as ws-wrapper's listener has them (binary ones close the link)
+    nng_dialer d;
+    int rv = nng_dialer_create(&d, *sock, url);
+    if (rv == 0) {
+        nng_dialer_set_bool(d, NNG_OPT_WS_SEND_TEXT, true);
+        nng_dialer_set_bool(d, NNG_OPT_WS_RECV_TEXT, true);
+        rv = nng_dialer_start(d, 0); // synchronous: fails when nobody answers
     }
-    WinHttpCloseHandle(request);
-    if (socket) {
-        // what norns prints is read and dropped, however long it stays quiet
-        DWORD never = 0;
-        WinHttpSetOption(socket, WINHTTP_OPTION_RECEIVE_TIMEOUT, &never, sizeof(never));
+    if (rv != 0) {
+        fprintf(stderr, "HARD: no norns at %s (%s)\n", url, nng_strerror(rv));
+        nng_close(*sock);
+        return false;
     }
-    return socket;
+    return true;
 }
 
 struct Link {
-    HINTERNET socket;
+    nng_socket socket;
+    bool open;
     unsigned turn;
     volatile bool closed;
 };
@@ -268,12 +276,10 @@ void lights(std::string &got, const char *mark, size_t count, uint8_t *to, void 
 
 void *drain(void *arg) {
     Link *link = (Link *)arg;
-    char buffer[2048];
     std::string got, rest, keys, rings, menu; // the same bytes, each searched for its own
-    DWORD n;
-    WINHTTP_WEB_SOCKET_BUFFER_TYPE type;
-    while (WinHttpWebSocketReceive(link->socket, buffer, sizeof(buffer), &n, &type) == NO_ERROR &&
-           type != WINHTTP_WEB_SOCKET_CLOSE_BUFFER_TYPE) {
+    char *buffer;
+    size_t n;
+    while (nng_recv(link->socket, &buffer, &n, NNG_FLAG_ALLOC) == 0) { // until closed
         got.append(buffer, n);
         rest.append(buffer, n);
         pictures(got);
@@ -284,6 +290,7 @@ void *drain(void *arg) {
         lights(menu, "NOODLEM:", 1, &shown_page, page_news);
         lights(keys, "NOODLEG:", 128, grid_lights, grid_news);
         lights(rings, "NOODLEA:", 256, arc_lights, arc_news);
+        nng_free(buffer, n);
     }
     pthread_mutex_lock(&lock);
     link->closed = true;
@@ -294,9 +301,10 @@ void *drain(void *arg) {
 
 void *run(void *arg) {
     const unsigned mine = (unsigned)(uintptr_t)arg;
-    HINTERNET session = NULL, connection = NULL;
-    Link link = {open_socket(&session, &connection), mine, false};
-    bool failed = link.socket == NULL;
+    Link link = {};
+    link.open = open_socket(&link.socket);
+    link.turn = mine;
+    bool failed = !link.open;
 
     pthread_mutex_lock(&lock);
     if (!failed && turn == mine && state == HW_CONNECTING) {
@@ -307,22 +315,22 @@ void *run(void *arg) {
         const bool reading = pthread_create(&reader, NULL, drain, &link) == 0;
         pthread_mutex_lock(&lock);
         queue.push_front("_noodles_p=nil _noodles_q=nil\n"); // the first picture comes even if it is an old one
-        ULONGLONG asked = 0, turned = 0;
+        uint64_t asked = 0, turned = 0;
         // what was queued before switching off (keys let go) still goes out
         while (turn == mine && !link.closed) {
-            if (state == HW_ON && GetTickCount64() - turned >= KNOBS_MS) {
-                for (auto &move : moves) queue.push_back(move.second), turned = GetTickCount64();
+            if (state == HW_ON && now_ms() - turned >= KNOBS_MS) {
+                for (auto &move : moves) queue.push_back(move.second), turned = now_ms();
                 moves.clear();
                 for (std::string &knob : knobs) {
                     if (knob.empty()) continue;
                     queue.push_back(knob);
                     knob.clear();
-                    turned = GetTickCount64();
+                    turned = now_ms();
                 }
             }
-            if (state == HW_ON && GetTickCount64() - asked >= EVERY_MS) {
+            if (state == HW_ON && now_ms() - asked >= EVERY_MS) {
                 queue.push_back(ASK);
-                asked = GetTickCount64();
+                asked = now_ms();
             }
             if (queue.empty()) {
                 if (state != HW_ON) break;
@@ -336,22 +344,20 @@ void *run(void *arg) {
             std::string text = queue.front();
             queue.pop_front();
             pthread_mutex_unlock(&lock);
-            const DWORD error = WinHttpWebSocketSend(link.socket, WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE,
-                                                     (void *)text.data(), (DWORD)text.size());
+            const int error = nng_send(link.socket, (void *)text.data(), text.size(), 0);
             pthread_mutex_lock(&lock);
-            if (error != NO_ERROR) {
+            if (error != 0) {
                 link.closed = true;
             }
             if (text != ASK) asked = 0; // see at once what that did
         }
         failed = link.closed && turn == mine && state == HW_ON;
         pthread_mutex_unlock(&lock);
-        WinHttpWebSocketShutdown(link.socket, WINHTTP_WEB_SOCKET_SUCCESS_CLOSE_STATUS, NULL, 0);
-        WinHttpCloseHandle(link.socket); // ends the read
+        nng_close(link.socket); // ends the read
         if (reading) pthread_join(reader, NULL);
         pthread_mutex_lock(&lock);
-    } else if (link.socket) {
-        WinHttpCloseHandle(link.socket);
+    } else if (link.open) {
+        nng_close(link.socket);
     }
     const bool gone = failed && turn == mine && state != HW_OFF;
     if (gone) {
@@ -359,8 +365,6 @@ void *run(void *arg) {
         queue.clear();
     }
     pthread_mutex_unlock(&lock);
-    if (connection) WinHttpCloseHandle(connection);
-    if (session) WinHttpCloseHandle(session);
     if (gone) tell(HW_OFF, true);
     return NULL;
 }
