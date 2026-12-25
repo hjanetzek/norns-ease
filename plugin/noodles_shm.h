@@ -52,12 +52,14 @@ extern "C" {
 #define NSHM_F_FOLLOW (1u << 3)
 #define NSHM_F_HOME (1u << 4)
 #define NSHM_F_PARAMS (1u << 5)
+#define NSHM_F_PRMV (1u << 6)
 #define NSHM_SCREEN_MAGIC 0x4e524353u // "SCRN"
 #define NSHM_GRID_MAGIC 0x44495247u   // "GRID"
 #define NSHM_ARC_MAGIC 0x20435241u    // "ARC "
 #define NSHM_FOLLOW_MAGIC 0x4c4c4f46u // "FOLL"
 #define NSHM_HOME_MAGIC 0x454d4f48u   // "HOME"
 #define NSHM_PARAMS_MAGIC 0x4d524150u // "PARM"
+#define NSHM_PRMV_MAGIC 0x564d5250u   // "PRMV"
 
 typedef struct {
     uint32_t magic, version, size; // the block's
@@ -131,6 +133,36 @@ typedef struct {
     char text[NSHM_PARAMS_TEXT];
 } nshm_params_t;
 
+// the script's parameters with their ranges and values, for a host's own controllers (zynthian):
+// added to version 1 after the blocks above (NSHM_F_PRMV says it is there).
+// layout: one line per parameter, record i = line i, fields split by tabs (names and labels have
+// no tab, newline or \x1f in them):
+//   index  id  name  group  type  min  max  default  step  options  owner
+// index: params' own (1-); id: what params:set and OSC /param/<id> take; group: the separator or
+// group it sits under; type: number option control taper binary trigger file text; min, max,
+// default, step: numbers (empty where they mean nothing; min/max can be -inf/inf, as norns' dB
+// controls have them); options: an option's labels, split by \x1f; owner: "script" or "system"
+// (norns' own: levels, reverb, clock...).
+// layout_frame moves when the layout changed (a script loaded, parameters added), values_frame
+// when any value did, a record's gen when its value did
+#define NSHM_PRMV_MAX 1024
+#define NSHM_PRMV_LAYOUT 131072
+typedef struct {
+    uint32_t gen;  // moves when this value changed
+    uint32_t pad;
+    double value;  // the raw number params:set takes (an option: its number, 1-); 0 for trigger, file, text
+    char text[32]; // params:string(), cut to fit
+} nshm_prmv_value_t;
+typedef struct {
+    nshm_head_t h;          // its frame moves with either part
+    uint32_t layout_frame;
+    uint32_t values_frame;
+    uint32_t count;         // the records (lines) there are
+    uint32_t layout_length; // of layout, without a terminating 0
+    char layout[NSHM_PRMV_LAYOUT];
+    nshm_prmv_value_t values[NSHM_PRMV_MAX];
+} nshm_prmv_t;
+
 typedef struct {
     nshm_header_t header;
     nshm_screen_t screen;
@@ -139,17 +171,20 @@ typedef struct {
     nshm_follow_t follow;
     nshm_home_t home;
     nshm_params_t params;
+    nshm_prmv_t prmv; // (added: the blocks before it keep their places)
 } nshm_t;
 
 // the layout of version 1: a change here is a new version
 #ifdef __cplusplus
 static_assert(sizeof(nshm_header_t) == 64, "header");
 static_assert(offsetof(nshm_t, screen) == 64 && sizeof(nshm_screen_t) == 33048, "screen block");
-static_assert(sizeof(nshm_t) == 100456, "file");
+static_assert(offsetof(nshm_t, prmv) == 100456 && sizeof(nshm_prmv_value_t) == 48, "version 1, then prmv");
+static_assert(sizeof(nshm_t) == 280712, "file");
 #else
 _Static_assert(sizeof(nshm_header_t) == 64, "header");
 _Static_assert(offsetof(nshm_t, screen) == 64 && sizeof(nshm_screen_t) == 33048, "screen block");
-_Static_assert(sizeof(nshm_t) == 100456, "file");
+_Static_assert(offsetof(nshm_t, prmv) == 100456 && sizeof(nshm_prmv_value_t) == 48, "version 1, then prmv");
+_Static_assert(sizeof(nshm_t) == 280712, "file");
 #endif
 
 static inline uint64_t nshm_now_ms(void) {

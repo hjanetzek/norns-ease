@@ -19,7 +19,6 @@ static void screen_shm_bind(matron_fb_t *fb, cairo_surface_t *surface);
 
 static pthread_mutex_t paint_lock = PTHREAD_MUTEX_INITIALIZER;
 static bool closed = false;
-static cairo_surface_t *source; // matron's picture (ARGB32), as bound
 
 screen_ops_t screen_shm_ops = {
     .io_ops.name = "screen:shm",
@@ -69,7 +68,6 @@ static void screen_shm_paint(matron_fb_t *fb) {
 static void screen_shm_bind(matron_fb_t *fb, cairo_surface_t *surface) {
     pthread_mutex_lock(&paint_lock);
     if (!closed) {
-        source = surface;
         cairo_set_operator(fb->cairo, CAIRO_OPERATOR_SOURCE);
         cairo_set_source_surface(fb->cairo, surface, 0, 0);
     }

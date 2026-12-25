@@ -30,6 +30,9 @@ void remote_arc(const unsigned char *level, int intensity, const double *turns);
 void remote_follow(int i, int value);
 // the script's parameters for the knobs, as lua/core/menu.lua writes noodles_params.txt
 void remote_params(const char *text, size_t length);
+// the script's parameters (noodles_shm.h, PRMV): the layout, count records; one record's value
+void remote_prmv_layout(const char *text, size_t length, int count);
+void remote_prmv_value(int record, double value, const char *text);
 
 #ifdef __cplusplus
 }

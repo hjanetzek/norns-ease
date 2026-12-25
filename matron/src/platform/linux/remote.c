@@ -126,11 +126,13 @@ static int open_file(void) {
     head(&s->follow.h, NSHM_FOLLOW_MAGIC, sizeof s->follow);
     head(&s->home.h, NSHM_HOME_MAGIC, sizeof s->home);
     head(&s->params.h, NSHM_PARAMS_MAGIC, sizeof s->params);
+    head(&s->prmv.h, NSHM_PRMV_MAGIC, sizeof s->prmv);
     const char *home = getenv("HOME");
     if (home) snprintf(s->home.path, sizeof s->home.path, "%s", home);
     s->header.version = NSHM_VERSION;
     s->header.size = sizeof *s;
-    s->header.features = NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS;
+    s->header.features =
+        NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV;
     s->header.instance = (uint32_t)instance;
     s->header.instance_id = (uint32_t)(nshm_now_ms() * 2654435761u) ^ (uint32_t)getpid();
     s->header.heartbeat_ms = nshm_now_ms();
@@ -295,6 +297,42 @@ void remote_params(const char *text, size_t length) {
             memcpy(shm->params.text, text, length);
             shm->params.length = (uint32_t)length;
             shm->params.h.frame++;
+            nshm_write_end(shm);
+        }
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+void remote_prmv_layout(const char *text, size_t length, int count) {
+    pthread_mutex_lock(&lock);
+    if (shm) {
+        if (length > sizeof shm->prmv.layout) length = sizeof shm->prmv.layout;
+        if (count > NSHM_PRMV_MAX) count = NSHM_PRMV_MAX;
+        if (count < 0) count = 0;
+        nshm_write_begin(shm);
+        memcpy(shm->prmv.layout, text, length);
+        shm->prmv.layout_length = (uint32_t)length;
+        shm->prmv.count = (uint32_t)count;
+        shm->prmv.layout_frame++;
+        shm->prmv.h.frame++;
+        nshm_write_end(shm);
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+void remote_prmv_value(int record, double value, const char *text) {
+    pthread_mutex_lock(&lock);
+    if (shm && record >= 0 && record < NSHM_PRMV_MAX) {
+        nshm_prmv_value_t *v = &shm->prmv.values[record];
+        char t[sizeof v->text];
+        snprintf(t, sizeof t, "%s", text ? text : "");
+        if (v->value != value || strcmp(v->text, t) != 0) {
+            nshm_write_begin(shm);
+            v->value = value;
+            memcpy(v->text, t, sizeof t);
+            v->gen++;
+            shm->prmv.values_frame++;
+            shm->prmv.h.frame++;
             nshm_write_end(shm);
         }
     }

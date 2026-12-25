@@ -1,11 +1,13 @@
 /*
  * shm_peek: what a running Noodles shows the DAW plugin (plugin/noodles_shm.h), for development.
- *   shm-peek [screen.png]      instance NOODLES_INSTANCE (0)
+ *   norns-shm-peek [screen.png]   instance NOODLES_INSTANCE (0)
+ *   norns-shm-peek --params       the parameters with their ranges and values (PRMV)
  * prints the header and the blocks; with a file name it shows the screen for a moment (so that
  * the pixels are current) and saves it as a PNG, 4 times its size.
  */
 #include <cairo.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "noodles_shm.h"
 
@@ -31,6 +33,24 @@ int main(int argc, char **argv) {
     if (NSHM_READ(&r, grid, grid)) printf("grid: %dx%d (frame %u)\n", grid.cols, grid.rows, grid.h.frame);
     if (NSHM_READ(&r, arc, arc)) printf("arc: %s (frame %u)\n", arc.plugged ? "plugged" : "none", arc.h.frame);
     if (NSHM_READ(&r, params, params)) printf("knob list: %u bytes (frame %u)\n", params.length, params.h.frame);
+    if (argc > 1 && strcmp(argv[1], "--params") == 0) {
+        static nshm_prmv_t pv;
+        if (!(h.features & NSHM_F_PRMV) || !NSHM_READ(&r, prmv, pv)) {
+            printf("no parameters block\n");
+            return 1;
+        }
+        printf("parameters: %u (layout frame %u, values frame %u)\n", pv.count, pv.layout_frame, pv.values_frame);
+        pv.layout[pv.layout_length < sizeof pv.layout ? pv.layout_length : sizeof pv.layout - 1] = 0;
+        char *line = pv.layout;
+        for (uint32_t i = 0; i < pv.count && line && *line; i++) {
+            char *end = strchr(line, '\n');
+            if (end) *end = 0;
+            for (char *c = line; *c; c++) if (*c == 0x1f) *c = '|'; // the option labels, readable
+            printf("%3u  %-60.60s  = %g  \"%s\"  (gen %u)\n", i, line, pv.values[i].value, pv.values[i].text, pv.values[i].gen);
+            line = end ? end + 1 : NULL;
+        }
+        return 0;
+    }
     if (argc > 1) {
         for (int i = 0; i < 6; i++) { // shown for 300 ms: Noodles sends the newest pixels
             nshm_reader_show(&r);

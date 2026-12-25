@@ -30,6 +30,7 @@ controlspec = require 'core/controlspec'
 paramset = require 'core/paramset'
 params = paramset.new()
 norns.pmap = require 'core/pmap'
+require 'core/prmv' -- the parameters for a host's controllers (plugin/noodles_shm.h)
 
 -- embedded global modules
 json = _json
