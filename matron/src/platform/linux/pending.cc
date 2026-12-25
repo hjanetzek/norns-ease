@@ -1,7 +1,7 @@
 /*
  * pending.cc: stand-ins for the parts of the Noodles window still written for Windows, until
- * they are ported: HARD (hw_norns.cc), the SETUP menu (settings_win.cc), sending and getting
- * scripts (send_win.cc) and installing one from a link (install_win.cc). each says so once.
+ * they are ported: HARD (hw_norns.cc), sending and getting scripts (send_win.cc) and installing
+ * one from a link (install_win.cc). each says so.
  */
 #include <stdio.h>
 
@@ -10,7 +10,6 @@
 #include "hw_norns.h"
 #include "install_win.h"
 #include "send_win.h"
-#include "settings_win.h"
 
 static void not_yet(const char *what) {
     fprintf(stderr, "noodles: %s is not ported to Linux yet\n", what);
@@ -44,11 +43,6 @@ void hw_grid_key(int, int, int) {}
 void hw_arc_turn(int, int) {}
 void hw_arc_key(int, int) {}
 
-bool settings_menu(SDL_Window *, std::string *, int *) {
-    not_yet("the SETUP menu");
-    return false;
-}
-extern "C" void settings_controller_now(const char *) {}
 
 extern "C" void send_script(const char *) { not_yet("sending a script to norns"); }
 extern "C" void get_script(void) { not_yet("getting a script from norns"); }

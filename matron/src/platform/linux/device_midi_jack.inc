@@ -336,6 +336,20 @@ ssize_t dev_midi_send(void *self, uint8_t *data, size_t n) {
     return (ssize_t)n;
 }
 
+size_t midi_jack_input_names(char *out, size_t size) {
+    std::vector<std::string> names;
+    {
+        std::lock_guard<std::mutex> g(found_lock);
+        for (auto &f : mj_found)
+            if (!f.second.capture.empty()) names.push_back(f.second.name);
+    }
+    std::sort(names.begin(), names.end());
+    std::string all;
+    for (auto &n : names) all += n + "\n";
+    if (size) snprintf(out, size, "%s", all.c_str());
+    return all.size();
+}
+
 void midi_jack_inject(const char *path, const uint8_t *data, size_t n) {
     std::lock_guard<std::mutex> g(found_lock);
     auto it = mj_internal.find(path);

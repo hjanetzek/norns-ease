@@ -93,7 +93,7 @@ option(NOODLES_WINDOW "the Noodles window" ON)
 if(NOODLES_WINDOW)
   list(FILTER CORE EXCLUDE REGEX "/norns/main\\.cpp$") # noodles_main.cc instead
   set(WINDOW_SOURCES ${L}/noodles_main.cc ${L}/sdl_window.cc ${L}/vpanes.cc ${L}/pending.cc
-    ${L}/window_menu.cc ${R}/plugin/menu.c
+    ${L}/window_menu.cc ${L}/settings.cc ${R}/plugin/menu.c
     ${L}/device_skin.c ${L}/skin_theme.c ${L}/window_keys.c
     ${L}/vgrid_proto.c ${L}/vgrid_skin.c ${L}/vgrid_device.c ${L}/vgrid_turn.c ${L}/varc_skin.c
     ${L}/vkeys_skin.c ${L}/vcrow_skin.c ${L}/vcrow_sim.c ${L}/vcrow_device.c)

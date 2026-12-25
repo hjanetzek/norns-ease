@@ -33,6 +33,7 @@ extern const char **jack_client_get_input_ports();
 extern const char **jack_client_get_output_ports();
 extern const char **jack_client_get_port_connections(const char *port_name);
 extern const char **jack_client_get_physical_ports(bool capture);
+extern uint32_t jack_client_get_buffer_size();
 extern void jack_client_free_port_list(const char **list);
 extern bool jack_client_connect(const char *source_name, const char *destination_name);
 extern bool jack_client_disconnect(const char *source_name, const char *destination_name);

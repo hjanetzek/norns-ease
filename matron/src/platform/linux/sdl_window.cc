@@ -27,7 +27,7 @@
 #include "../../../../plugin/knob_menu.h"
 #include "window_menu.h"
 #include "send_win.h"
-#include "settings_win.h"
+#include "settings.h"
 #include <string>
 #include "sdl_bridge.h"
 #include "vgrid_skin.h"
@@ -1077,23 +1077,16 @@ static void button_down(int x, int y, int clicks) {
 // the buttons that act on a click, here and in the plugin's window
 static void button_press(int c) {
     if (c == SKIN_SETUP) {
-        std::string controller;
-        int script = 0;
-        const bool restart = settings_menu(the_window, &controller, &script);
-        if (script == 1) run_lua("_norns.send_loaded_script()");
-        if (script == 2) get_script();
-        if (script == 3) hw_switch(hw_state() == HW_OFF);
-        if (script == 4) install_script();
-        if (!controller.empty()) {
-            // a long bracket, so that no name needs escaping
-            run_lua(("_norns.midi_controller([==[" + controller + "]==])").c_str());
-        }
-        if (restart) {
-            SDL_Event quit; // the launcher starts Noodles again
-            SDL_zero(quit);
-            quit.type = SDL_QUIT;
-            SDL_PushEvent(&quit);
-        }
+        settings_menu(the_window, geom.s > 0 ? geom.s : 1, [](int script, const std::string &controller) {
+            if (script == 1) run_lua("_norns.send_loaded_script()");
+            if (script == 2) get_script();
+            if (script == 3) hw_switch(hw_state() == HW_OFF);
+            if (script == 4) install_script();
+            if (!controller.empty()) {
+                // a long bracket, so that no name needs escaping
+                run_lua(("_norns.midi_controller([==[" + controller + "]==])").c_str());
+            }
+        });
     } else if (c == SKIN_HARD) {
         hw_switch(hw_state() == HW_OFF);
     } else if (c == SKIN_MUTE) {

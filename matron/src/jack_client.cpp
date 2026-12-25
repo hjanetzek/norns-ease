@@ -92,6 +92,10 @@ const char **jack_client_get_output_ports() {
     return jack_get_ports(jack_client, NULL, NULL, JackPortIsOutput);
 }
 
+uint32_t jack_client_get_buffer_size() {
+    return jack_client ? jack_get_buffer_size(jack_client) : 0;
+}
+
 // the interface's audio ports in JACK's order: capture (inputs) or playback (outputs). jackd
 // names them system:capture_N, PipeWire after the device ("Scarlett 18i20 ...:capture_AUX0")
 const char **jack_client_get_physical_ports(bool capture) {

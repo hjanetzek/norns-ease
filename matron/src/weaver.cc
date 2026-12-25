@@ -55,7 +55,7 @@
 #include "platform/linux/remote.h"
 
 #ifdef NOODLES_UI
-extern "C" void settings_controller_now(const char *name); // platform/linux/settings_win.cc
+extern "C" void settings_controller_now(const char *name); // platform/linux/settings.cc
 #include "platform/linux/hw_norns.h"
 #include "platform/linux/send_win.h"
 #include "platform/linux/sdl_bridge.h"
