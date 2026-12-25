@@ -37,6 +37,8 @@ void remote_prmv_value(int record, double value, const char *text);
 void remote_ready(int ready);
 // the script: NSHM_SCRIPT_*, its path as norns names it and in the norns home
 void remote_script(int state, const char *path, const char *real_path);
+// the screen's display list of this frame (linux/display-list.md)
+void remote_dlist(const void *data, size_t length);
 
 #ifdef __cplusplus
 }

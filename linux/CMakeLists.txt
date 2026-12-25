@@ -104,7 +104,7 @@ add_executable(norns
   ${M}/device/device.cc ${M}/device/device_list.cc ${M}/device/device_midi.cc ${M}/device/device_monome.cc
   ${M}/device/device_hid.cc ${M}/device/device_serial.cc ${M}/device/device_crow.cc ${M}/device/device_monitor.cc
   ${M}/hardware/input.cc ${M}/hardware/io.cc ${M}/hardware/platform.cc ${M}/hardware/screen.cc
-  ${M}/hardware/stat.cc ${M}/hardware/screen/sdl.cc ${M}/hardware/screen/shm.cc ${M}/hardware/input/sdl.cc
+  ${M}/hardware/stat.cc ${M}/hardware/screen/sdl.cc ${M}/hardware/screen/shm.cc ${M}/hardware/screen_dlist.cc ${M}/hardware/input/sdl.cc
   # no pi hardware on a PC: battery, i2c and the oled do nothing
   ${L}/hardware_null.cc
   # what the DAW plugin sees of norns (plugin/noodles_shm.h)
@@ -176,6 +176,11 @@ add_custom_target(tests DEPENDS shm-test bridge-core-test device-skin-test vgrid
 add_test(NAME vgrid COMMAND vgrid-test)
 add_test(NAME vcrow COMMAND vcrow-test WORKING_DIRECTORY ${R})
 add_test(NAME window-keys COMMAND window-keys-test)
+# the display list's Python replayer against a frame matron recorded
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  add_test(NAME display-list COMMAND ${Python3_EXECUTABLE} linux/tests/display_list_test.py WORKING_DIRECTORY ${R})
+endif()
 # the lua core's scenarios, with the system's lua 5.3
 find_program(LUA53 NAMES lua5.3 lua53)
 if(LUA53)
@@ -199,5 +204,6 @@ install(TARGETS jack_connect jack_disconnect jack_lsp RUNTIME DESTINATION ${NORN
 install(TARGETS norns-shm-peek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY ${R}/lua ${R}/sc ${R}/resources DESTINATION ${NORNS_SHARE})
 install(FILES ${R}/update/version.txt DESTINATION ${NORNS_SHARE}/update)
+install(FILES ${R}/linux/python/norns_display.py DESTINATION ${NORNS_SHARE}/python)
 configure_file(${R}/linux/run.sh ${CMAKE_BINARY_DIR}/norns-run @ONLY)
 install(PROGRAMS ${CMAKE_BINARY_DIR}/norns-run DESTINATION ${CMAKE_INSTALL_BINDIR})

@@ -56,6 +56,7 @@ extern "C" {
 #define NSHM_F_PARAMS (1u << 5)
 #define NSHM_F_PRMV (1u << 6)
 #define NSHM_F_SCRIPT (1u << 7)
+#define NSHM_F_DLIST (1u << 8)
 
 // header.ready
 enum { NSHM_STARTING = 0, NSHM_READY = 1, NSHM_FAILED = 2 };
@@ -67,6 +68,7 @@ enum { NSHM_STARTING = 0, NSHM_READY = 1, NSHM_FAILED = 2 };
 #define NSHM_PARAMS_MAGIC 0x4d524150u // "PARM"
 #define NSHM_PRMV_MAGIC 0x564d5250u   // "PRMV"
 #define NSHM_SCRIPT_MAGIC 0x50524353u // "SCRP"
+#define NSHM_DLIST_MAGIC 0x54534c44u  // "DLST"
 
 typedef struct {
     uint32_t magic, version, size; // the block's
@@ -181,6 +183,21 @@ typedef struct {
     char real_path[512]; // the same file in the norns home
 } nshm_script_t;
 
+// the screen as a display list (linux/display-list.md), double-buffered with a sequence word of its
+// own (features NSHM_F_DLIST, after SCRIPT): the writer fills buf[!which], then flips which
+// between two increments of seq. a reader reads seq (even), which and length[which], copies
+// buf[which], and keeps the copy if seq has not moved. a frame at every screen.update()
+#define NSHM_DLIST_BYTES 131072
+typedef struct {
+    nshm_head_t h;          // frame: moves with every frame
+    uint32_t seq;
+    uint32_t which;         // the newest frame's buffer, 0 or 1
+    uint32_t length[2];     // bytes of each buffer's frame
+    uint32_t generation[2]; // each buffer's frame number (counts up)
+    uint32_t reserved[2];
+    uint8_t buf[2][NSHM_DLIST_BYTES];
+} nshm_dlist_t;
+
 typedef struct {
     nshm_header_t header;
     nshm_screen_t screen;
@@ -191,6 +208,7 @@ typedef struct {
     nshm_params_t params;
     nshm_prmv_t prmv;     // (added: the blocks before it keep their places)
     nshm_script_t script; // (added after prmv)
+    nshm_dlist_t dlist;   // (added after script)
 } nshm_t;
 
 // the layout of version 1: a change here is a new version
@@ -199,13 +217,15 @@ static_assert(sizeof(nshm_header_t) == 64, "header");
 static_assert(offsetof(nshm_t, screen) == 64 && sizeof(nshm_screen_t) == 33048, "screen block");
 static_assert(offsetof(nshm_t, prmv) == 100456 && sizeof(nshm_prmv_value_t) == 48, "version 1, then prmv");
 static_assert(offsetof(nshm_t, script) == 280712 && offsetof(nshm_t, header.ready) == 36, "prmv, then script");
-static_assert(sizeof(nshm_t) == 281760, "file");
+static_assert(offsetof(nshm_t, dlist) == 281760 && sizeof(nshm_dlist_t) == 262192, "script, then dlist");
+static_assert(sizeof(nshm_t) == 543952, "file");
 #else
 _Static_assert(sizeof(nshm_header_t) == 64, "header");
 _Static_assert(offsetof(nshm_t, screen) == 64 && sizeof(nshm_screen_t) == 33048, "screen block");
 _Static_assert(offsetof(nshm_t, prmv) == 100456 && sizeof(nshm_prmv_value_t) == 48, "version 1, then prmv");
 _Static_assert(offsetof(nshm_t, script) == 280712 && offsetof(nshm_t, header.ready) == 36, "prmv, then script");
-_Static_assert(sizeof(nshm_t) == 281760, "file");
+_Static_assert(offsetof(nshm_t, dlist) == 281760 && sizeof(nshm_dlist_t) == 262192, "script, then dlist");
+_Static_assert(sizeof(nshm_t) == 543952, "file");
 #endif
 
 static inline uint64_t nshm_now_ms(void) {
@@ -346,6 +366,29 @@ static inline int nshm_read(const nshm_reader_t *r, size_t offset, size_t size, 
 }
 
 #define NSHM_READ(r, member, out) nshm_read((r), offsetof(nshm_t, member), sizeof((out)), &(out))
+
+// the newest display list into out (cap bytes): its length, 0 if there is none or it did not fit;
+// *generation its frame number
+static inline size_t nshm_read_dlist(const nshm_reader_t *r, void *out, size_t cap, uint32_t *generation) {
+    if (!r->map || !(r->map->header.features & NSHM_F_DLIST)) return 0;
+    const nshm_dlist_t *d = &r->map->dlist;
+    for (int tries = 0; tries < 1000; tries++) {
+        uint32_t s1 = __atomic_load_n(&d->seq, __ATOMIC_ACQUIRE);
+        if (s1 & 1u) {
+            sched_yield();
+            continue;
+        }
+        uint32_t w = d->which & 1u, len = d->length[w], gen = d->generation[w];
+        if (len > NSHM_DLIST_BYTES || len > cap) return 0;
+        memcpy(out, d->buf[w], len);
+        __atomic_thread_fence(__ATOMIC_ACQUIRE);
+        if (__atomic_load_n(&d->seq, __ATOMIC_RELAXED) == s1) {
+            if (generation) *generation = gen;
+            return len;
+        }
+    }
+    return 0;
+}
 
 // this reader shows the screen: call it at least once a second while it does
 static inline void nshm_reader_show(nshm_reader_t *r) {

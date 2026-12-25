@@ -128,12 +128,13 @@ static int open_file(void) {
     head(&s->params.h, NSHM_PARAMS_MAGIC, sizeof s->params);
     head(&s->prmv.h, NSHM_PRMV_MAGIC, sizeof s->prmv);
     head(&s->script.h, NSHM_SCRIPT_MAGIC, sizeof s->script);
+    head(&s->dlist.h, NSHM_DLIST_MAGIC, sizeof s->dlist);
     const char *home = getenv("HOME");
     if (home) snprintf(s->home.path, sizeof s->home.path, "%s", home);
     s->header.version = NSHM_VERSION;
     s->header.size = sizeof *s;
     s->header.features =
-        NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV | NSHM_F_SCRIPT;
+        NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV | NSHM_F_SCRIPT | NSHM_F_DLIST;
     s->header.instance = (uint32_t)instance;
     s->header.instance_id = (uint32_t)(nshm_now_ms() * 2654435761u) ^ (uint32_t)getpid();
     s->header.heartbeat_ms = nshm_now_ms();
@@ -356,6 +357,25 @@ void remote_script(int state, const char *path, const char *real_path) {
         snprintf(shm->script.real_path, sizeof shm->script.real_path, "%s", real_path ? real_path : "");
         shm->script.h.frame++;
         nshm_write_end(shm);
+    }
+    pthread_mutex_unlock(&lock);
+}
+
+void remote_dlist(const void *data, size_t length) {
+    pthread_mutex_lock(&lock);
+    if (shm && length <= NSHM_DLIST_BYTES) {
+        nshm_dlist_t *d = &shm->dlist;
+        uint32_t other = (d->which & 1u) ^ 1u;
+        memcpy(d->buf[other], data, length); // readers copy the other buffer meanwhile
+        uint32_t gen = d->generation[d->which & 1u] + 1;
+        uint32_t s = __atomic_load_n(&d->seq, __ATOMIC_RELAXED);
+        __atomic_store_n(&d->seq, s | 1u, __ATOMIC_RELAXED);
+        __atomic_thread_fence(__ATOMIC_SEQ_CST);
+        d->length[other] = (uint32_t)length;
+        d->generation[other] = gen;
+        d->which = other;
+        d->h.frame++;
+        __atomic_store_n(&d->seq, (s | 1u) + 1u, __ATOMIC_RELEASE);
     }
     pthread_mutex_unlock(&lock);
 }

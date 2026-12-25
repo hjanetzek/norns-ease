@@ -7,6 +7,8 @@
 #include <assert.h>
 #include <cairo-ft.h>
 #include <cairo.h>
+
+#include <vector>
 #include <fcntl.h>
 #include <linux/fb.h>
 #include <math.h>
@@ -65,6 +67,8 @@ static cairo_operator_t ops[NUM_OPS] = {
     CAIRO_OPERATOR_HSL_COLOR,
     CAIRO_OPERATOR_HSL_LUMINOSITY};
 
+#include "hardware/screen_dlist.h"
+
 static cairo_surface_t *surface;
 static cairo_surface_t *image;
 static cairo_t *cr;
@@ -77,6 +81,20 @@ static FT_Error status;
 static FT_Face face[NUM_FONTS];
 
 static void init_font_faces(void);
+
+// the display list (screen_dlist.h) records what is drawn on the screen itself, not into an
+// image. cairo keeps the level and the face only as a colour and a font: kept here for it, with
+// a stack for save and restore
+#define REC (cr == cr_primary)
+struct shadow_state {
+    int level, face;
+};
+static shadow_state shadow = {0, 0};
+static std::vector<shadow_state> shadow_stack;
+
+static int is_bitmap_face(int i) {
+    return strncmp(font_path[i], "bmp/", 4) == 0;
+}
 
 //---------------------------------------
 //--- extern function definitions
@@ -118,7 +136,13 @@ static void show_text(const char *s) {
         cairo_device_to_user(cr, &x, &y);
         cairo_move_to(cr, x, y);
     }
+    if (REC) dl_text(cr, s, shadow.face, font_path[shadow.face], is_bitmap_face(shadow.face));
     cairo_show_text(cr, s);
+    if (REC && cairo_has_current_point(cr)) { // where the text ended: a path goes on from there
+        double v[2];
+        cairo_get_current_point(cr, &v[0], &v[1]);
+        dl_floats(DL_MOVE, v, 2);
+    }
 }
 
 //-----------------
@@ -303,6 +327,7 @@ void screen_deinit(void) {
 }
 
 void screen_update(void) {
+    dl_publish(surface);
 
 #ifdef NORNS_DESKTOP
     matron_io_t *io;
@@ -322,20 +347,38 @@ void screen_update(void) {
 
 void screen_save(void) {
     cairo_save(cr);
+    if (REC) {
+        shadow_stack.push_back(shadow);
+        dl_op(DL_SAVE);
+    }
 }
 
 void screen_restore(void) {
     cairo_restore(cr);
+    if (REC) {
+        if (!shadow_stack.empty()) {
+            shadow = shadow_stack.back();
+            shadow_stack.pop_back();
+        }
+        dl_op(DL_RESTORE);
+    }
 }
 
 void screen_font_face(int i) {
     if ((i >= 0) && (i < NUM_FONTS)) {
         cairo_set_font_face(cr, ct[i]);
+        if (REC) {
+            shadow.face = i;
+            cairo_matrix_t fm;
+            cairo_get_font_matrix(cr, &fm);
+            dl_font(i, fm.yy);
+        }
     }
 }
 
 void screen_font_size(double z) {
     cairo_set_font_size(cr, z);
+    if (REC) dl_font(shadow.face, z);
 }
 
 void screen_aa(int s) {
@@ -349,6 +392,7 @@ void screen_aa(int s) {
     }
     cairo_set_font_options(cr, font_options);
     cairo_font_options_destroy(font_options);
+    if (REC) dl_u32(DL_ANTIALIAS, s == 0 ? 0 : 1);
 }
 
 void screen_brightness(int v) {
@@ -392,10 +436,15 @@ void screen_invert(int inverted) {
 void screen_level(int z) {
     z = z < 0 ? 0 : (z > 15 ? 15 : z);
     cairo_set_source_rgb(cr, c[z], c[z], c[z]);
+    if (REC) {
+        shadow.level = z;
+        dl_u32(DL_LEVEL, (uint32_t)z);
+    }
 }
 
 void screen_line_width(double w) {
     cairo_set_line_width(cr, w);
+    if (REC) dl_floats(DL_LINE_WIDTH, &w, 1);
 }
 
 void screen_line_cap(const char *style) {
@@ -406,6 +455,7 @@ void screen_line_cap(const char *style) {
     } else {
         cairo_set_line_cap(cr, CAIRO_LINE_CAP_BUTT);
     }
+    if (REC) dl_u32(DL_LINE_CAP, (uint32_t)cairo_get_line_cap(cr));
 }
 
 void screen_line_join(const char *style) {
@@ -416,54 +466,90 @@ void screen_line_join(const char *style) {
     } else {
         cairo_set_line_join(cr, CAIRO_LINE_JOIN_MITER);
     }
+    if (REC) dl_u32(DL_LINE_JOIN, (uint32_t)cairo_get_line_join(cr));
 }
 
 void screen_miter_limit(double limit) {
     cairo_set_miter_limit(cr, limit);
+    if (REC) dl_floats(DL_MITER_LIMIT, &limit, 1);
+}
+
+// the current point, as an absolute op (the relative ones are recorded so)
+static void record_point(int code) {
+    if (!REC || !cairo_has_current_point(cr)) return;
+    double v[2];
+    cairo_get_current_point(cr, &v[0], &v[1]);
+    dl_floats(code, v, 2);
 }
 
 void screen_move(double x, double y) {
     cairo_move_to(cr, x, y);
+    record_point(DL_MOVE);
 }
 
 void screen_line(double x, double y) {
     cairo_line_to(cr, x, y);
+    record_point(DL_LINE);
 }
 
 void screen_line_rel(double x, double y) {
     cairo_rel_line_to(cr, x, y);
+    record_point(DL_LINE);
 }
 
 void screen_move_rel(double x, double y) {
     cairo_rel_move_to(cr, x, y);
+    record_point(DL_MOVE);
 }
 
 void screen_curve(double x1, double y1, double x2, double y2, double x3, double y3) {
     cairo_curve_to(cr, x1, y1, x2, y2, x3, y3);
+    if (REC) {
+        double v[6] = {x1, y1, x2, y2, x3, y3};
+        dl_floats(DL_CURVE, v, 6);
+    }
 }
 
 void screen_curve_rel(double dx1, double dy1, double dx2, double dy2, double dx3, double dy3) {
+    double x = 0, y = 0;
+    const bool had = cairo_has_current_point(cr);
+    if (had) cairo_get_current_point(cr, &x, &y);
     cairo_rel_curve_to(cr, dx1, dy1, dx2, dy2, dx3, dy3);
+    if (REC && had) {
+        double v[6] = {x + dx1, y + dy1, x + dx2, y + dy2, x + dx3, y + dy3};
+        dl_floats(DL_CURVE, v, 6);
+    }
 }
 
 void screen_arc(double x, double y, double r, double a1, double a2) {
     cairo_arc(cr, x, y, r, a1, a2);
+    if (REC) {
+        double v[5] = {x, y, r, a1, a2};
+        dl_floats(DL_ARC, v, 5);
+    }
 }
 
 void screen_rect(double x, double y, double w, double h) {
     cairo_rectangle(cr, x, y, w, h);
+    if (REC) {
+        double v[4] = {x, y, w, h};
+        dl_floats(DL_RECT, v, 4);
+    }
 }
 
 void screen_close_path(void) {
     cairo_close_path(cr);
+    if (REC) dl_op(DL_CLOSE);
 }
 
 void screen_stroke(void) {
     cairo_stroke(cr);
+    if (REC) dl_op(DL_STROKE);
 }
 
 void screen_fill(void) {
     cairo_fill(cr);
+    if (REC) dl_op(DL_FILL);
 }
 
 void screen_text(const char *s) {
@@ -475,6 +561,7 @@ void screen_clear(void) {
     cairo_paint(cr);
     cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
     surface_may_have_color = false;
+    if (REC) dl_clear(cr, shadow.level, shadow.face);
 }
 
 void screen_text_extents(const char *s) {
@@ -545,6 +632,7 @@ void screen_display_png(const char *filename, double x, double y) {
     img_w = cairo_image_surface_get_width(image);
     img_h = cairo_image_surface_get_height(image);
 
+    if (REC) dl_spoil(); // an image: the frame goes as a bitmap
     cairo_save(cr);
     cairo_set_source_surface(cr, image, x, y);
     cairo_rectangle(cr, x, y, img_w, img_h);
@@ -601,19 +689,27 @@ void screen_poke(int x, int y, int w, int h, unsigned char *buf) {
         }
     }
     cairo_surface_mark_dirty(surface);
+    if (REC) dl_pixels(surface, x, y, w, h);
 }
 
 void screen_rotate(double r) {
     cairo_rotate(cr, r);
+    if (REC) dl_matrix(cr);
 }
 
 void screen_translate(double x, double y) {
     cairo_translate(cr, x, y);
+    if (REC) dl_matrix(cr);
 }
 
 void screen_set_operator(int i) {
     if (0 <= i && i <= 29) {
         cairo_set_operator(cr, ops[i]);
+        if (REC) {
+            // saturate and the HSL modes have nothing like them in the replayers: a bitmap
+            if (ops[i] == CAIRO_OPERATOR_SATURATE || ops[i] >= CAIRO_OPERATOR_HSL_HUE) dl_spoil();
+            else dl_u32(DL_OPERATOR, (uint32_t)ops[i]);
+        }
     }
 }
 
@@ -660,6 +756,7 @@ void screen_surface_display(screen_surface_t *s, double x, double y) {
     int width = cairo_image_surface_get_width(image);
     int height = cairo_image_surface_get_height(image);
 
+    if (REC) dl_spoil();
     cairo_save(cr);
     cairo_set_source_surface(cr, image, x, y);
     cairo_rectangle(cr, x, y, width, height);
@@ -671,6 +768,7 @@ void screen_surface_display_region(screen_surface_t *s,
                                    double left, double top, double width, double height,
                                    double x, double y) {
     cairo_surface_t *image = (cairo_surface_t *)s;
+    if (REC) dl_spoil();
     cairo_save(cr);
     cairo_set_source_surface(cr, image, -left + x, -top + y);
     cairo_rectangle(cr, x, y, width, height);
