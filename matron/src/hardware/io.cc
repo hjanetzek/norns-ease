@@ -12,6 +12,7 @@ io_ops_t *io_types[] = {
     (io_ops_t *)&screen_sdl_ops,
     (io_ops_t *)&input_sdl_ops,
 #endif
+    (io_ops_t *)&screen_shm_ops,
     (io_ops_t *)NULL,
 };
 

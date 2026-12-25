@@ -104,7 +104,7 @@ add_executable(noodles
   ${M}/device/device.cc ${M}/device/device_list.cc ${M}/device/device_midi.cc ${M}/device/device_monome.cc
   ${M}/device/device_hid.cc ${M}/device/device_serial.cc ${M}/device/device_crow.cc ${M}/device/device_monitor.cc
   ${M}/hardware/input.cc ${M}/hardware/io.cc ${M}/hardware/platform.cc ${M}/hardware/screen.cc
-  ${M}/hardware/stat.cc ${M}/hardware/screen/sdl.cc ${M}/hardware/input/sdl.cc
+  ${M}/hardware/stat.cc ${M}/hardware/screen/sdl.cc ${M}/hardware/screen/shm.cc ${M}/hardware/input/sdl.cc
   # no pi hardware on a PC: battery, i2c and the oled do nothing
   ${L}/hardware_null.cc
   # what the DAW plugin sees of norns (plugin/noodles_shm.h)

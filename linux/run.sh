@@ -26,8 +26,13 @@ fi
 # the norns release this is: scripts check it, and take a missing file for 000000
 cp "$REPO/update/version.txt" "$NORNS_HOME/version.txt"
 [ -f "$NORNS_HOME/matronrc.lua" ] || cat > "$NORNS_HOME/matronrc.lua" <<'EOF'
--- the norns window. keys and encoders: 1 2 3 and Q/W A/S Z/X on the computer keyboard
-_boot.add_io('screen:sdl', {})
+-- the norns window (keys and encoders: 1 2 3 and Q/W A/S Z/X on the computer keyboard), or with
+-- NORNS_HEADLESS=1 no window: the screen goes to the shared memory only
+if os.getenv("NORNS_HEADLESS") == "1" then
+  _boot.add_io('screen:shm', {})
+else
+  _boot.add_io('screen:sdl', {})
+end
 EOF
 cat > "$NORNS_HOME/sclang_conf.yaml" <<EOF
 includePaths:
@@ -93,7 +98,8 @@ while :; do
         pids+=("$!")
         wait_for_port daw:out_1 10 || echo "the plugin bridge did not start, see $NORNS_HOME/daw-bridge.log"
     fi
-    "$BUILD/ws-wrapper" ws://127.0.0.1:5556 sclang -l "$NORNS_HOME/sclang_conf.yaml" -i maiden >sclang.log 2>&1 &
+    # sclang is built with Qt; norns needs none of its windows, and with no display Qt would abort
+    QT_QPA_PLATFORM=offscreen "$BUILD/ws-wrapper" ws://127.0.0.1:5556 sclang -l "$NORNS_HOME/sclang_conf.yaml" -i maiden >sclang.log 2>&1 &
     pids+=("$!")
     echo "running. logs in $NORNS_HOME"
 

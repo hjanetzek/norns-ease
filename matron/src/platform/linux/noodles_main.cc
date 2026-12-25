@@ -1,6 +1,7 @@
 /*
  * Noodles: the sidecar is forked first (norns/main.cpp does the same: no threads exist yet),
  * then the window runs on the main thread (sdl_window.cc), crone and matron on a second one.
+ * NORNS_HEADLESS=1: no window, crone and matron on the main thread.
  */
 #include <exception>
 #include <fcntl.h>
@@ -102,6 +103,12 @@ int main(int argc, char **argv) {
 
     norns_argc = argc;
     norns_argv = argv;
+    // NORNS_HEADLESS=1: no window at all (matronrc picks screen:shm); norns on this thread
+    const char *headless = getenv("NORNS_HEADLESS");
+    if (headless && strcmp(headless, "0") != 0) {
+        norns_thread(NULL); // ends with exit()
+        return 0;
+    }
     sdl_bridge_init();
     pthread_t tid;
     pthread_create(&tid, NULL, norns_thread, NULL);

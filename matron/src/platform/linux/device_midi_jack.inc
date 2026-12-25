@@ -469,6 +469,13 @@ static void *mj_watch(void *) {
 }
 
 void midi_jack_watch_start(void) {
+    // NORNS_MIDI=virtual: only the virtual device (something else, zynthian, owns the controllers
+    // and routes MIDI to matron-midi:virtual in)
+    const char *only = getenv("NORNS_MIDI");
+    if (only && strcmp(only, "virtual") == 0) {
+        fprintf(stderr, "midi: NORNS_MIDI=virtual: the physical MIDI ports are left alone\n");
+        return;
+    }
     if (!mj_open() || mj_watching) return;
     mj_watching = true;
     pthread_create(&mj_watch_tid, NULL, mj_watch, NULL);

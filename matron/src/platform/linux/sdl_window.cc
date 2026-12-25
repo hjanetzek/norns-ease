@@ -220,6 +220,8 @@ static void redraw(bool oled_only = false) {
 }
 
 SDL_Window *sdl_bridge_create_window(const char *title, int, int) {
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) return NULL; // headless (NORNS_HEADLESS): no window
+
     SDL_Event ev;
     SDL_zero(ev);
     ev.type = create_event;
@@ -263,6 +265,8 @@ static void show_frame(void) {
 
 // matron's screen thread: copy the frame, let the window thread draw it
 void sdl_bridge_present(SDL_Window *, SDL_Surface *src) {
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) return;
+
     pthread_mutex_lock(&lock);
     SDL_ConvertPixels(128, 64, src->format->format, src->pixels, src->pitch, SDL_PIXELFORMAT_RGB888, own, 128 * 4);
     if (mirroring) { // the hardware's picture stays, here and in the plugin
@@ -291,9 +295,13 @@ static void hw_screen(const unsigned char *level) {
 
 // the process ends right after; the window goes with it
 void sdl_bridge_destroy_window(SDL_Window *) {
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) return;
+
 }
 
 void sdl_bridge_show_control(int kind, int n, int value) {
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) return;
+
     SDL_Event ev;
     SDL_zero(ev);
     ev.type = show_event;
@@ -776,15 +784,21 @@ static void remote_control(int kind, int n, int value) {
 }
 
 void sdl_bridge_arc_follow(void) {
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) return;
+
     vpanes_arc_follow();
 }
 
 double sdl_bridge_arc_dot(int ring) {
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) return 0;
+
     return vpanes_arc_dot(ring);
 }
 
 // _norns.window_remote: a controller run by a mod presses and turns as the plugin's window does
 void sdl_bridge_remote(int kind, int n, int value) {
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) return;
+
     remote_control(kind, n, value);
 }
 

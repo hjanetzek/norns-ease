@@ -412,8 +412,12 @@ end
 -- In Noodles' window the MIC switch owns capture, including after a script resets routing.
 local input_selector = _norns.show_control ~= nil
 
+-- NORNS_AUTOCONNECT=0: none (zynthian routes crone itself)
+local autoconnect = os.getenv("NORNS_AUTOCONNECT") ~= "0"
+
 local function system_routes()
   local routes = {}
+  if not autoconnect then return routes end
   local out = Audio.physical_ports(false)
   if out[1] then
     routes["crone:output_1"] = out[1]
@@ -463,6 +467,7 @@ end
 -- A mono Mac microphone feeds both channels. The switch is a system setting,
 -- so changing it must not flag the script as having modified its routing.
 function Audio.connect_capture()
+  if not autoconnect then return end -- NORNS_AUTOCONNECT=0: the input is routed from outside
   local cap = Audio.physical_ports(true)
   local l, r = Audio.capture_choice():match("^(%d+),?(%d*)")
   local left = cap[tonumber(l) or 1]

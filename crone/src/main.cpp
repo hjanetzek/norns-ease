@@ -3,6 +3,8 @@
 //
 
 #include <chrono>
+#include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <memory>
 #include <thread>
@@ -63,11 +65,15 @@ int crone_main() {
     sc->start();
 
     cout << "connecting ports... " << endl;
+    // NORNS_AUTOCONNECT=0: not to the audio interface (zynthian routes crone itself)
+    const char *autoconnect = getenv("NORNS_AUTOCONNECT");
+    if (!autoconnect || strcmp(autoconnect, "0") != 0) {
 #ifndef NOODLES_UI
-    // On macOS and Windows only the input selector may connect physical capture (lua/core/menu.lua).
-    m->connectAdcPorts();
+        // with the Noodles window only its input selector connects physical capture (lua/core/menu.lua)
+        m->connectAdcPorts();
 #endif
-    m->connectDacPorts();
+        m->connectDacPorts();
+    }
     m->connect<2, 2>(sc.get(), MixerClient::SinkCut, SoftcutClient::SourceAdc);
     sc->connect<6, 6>(m.get(), 0, MixerClient::SourceCut);
 
