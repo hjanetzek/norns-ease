@@ -1,30 +1,49 @@
 #!/usr/bin/env bash
-# run Noodles on Linux: norns (matron, crone, softcut) and sclang, on the running JACK server
-# (PipeWire's JACK or jackd). build first: see linux/README.md.
+# run norns on Linux: matron, crone, softcut and sclang, on the running JACK server (PipeWire's
+# JACK or jackd), in the foreground until it is stopped (SIGTERM or SIGINT stops all of it).
 #
-#   linux/run.sh            norns home in ../norns-home (NORNS_HOME= to put it elsewhere)
+#   linux/run.sh       from the repository (build first: linux/README.md); home ../norns-home
+#   norns-run          installed (cmake --install); home ${XDG_DATA_HOME:-~/.local/share}/norns
 #
-# logs: <norns home>/norns.log, sclang.log and daw-bridge.log. SYSTEM > SLEEP stops it, RESTART starts it again.
+# environment:
+#   NORNS_HOME         the norns home (its dust, logs, settings)
+#   NORNS_HEADLESS=1   no window: the screen goes to the shared memory only (plugin/noodles_shm.h)
+#   NORNS_MIDI=virtual only norns' virtual device (matron-midi:virtual in/out), no physical ports
+#   NORNS_AUTOCONNECT=0  crone and the default routes stay off the audio interface
+#   NOODLES_INSTANCE   the shared memory's instance (0)
+#
+# logs: <norns home>/norns.log, sclang.log and daw-bridge.log. SYSTEM > SLEEP stops it, RESTART
+# starts it again. exit status 1: it could not start (the message says why).
 set -u
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
-BUILD="${NOODLES_BUILD:-$REPO/build-linux}"
-NORNS_HOME="${NORNS_HOME:-$(dirname "$REPO")/norns-home}"
+# installed, cmake writes these in; from the repository they stay as they are
+LIBEXEC_INSTALLED="@NORNS_LIBEXEC@"
+SHARE_INSTALLED="@NORNS_SHARE@"
+if [ "${LIBEXEC_INSTALLED#@}" = "$LIBEXEC_INSTALLED" ]; then
+    BUILD="$LIBEXEC_INSTALLED" # norns, ws-wrapper, daw-bridge; bin/ the jack tools
+    SHARE="$SHARE_INSTALLED"   # lua, sc, resources, update
+    NORNS_HOME="${NORNS_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/norns}"
+else
+    REPO="$(cd "$(dirname "$0")/.." && pwd)"
+    BUILD="${NOODLES_BUILD:-$REPO/build-linux}"
+    SHARE="$REPO"
+    NORNS_HOME="${NORNS_HOME:-$(dirname "$REPO")/norns-home}"
+fi
 
-for f in "$BUILD/noodles" "$BUILD/ws-wrapper"; do
+for f in "$BUILD/norns" "$BUILD/ws-wrapper"; do
     [ -x "$f" ] || { echo "missing $f: build first (linux/README.md)"; exit 1; }
 done
 command -v sclang >/dev/null || { echo "sclang not found: install supercollider"; exit 1; }
 
-# the norns home has the layout of /home/we on the device: norns (this repository) and dust
+# the norns home has the layout of /home/we on the device: norns (lua, sc, resources) and dust
 mkdir -p "$NORNS_HOME"/dust/{code,audio,data}
 NORNS_HOME="$(cd "$NORNS_HOME" && pwd)"
-if [ "$(readlink "$NORNS_HOME/norns")" != "$REPO" ]; then
+if [ "$(readlink "$NORNS_HOME/norns")" != "$SHARE" ]; then
     [ -L "$NORNS_HOME/norns" ] && rm "$NORNS_HOME/norns" # only the link, never a folder
-    ln -s "$REPO" "$NORNS_HOME/norns"
+    ln -s "$SHARE" "$NORNS_HOME/norns"
 fi
 # the norns release this is: scripts check it, and take a missing file for 000000
-cp "$REPO/update/version.txt" "$NORNS_HOME/version.txt"
+cp "$SHARE/update/version.txt" "$NORNS_HOME/version.txt"
 [ -f "$NORNS_HOME/matronrc.lua" ] || cat > "$NORNS_HOME/matronrc.lua" <<'EOF'
 -- the norns window (keys and encoders: 1 2 3 and Q/W A/S Z/X on the computer keyboard), or with
 -- NORNS_HEADLESS=1 no window: the screen goes to the shared memory only
@@ -56,7 +75,7 @@ export PATH="$PATH:$BUILD/bin"
 cd "$NORNS_HOME"
 
 jack_lsp >/dev/null 2>&1 || { echo "no JACK server: start PipeWire (with pipewire-jack) or jackd"; exit 1; }
-pgrep -x noodles >/dev/null && { echo "Noodles is already running"; exit 1; }
+pgrep -u "$(id -u)" -x norns >/dev/null && { echo "norns is already running"; exit 1; }
 
 wait_for_port() { # port, seconds
     for _ in $(seq $(($2 * 5))); do
@@ -67,11 +86,16 @@ wait_for_port() { # port, seconds
 }
 
 pids=()
+# a process and everything it started, the deepest first (ws-wrapper > sclang > scsynth)
+tree() {
+    local c
+    for c in $(pgrep -P "$1"); do tree "$c"; done
+    echo "$1"
+}
 stop() {
-    # newest first: what each wrapper runs, then the wrapper. sclang takes its scsynth along
+    # newest first, each with all it started
     for ((i = ${#pids[@]} - 1; i >= 0; i--)); do
-        pkill -TERM -P "${pids[i]}" 2>/dev/null
-        kill -TERM "${pids[i]}" 2>/dev/null
+        for p in $(tree "${pids[i]}"); do kill -TERM "$p" 2>/dev/null; done
     done
     for p in "${pids[@]}"; do
         for _ in $(seq 25); do kill -0 "$p" 2>/dev/null || break; sleep 0.2; done
@@ -83,7 +107,7 @@ trap 'stop; exit 0' INT TERM
 
 while :; do
     rm -f .norns-restart .norns-shutdown
-    "$BUILD/ws-wrapper" ws://127.0.0.1:5555 stdbuf -oL -eL "$BUILD/noodles" >norns.log 2>&1 &
+    "$BUILD/ws-wrapper" ws://127.0.0.1:5555 stdbuf -oL -eL "$BUILD/norns" >norns.log 2>&1 &
     norns=$!
     pids+=("$norns")
     # sclang wires scsynth into crone's ports, so wait for crone

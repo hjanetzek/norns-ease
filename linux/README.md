@@ -32,6 +32,28 @@ clang, not gcc: the sources use designated initializers that g++ rejects.
 
     linux/run.sh
 
+## Install
+
+    cmake --install build-linux --prefix /usr/local    # or DESTDIR=... for a package
+
+gives `bin/norns-run` (the launcher: `linux/run.sh` with the installed paths), `bin/norns-shm-peek`,
+`lib/norns/` (norns, ws-wrapper, daw-bridge, `bin/` the jack tools) and `share/norns/` (lua, sc,
+resources). `norns-run` keeps its home in `${XDG_DATA_HOME:-~/.local/share}/norns` unless
+`NORNS_HOME` says otherwise, runs in the foreground, and SIGTERM stops all of it.
+
+## As an engine (zynthian), headless
+
+    NORNS_HEADLESS=1 NORNS_MIDI=virtual NORNS_AUTOCONNECT=0 norns-run
+
+- `NORNS_HEADLESS=1`: no window (no SDL, no display needed); the screen goes to the shared memory
+  only (matronrc's `screen:shm`), sclang runs with Qt offscreen
+- `NORNS_MIDI=virtual`: norns' only MIDI device is `matron-midi:virtual in/out`; the physical
+  ports stay with whoever owns them
+- `NORNS_AUTOCONNECT=0`: crone's inputs and outputs 1-2 stay unconnected (the engine routes them);
+  crone to softcut and SuperCollider stays
+- the controls: norns' OSC on UDP 10111 (`/remote/key n z`, `/remote/enc n delta`, `/param/<id>
+  value`), or lua on matron's websocket (ws://127.0.0.1:5555)
+
 The norns home is `../norns-home` (`NORNS_HOME=` to put it elsewhere), with the layout of
 `/home/we` on a norns: `norns` links to this repository, scripts go in `dust/code`. Logs are
 `norns.log`, `sclang.log` and `daw-bridge.log` there. Keys: 1 2 3 = K1-K3, Q/W A/S Z/X = E1-E3.
@@ -41,7 +63,7 @@ SYSTEM > SLEEP stops Noodles (it does not power off the PC), RESTART starts it a
 
 A running Noodles publishes its screen, window state, grid, arc, the knobs' parameter list and
 its home folder in `$XDG_RUNTIME_DIR/noodles/<instance>.shm` (`plugin/noodles_shm.h`: a seqlock,
-blocks with their own version, the pixels only while a reader shows them). `build-linux/shm-peek
+blocks with their own version, the pixels only while a reader shows them). `build-linux/norns-shm-peek
 [screen.png]` prints what is there and saves the screen. The file of a Noodles that was killed stays
 until the next start, which replaces it; readers go by its heartbeat. `NOODLES_INSTANCE` (0) picks
 the file and the UDP port for controls (10204 + 10 * instance): room for several Noodles later.

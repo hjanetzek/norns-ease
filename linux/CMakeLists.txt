@@ -99,7 +99,7 @@ if(NOODLES_WINDOW)
     ${L}/vkeys_skin.c ${L}/vcrow_skin.c ${L}/vcrow_sim.c ${L}/vcrow_device.c)
 endif()
 
-add_executable(noodles
+add_executable(norns
   ${CORE}
   ${M}/device/device.cc ${M}/device/device_list.cc ${M}/device/device_midi.cc ${M}/device/device_monome.cc
   ${M}/device/device_hid.cc ${M}/device/device_serial.cc ${M}/device/device_crow.cc ${M}/device/device_monitor.cc
@@ -111,19 +111,19 @@ add_executable(noodles
   ${L}/remote.c
   ${WINDOW_SOURCES})
 if(NOODLES_WINDOW)
-  target_compile_definitions(noodles PRIVATE NOODLES_UI)
+  target_compile_definitions(norns PRIVATE NOODLES_UI)
 endif()
-target_include_directories(noodles PRIVATE
+target_include_directories(norns PRIVATE
   ${L}/include ${M} ${M}/device ${M}/hardware ${R}/norns ${L} ${R}/plugin
   ${CONCURRENTQUEUE_DIR} ${T}/readerwriterqueue ${R}/crone ${R}/crone/src ${R}/crone/faust
   ${R}/crone/softcut/softcut-lib/include)
-target_compile_definitions(noodles PRIVATE
+target_compile_definitions(norns PRIVATE
   NORNS_DESKTOP HAVE_ABLETON_LINK=1 HAVE_LUA_CJSON=1 _GNU_SOURCE
   VERSION_MAJOR=0 VERSION_MINOR=0 VERSION_PATCH=0 VERSION_HASH="${GIT_HASH}")
-target_compile_options(noodles PRIVATE -O3 -Wall -include ${L}/compat.h)
-target_link_libraries(noodles PRIVATE link-c cjson monome nng::nng PkgConfig::DEPS Threads::Threads atomic m)
+target_compile_options(norns PRIVATE -O3 -Wall -include ${L}/compat.h)
+target_link_libraries(norns PRIVATE link-c cjson monome nng::nng PkgConfig::DEPS Threads::Threads atomic m)
 # lua C modules resolve against the executable
-set_target_properties(noodles PROPERTIES ENABLE_EXPORTS ON)
+set_target_properties(norns PROPERTIES ENABLE_EXPORTS ON)
 
 add_executable(ws-wrapper ${R}/ws-wrapper/src/main.c)
 target_link_libraries(ws-wrapper PRIVATE nng::nng Threads::Threads)
@@ -143,10 +143,10 @@ foreach(tool jack_connect jack_disconnect jack_lsp)
 endforeach()
 
 # what a running Noodles shows the plugin, for development (linux/shm_peek.c)
-add_executable(shm-peek ${R}/linux/shm_peek.c)
-target_include_directories(shm-peek PRIVATE ${R}/plugin)
-target_compile_definitions(shm-peek PRIVATE _GNU_SOURCE)
-target_link_libraries(shm-peek PRIVATE PkgConfig::DEPS)
+add_executable(norns-shm-peek ${R}/linux/shm_peek.c)
+target_include_directories(norns-shm-peek PRIVATE ${R}/plugin)
+target_compile_definitions(norns-shm-peek PRIVATE _GNU_SOURCE)
+target_link_libraries(norns-shm-peek PRIVATE PkgConfig::DEPS)
 
 # the DAW plugin's partner: a jack client next to norns (plugin/daw_bridge.c)
 add_executable(daw-bridge ${R}/plugin/daw_bridge.c ${R}/plugin/bridge_core.c)
@@ -186,3 +186,18 @@ if(LUA53)
   add_test(NAME lua-virtual_home COMMAND sh -c "d=$(mktemp -d) && HOME=$d ${LUA53} linux/tests/virtual_home_test.lua lua/core/virtual_home.lua; r=$?; rm -rf $d; exit $r"
     WORKING_DIRECTORY ${R})
 endif()
+
+# installing: cmake --install build-linux [--prefix /usr]
+#   bin/norns-run          the launcher (linux/run.sh, with the paths below)
+#   lib/norns/             norns, ws-wrapper, daw-bridge; bin/ the jack tools
+#   share/norns/           lua, sc, resources, update/version.txt (a norns home links it as "norns")
+include(GNUInstallDirs)
+set(NORNS_LIBEXEC ${CMAKE_INSTALL_FULL_LIBDIR}/norns)
+set(NORNS_SHARE ${CMAKE_INSTALL_FULL_DATADIR}/norns)
+install(TARGETS norns ws-wrapper daw-bridge RUNTIME DESTINATION ${NORNS_LIBEXEC})
+install(TARGETS jack_connect jack_disconnect jack_lsp RUNTIME DESTINATION ${NORNS_LIBEXEC}/bin)
+install(TARGETS norns-shm-peek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY ${R}/lua ${R}/sc ${R}/resources DESTINATION ${NORNS_SHARE})
+install(FILES ${R}/update/version.txt DESTINATION ${NORNS_SHARE}/update)
+configure_file(${R}/linux/run.sh ${CMAKE_BINARY_DIR}/norns-run @ONLY)
+install(PROGRAMS ${CMAKE_BINARY_DIR}/norns-run DESTINATION ${CMAKE_INSTALL_BINDIR})
