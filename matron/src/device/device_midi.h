@@ -29,6 +29,8 @@ extern ssize_t dev_midi_send(void *self, uint8_t *data, size_t n);
 // MIDI devices come and go with the physical MIDI ports in the JACK graph
 extern void midi_jack_watch_start(void);
 extern void midi_jack_watch_stop(void);
+// messages for one of Noodles' own devices (path "noodles:..."), from any thread
+extern void midi_jack_inject(const char *path, const uint8_t *data, size_t n);
 
 #ifdef __cplusplus
 }

@@ -17,24 +17,25 @@
 #include <string>
 
 #include <SDL2/SDL_syswm.h>
-#include <windows.h>
+#include <unistd.h>
 
 #include "event_types.h"
 #include "events.h"
 
 #include "device_list.h"
-#include "midi_ports.h"
+#include "device_midi.h"
 #include "remote.h"
 #include "varc_skin.h"
 #include "vcrow_skin.h"
-#include "vcrow_win.h"
-#include "vgrid_win.h"
+#include "vcrow_device.h"
+#include "vgrid_device.h"
+#include "vgrid_turn.h"
 #include "vkeys_skin.h"
 #include "vpanes.h"
 #include "hw_norns.h"
 #include "skin_theme.h"
 #include "../../../../plugin/drop_sample.h"
-#include "../../../../plugin/knob_menu.h"
+#include "../../../../plugin/knob_params.h"
 #include "../../../../plugin/remote_protocol.h"
 
 namespace {
@@ -226,35 +227,7 @@ void arc_open(SDL_Window *main_window, double scale) {
 // right click beside the rings: which knob of a MIDI controller turns each one
 // (lua/core/menu.lua learns and keeps them)
 void arc_midi_menu(void) {
-    SDL_SysWMinfo info;
-    SDL_VERSION(&info.version);
-    if (!SDL_GetWindowWMInfo(arc_pane.win, &info)) return;
-    HWND hwnd = info.info.win.window;
-    HMENU menu = CreatePopupMenu();
-    AppendMenuA(menu, MF_STRING | MF_GRAYED, 0, "MIDI: click, then turn or press the control");
-    for (int n = 0; n < VARC_RINGS; n++) {
-        HMENU ring = CreatePopupMenu();
-        AppendMenuA(ring, MF_STRING, 10 + n, "Learn an endless (relative) knob");
-        AppendMenuA(ring, MF_STRING, 20 + n, "Learn a normal knob");
-        AppendMenuA(ring, MF_STRING, 30 + n, "Learn the push button");
-        char name[16];
-        snprintf(name, sizeof(name), "Ring %d", n + 1);
-        AppendMenuA(menu, MF_POPUP, (UINT_PTR)ring, name);
-    }
-    AppendMenuA(menu, MF_SEPARATOR, 0, NULL);
-    AppendMenuA(menu, MF_STRING, 1, "Back to CC 17-20 (turn) and 21-24 (push)");
-    POINT at;
-    GetCursorPos(&at);
-    SetForegroundWindow(hwnd);
-    const int picked = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, at.x, at.y, 0, hwnd, NULL);
-    DestroyMenu(menu);
-    if (!picked) return;
-    char line[64];
-    if (picked == 1) snprintf(line, sizeof(line), "_norns.arc_midi_reset()");
-    else snprintf(line, sizeof(line), "_norns.arc_learn(%d, %d)", picked % 10 + 1, picked / 10);
-    union event_data *ev = event_data_new(EVENT_EXEC_CODE_LINE);
-    ev->exec_code_line.line = strdup(line);
-    event_post(ev);
+    fprintf(stderr, "window: the arc's MIDI menu is not ported yet\n");
 }
 
 // left drag on a knob turns it, up for clockwise; right button (or ctrl + left) pushes it
@@ -305,9 +278,13 @@ void keys_redraw(void) {
     pane_end(&keys_pane, cr);
 }
 
+// the KEYS window plays norns as a MIDI device of its own (device_midi_jack.inc)
+#define KEYS_MIDI_PATH "noodles:keys"
+#define KEYS_MIDI_NAME "Noodles keys"
+
 void keys_send(int status, int d1, int d2) {
     unsigned char m[3] = {(unsigned char)status, (unsigned char)d1, (unsigned char)d2};
-    noodles_keys_send(m, sizeof m);
+    midi_jack_inject(KEYS_MIDI_PATH, m, sizeof m);
 }
 
 void keys_hold(int k, int bit, int velocity) {
@@ -358,7 +335,7 @@ void keys_control(int c) {
 
 void keys_close(void) {
     keys_release_all(KEYS_ALL);
-    Sleep(20); // let the note-offs through before the device goes
+    SDL_Delay(20); // let the note-offs through before the device goes
     dev_list_remove(DEV_TYPE_MIDI, KEYS_MIDI_PATH);
     keys_on = false;
     keys_mouse = -1;
@@ -638,7 +615,8 @@ void xy_redraw(void) {
 // the slot names follow norns
 void xy_follow(void) {
     if (!xy_pane.win) return;
-    const std::wstring home = sn_home();
+    const char *env = getenv("HOME");
+    const std::string home = env ? env : "";
     const uint64_t at = sn_params::written(home);
     if (at == xy_read_at) return;
     if (at && !xy_params.read(home)) return;
@@ -671,26 +649,8 @@ void xy_move(int mx, int my) {
 }
 
 void xy_menu(int slot) {
-    SDL_SysWMinfo info;
-    SDL_VERSION(&info.version);
-    if (!SDL_GetWindowWMInfo(xy_pane.win, &info)) return;
-    const std::wstring home = sn_home();
-    const uint64_t before = sn_params::written(home);
-    xy_lua("_norns.knob_params()");
-    for (int i = 0; i < 50 && sn_params::written(home) == before; i++) Sleep(10);
-    Sleep(10); // all of it
-    sn_params p;
-    p.read(home);
-    // the knob menu, with this slot in the place of knob 1
-    p.knob[0] = p.xy[slot];
-    for (sn_param &q : p.list) q.knob = q.index == p.xy_index[slot] ? 1 : 0;
-    wchar_t head[32];
-    swprintf(head, 32, L"%c, slot %d", slot < 3 ? L'X' : L'Y', slot % 3 + 1);
-    const int picked = sn_knob_menu(info.info.win.window, 0, p, true, head);
-    if (picked < 0) return;
-    char line[64];
-    snprintf(line, sizeof(line), "_norns.xy_assign(%d, %d)", slot + 1, picked);
-    xy_lua(line);
+    (void)slot;
+    fprintf(stderr, "window: the X/Y slot menu is not ported yet\n");
 }
 
 void xy_button(const SDL_MouseButtonEvent &b) {

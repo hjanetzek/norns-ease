@@ -12,6 +12,9 @@
  * device's thread (dev_midi_start), which parses them as norns always has; dev_midi_send puts
  * messages into another ring that the next cycle writes out. ports come and go with JACK's
  * port callbacks (midi_jack_watch), which replaces udev's sound devices.
+ *
+ * devices whose path starts with MIDI_INTERNAL_PATH (the KEYS window's) have no JACK ports:
+ * midi_jack_inject() puts their messages straight into the device's ring.
  */
 #include <jack/jack.h>
 #include <jack/midiport.h>
@@ -34,6 +37,7 @@
 #define MIDI_JACK_RING 16384    // bytes each way per device
 #define MIDI_JACK_MAX_EVENT 1024 // a longer sysex is dropped
 #define MIDI_JACK_PATH "jack:"   // the paths of devices found in the graph
+#define MIDI_INTERNAL_PATH "noodles:" // devices of Noodles' own windows
 
 struct midi_jack_slot {
     std::atomic<int> active{0}; // the process callback may use it
@@ -56,6 +60,9 @@ struct midi_jack_found {
 };
 static std::mutex found_lock;
 static std::map<std::string, midi_jack_found> mj_found; // as last added to the device list
+
+static std::map<std::string, midi_jack_slot *> mj_internal; // under found_lock
+static std::mutex inject_lock;                              // one writer into a ring at a time
 
 static sem_t mj_changed; // the graph changed: look again
 static pthread_t mj_watch_tid;
@@ -224,6 +231,16 @@ int dev_midi_init(void *self, unsigned int port_index, bool multiport_device) {
     (void)multiport_device;
     struct dev_midi *midi = (struct dev_midi *)self;
     struct dev_common *base = (struct dev_common *)self;
+    if (base->path && strncmp(base->path, MIDI_INTERNAL_PATH, strlen(MIDI_INTERNAL_PATH)) == 0) {
+        midi->slot = mj_slot_new(base->name, "", "", false, false);
+        if (!midi->slot) return -1;
+        std::lock_guard<std::mutex> g(found_lock);
+        mj_internal[base->path] = midi->slot;
+        base->start = &dev_midi_start;
+        base->deinit = &dev_midi_deinit;
+        midi->clock_enabled = true;
+        return 0;
+    }
     midi_jack_found f;
     {
         std::lock_guard<std::mutex> g(found_lock);
@@ -252,6 +269,11 @@ int dev_midi_virtual_init(void *self) {
 
 void dev_midi_deinit(void *self) {
     struct dev_midi *midi = (struct dev_midi *)self;
+    if (midi->dev.path) {
+        std::lock_guard<std::mutex> g(found_lock);
+        std::lock_guard<std::mutex> h(inject_lock);
+        mj_internal.erase(midi->dev.path);
+    }
     mj_slot_free(midi->slot);
     midi->slot = nullptr;
 }
@@ -312,6 +334,19 @@ ssize_t dev_midi_send(void *self, uint8_t *data, size_t n) {
         at += len;
     }
     return (ssize_t)n;
+}
+
+void midi_jack_inject(const char *path, const uint8_t *data, size_t n) {
+    std::lock_guard<std::mutex> g(found_lock);
+    auto it = mj_internal.find(path);
+    if (it == mj_internal.end() || n == 0 || n > 0xffff) return;
+    midi_jack_slot *s = it->second;
+    std::lock_guard<std::mutex> h(inject_lock);
+    uint16_t len = (uint16_t)n;
+    if (jack_ringbuffer_write_space(s->rx) < sizeof len + len) return;
+    jack_ringbuffer_write(s->rx, (const char *)&len, sizeof len);
+    jack_ringbuffer_write(s->rx, (const char *)data, len);
+    sem_post(&s->rx_ready);
 }
 
 //--- devices from the graph

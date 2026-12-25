@@ -16,7 +16,7 @@
 #ifdef NOODLES_UI
 #include <string.h>
 #include "platform/linux/grid_mirror.h"
-#include "platform/linux/vgrid_win.h"
+#include "platform/linux/vgrid_turn.h"
 #endif
 
 #define clamp_upper(value, max) ((value) < (max) ? (value) : (max))
@@ -57,7 +57,7 @@ static void mirror_shape(int *cols, int *rows) {
 }
 
 static void mirror_add(struct dev_monome *md) {
-    if (md->type != DEVICE_MONOME_TYPE_GRID || strcmp(md->dev.path, VGRID_WIN_PATH) == 0)
+    if (md->type != DEVICE_MONOME_TYPE_GRID || vgrid_is_virtual(md->dev.path) == 1)
         return;
     pthread_mutex_lock(&mirror_lock);
     const bool taken = mirror_md == NULL;
@@ -92,7 +92,7 @@ static void mirror_lights(struct dev_monome *md) {
         for (int q = 0; q < md->quads; q++) {
             for (int i = 0; i < 64; i++) {
                 int x = md->quad_xoff[q] + (i & 7), y = md->quad_yoff[q] + i / 8, px, py;
-                vgrid_win_turned(mirror_turn, cols, rows, x, y, &px, &py);
+                vgrid_turned(mirror_turn, cols, rows, x, y, &px, &py);
                 if (px >= 0 && px < 16 && py >= 0 && py < 16)
                     mirror_level[py][px] = md->data[q][i];
             }
@@ -136,7 +136,7 @@ void grid_mirror_key(int x, int y, int down) {
         for (int ly = 0; ly < h; ly++) {
             for (int lx = 0; lx < w; lx++) {
                 int px, py;
-                vgrid_win_turned(mirror_turn, cols, rows, lx, ly, &px, &py);
+                vgrid_turned(mirror_turn, cols, rows, lx, ly, &px, &py);
                 if (px != x || py != y)
                     continue;
                 union event_data *ev = event_data_new(EVENT_GRID_KEY);
@@ -244,8 +244,8 @@ void dev_monome_set_rotation(struct dev_monome *md, uint8_t rotation) {
     monome_set_rotation(md->m, (monome_rotate_t)rotation);
 #ifdef NOODLES_UI
     // the virtual grid's window is turned to match
-    if (strcmp(md->dev.path, VGRID_WIN_PATH) == 0) {
-        vgrid_win_set_rotation(rotation);
+    if (vgrid_is_virtual(md->dev.path) == 1) {
+        vgrid_set_rotation(rotation);
     }
     pthread_mutex_lock(&mirror_lock);
     if (md == mirror_md) {

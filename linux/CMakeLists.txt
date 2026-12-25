@@ -87,6 +87,17 @@ file(GLOB CORE CONFIGURE_DEPENDS ${M}/*.cc ${M}/*.cpp ${M}/clocks/*.cc ${R}/cron
   ${R}/crone/softcut/softcut-lib/src/*.cpp ${R}/norns/*.cpp)
 list(FILTER CORE EXCLUDE REGEX "/crone/src/(cos_win|convert)")
 
+# the Noodles window: its skin, the panes (grid, arc, keys, crow, X/Y), the virtual devices.
+# OFF: upstream's plain SDL window
+option(NOODLES_WINDOW "the Noodles window" ON)
+if(NOODLES_WINDOW)
+  list(FILTER CORE EXCLUDE REGEX "/norns/main\\.cpp$") # noodles_main.cc instead
+  set(WINDOW_SOURCES ${L}/noodles_main.cc ${L}/sdl_window.cc ${L}/vpanes.cc ${L}/pending.cc
+    ${L}/device_skin.c ${L}/skin_theme.c ${L}/window_keys.c
+    ${L}/vgrid_proto.c ${L}/vgrid_skin.c ${L}/vgrid_device.c ${L}/vgrid_turn.c ${L}/varc_skin.c
+    ${L}/vkeys_skin.c ${L}/vcrow_skin.c ${L}/vcrow_sim.c ${L}/vcrow_device.c)
+endif()
+
 add_executable(noodles
   ${CORE}
   ${M}/device/device.cc ${M}/device/device_list.cc ${M}/device/device_midi.cc ${M}/device/device_monome.cc
@@ -96,9 +107,13 @@ add_executable(noodles
   # no pi hardware on a PC: battery, i2c and the oled do nothing
   ${L}/hardware_null.cc
   # what the DAW plugin sees of norns (plugin/noodles_shm.h)
-  ${L}/remote.c)
+  ${L}/remote.c
+  ${WINDOW_SOURCES})
+if(NOODLES_WINDOW)
+  target_compile_definitions(noodles PRIVATE NOODLES_UI)
+endif()
 target_include_directories(noodles PRIVATE
-  ${L}/include ${M} ${M}/device ${M}/hardware ${R}/norns
+  ${L}/include ${M} ${M}/device ${M}/hardware ${R}/norns ${L} ${R}/plugin
   ${CONCURRENTQUEUE_DIR} ${T}/readerwriterqueue ${R}/crone ${R}/crone/src ${R}/crone/faust
   ${R}/crone/softcut/softcut-lib/include)
 target_compile_definitions(noodles PRIVATE

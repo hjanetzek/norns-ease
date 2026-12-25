@@ -7,8 +7,9 @@
 // (tabs between the fields)
 #pragma once
 
-#include <windows.h>
+#include <sys/stat.h>
 
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -26,42 +27,59 @@ struct sn_params {
     int xy_index[6] = {}; // and their place in the list
     int xy_amount[6] = {100, 100, 100, 100, 100, 100};
 
-    static std::wstring file(const std::wstring &home) { return home + L"\\dust\\data\\noodles_params.txt"; }
+    static std::string file(const std::string &home) { return home + "/dust/data/noodles_params.txt"; }
 
-    // when the file was last written, 0 if there is none
-    static uint64_t written(const std::wstring &home) {
-        WIN32_FILE_ATTRIBUTE_DATA d;
-        if (home.empty() || !GetFileAttributesExW(file(home).c_str(), GetFileExInfoStandard, &d)) return 0;
-        return ((uint64_t)d.ftLastWriteTime.dwHighDateTime << 32) | d.ftLastWriteTime.dwLowDateTime;
+    // when the file was last written (ns), 0 if there is none
+    static uint64_t written(const std::string &home) {
+        struct stat st;
+        if (home.empty() || stat(file(home).c_str(), &st) != 0) return 0;
+        return (uint64_t)st.st_mtim.tv_sec * 1000000000u + (uint64_t)st.st_mtim.tv_nsec;
     }
 
-    bool read(const std::wstring &home) {
-        FILE *f = _wfopen(file(home).c_str(), L"rb");
+    bool read(const std::string &home) {
+        FILE *f = fopen(file(home).c_str(), "rb");
         if (!f) return false;
+        std::string text;
+        char buf[4096];
+        size_t n;
+        while ((n = fread(buf, 1, sizeof buf, f)) > 0) text.append(buf, n);
+        fclose(f);
+        parse(text.data(), text.size());
+        return true;
+    }
+
+    // the lines, from the file or from the shared memory's params block (noodles_shm.h)
+    void parse(const char *text, size_t size) {
         for (std::string &name : knob) name.clear();
         list.clear();
         for (int i = 0; i < 6; i++) xy[i].clear(), xy_index[i] = 0, xy_amount[i] = 100;
-        char line[600];
-        while (fgets(line, sizeof(line), f)) {
-            std::vector<std::string> part(1);
-            for (const char *c = line; *c && *c != '\n' && *c != '\r'; c++) {
-                if (*c == '\t') part.emplace_back();
-                else part.back() += *c;
-            }
-            if (part[0] == "N" && part.size() == 3) {
-                const int k = atoi(part[1].c_str());
-                if (k >= 1 && k <= 16) knob[k - 1] = part[2];
-            } else if (part[0] == "X" && part.size() == 4) {
-                const int k = atoi(part[1].c_str());
-                if (k >= 1 && k <= 6) xy_index[k - 1] = atoi(part[2].c_str()), xy[k - 1] = part[3];
-            } else if (part[0] == "A" && part.size() == 3) {
-                const int k = atoi(part[1].c_str());
-                if (k >= 1 && k <= 6) xy_amount[k - 1] = atoi(part[2].c_str());
-            } else if (part[0] == "P" && part.size() == 5) {
-                list.push_back({atoi(part[1].c_str()), atoi(part[2].c_str()), part[3], part[4]});
+        std::vector<std::string> part(1);
+        for (size_t i = 0; i <= size; i++) {
+            const char c = i < size ? text[i] : '\n';
+            if (c == '\t') {
+                part.emplace_back();
+            } else if (c == '\n') {
+                line(part);
+                part.assign(1, std::string());
+            } else if (c != '\r') {
+                part.back() += c;
             }
         }
-        fclose(f);
-        return true;
+    }
+
+  private:
+    void line(const std::vector<std::string> &part) {
+        if (part[0] == "N" && part.size() == 3) {
+            const int k = atoi(part[1].c_str());
+            if (k >= 1 && k <= 16) knob[k - 1] = part[2];
+        } else if (part[0] == "X" && part.size() == 4) {
+            const int k = atoi(part[1].c_str());
+            if (k >= 1 && k <= 6) xy_index[k - 1] = atoi(part[2].c_str()), xy[k - 1] = part[3];
+        } else if (part[0] == "A" && part.size() == 3) {
+            const int k = atoi(part[1].c_str());
+            if (k >= 1 && k <= 6) xy_amount[k - 1] = atoi(part[2].c_str());
+        } else if (part[0] == "P" && part.size() == 5) {
+            list.push_back({atoi(part[1].c_str()), atoi(part[2].c_str()), part[3], part[4]});
+        }
     }
 };

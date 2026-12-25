@@ -5,15 +5,13 @@
  * keyboard and crow windows are in vpanes.cc; the menu bar is not ported. GRID opens the virtual
  * grid, as on the Mac: click keys, drag across them, right-click (or ctrl-click) latches.
  */
-#include <SDL2/SDL_syswm.h>
 #include <cairo.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <windows.h>
+#include <unistd.h>
 #include <vector>
-#include <shellapi.h>
 
 #include "device_list.h"
 #include "device_skin.h"
@@ -25,7 +23,7 @@
 #include "install_win.h"
 #include "remote.h"
 #include "../../../../plugin/drop_sample.h"
-#include "../../../../plugin/knob_menu.h"
+#include "../../../../plugin/knob_params.h"
 #include "send_win.h"
 #include "settings_win.h"
 #include <string>
@@ -34,8 +32,8 @@
 #include "skin_theme.h"
 #include "../../../../plugin/knob_strip.h"
 #include "../../../../plugin/remote_protocol.h"
-#include <dwmapi.h>
-#include "vgrid_win.h"
+#include "vgrid_device.h"
+#include "vgrid_turn.h"
 #include "vpanes.h"
 #include "window_keys.h"
 
@@ -401,14 +399,14 @@ static void grid_shape(int *cols, int *rows) {
 // keys are held and drawn as the script sees them; the device knows the unturned ones
 static void grid_send(int c, int r, int down) {
     int x, y;
-    vgrid_win_turned(grid_turn, vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], c, r, &x, &y);
+    vgrid_turned(grid_turn, vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], c, r, &x, &y);
     grid_device_key(x, y, down);
 }
 
 // the script turned the grid: let go of what is held and stand the window the same way
 static void grid_follow_turn(void) {
     // a mirror lies as the real grid does; only TURN turns it
-    int turn = ((grid_mirroring ? 0 : vgrid_win_rotation()) + grid_user_turn) & 3;
+    int turn = ((grid_mirroring ? 0 : vgrid_rotation()) + grid_user_turn) & 3;
     if (turn == grid_turn) return;
     for (int r = 0; r < VGRID_MAX; r++) {
         for (int c = 0; c < VGRID_MAX; c++) {
@@ -479,7 +477,7 @@ static void grid_redraw(void) {
     for (int r = 0; r < rows; r++) {
         for (int c = 0; c < cols; c++) {
             int x, y;
-            vgrid_win_turned(grid_turn, vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], c, r, &x, &y);
+            vgrid_turned(grid_turn, vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], c, r, &x, &y);
             level[r][c] = device[y][x];
         }
     }
@@ -568,7 +566,7 @@ static void grid_sync(void) {
         grid_mirroring = real;
         if (real) {
             unplug_grid();
-            vgrid_win_set_rotation(0);
+            vgrid_set_rotation(0);
             grid_own_size = grid_size;
         } else {
             grid_size = grid_own_size;
@@ -803,44 +801,10 @@ static int heard(const char *port) {
     return ch;
 }
 
-// right-click on MIC: which of the interface's inputs to hear (lua/core/menu.lua)
+// right-click on MIC: which of the interface's inputs to hear (lua/core/menu.lua). the menu comes
+// with menu.h
 static void input_menu(void) {
-    int count = 0, ch;
-    const char **ports = jack_client_get_output_ports();
-    for (int i = 0; ports && ports[i]; i++) {
-        if (sscanf(ports[i], "system:capture_%d", &ch) == 1 && ch > count) count = ch;
-    }
-    if (ports) jack_client_free_port_list(ports);
-
-    SDL_SysWMinfo info;
-    SDL_VERSION(&info.version);
-    if (!SDL_GetWindowWMInfo(the_window, &info)) return;
-    HWND hwnd = info.info.win.window;
-
-    const int left = heard("crone:input_1"), right = heard("crone:input_2");
-    HMENU menu = CreatePopupMenu(), mono = CreatePopupMenu();
-    char label[64];
-    AppendMenuA(menu, MF_STRING | (left ? 0 : MF_CHECKED), 7, "Off");
-    AppendMenuA(menu, MF_SEPARATOR, 0, NULL);
-    // ids as menu.lua reads them; a button number is one byte
-    if (count > 155) count = 155;
-    for (int i = 1; i + 1 <= count; i += 2) {
-        snprintf(label, sizeof(label), "Inputs %d-%d", i, i + 1);
-        AppendMenuA(menu, MF_STRING | (left == i && right == i + 1 ? MF_CHECKED : 0), 10 + (i + 1) / 2, label);
-    }
-    for (int i = 1; i <= count; i++) {
-        snprintf(label, sizeof(label), "Input %d", i);
-        AppendMenuA(mono, MF_STRING | (left == i && right == i ? MF_CHECKED : 0), 100 + i, label);
-    }
-    AppendMenuA(menu, MF_SEPARATOR, 0, NULL);
-    AppendMenuA(menu, MF_POPUP, (UINT_PTR)mono, "One input on both sides");
-
-    POINT at;
-    GetCursorPos(&at);
-    SetForegroundWindow(hwnd);
-    int picked = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, at.x, at.y, 0, hwnd, NULL);
-    DestroyMenu(menu); // and the submenu with it
-    if (picked) post_window_button(picked);
+    fprintf(stderr, "window: the input menu is not ported yet\n");
 }
 
 static int held_key, drag_enc, drag_x, drag_y;
@@ -873,52 +837,21 @@ static void fader_to(int y) {
     fader_set(skin_fader_value(&geom, y));
 }
 
-// the title bar follows the style, on every window of this thread
-static BOOL CALLBACK title_bar(HWND hwnd, LPARAM) {
-    BOOL dark = skin_style() == SKIN_STYLE_FLAT;
-    DwmSetWindowAttribute(hwnd, 20 /* immersive dark mode */, &dark, sizeof(dark));
-    SetWindowPos(hwnd, NULL, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
-    return TRUE;
-}
-
-static void title_bars(void) {
-    EnumThreadWindows(GetCurrentThreadId(), title_bar, 0);
-}
+// the title bars are the desktop's: nothing to follow
+static void title_bars(void) {}
 
 static void button_press(int c);
 
-// right-click beside the controls: black or the aluminium of the hardware
+// right-click beside the controls: black or the aluminium of the hardware. until the menu
+// comes (menu.h), the click switches between them
 static void look_menu(void) {
-    SDL_SysWMinfo info;
-    SDL_VERSION(&info.version);
-    if (!SDL_GetWindowWMInfo(the_window, &info)) return;
-    HWND hwnd = info.info.win.window;
-    const bool black = skin_style() == SKIN_STYLE_FLAT;
-    HMENU menu = CreatePopupMenu();
-    AppendMenuA(menu, MF_STRING | (black ? MF_CHECKED : 0), 1, "Black");
-    AppendMenuA(menu, MF_STRING | (black ? 0 : MF_CHECKED), 2, "Aluminium");
-    AppendMenuA(menu, MF_SEPARATOR, 0, NULL);
-    AppendMenuA(menu, MF_STRING, 3, "Soundcard setup...");
-    POINT at;
-    GetCursorPos(&at);
-    SetForegroundWindow(hwnd);
-    int picked = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, at.x, at.y, 0, hwnd, NULL);
-    DestroyMenu(menu);
-    if (!picked) return;
-    if (picked == 3) {
-        button_press(SKIN_SETUP);
-        return;
-    }
-    skin_set_style(picked == 1 ? SKIN_STYLE_FLAT : SKIN_STYLE_DEVICE);
-    int style = skin_style();
+    int style = skin_style() == SKIN_STYLE_FLAT ? SKIN_STYLE_DEVICE : SKIN_STYLE_FLAT;
+    skin_set_style(style);
     grid_setting(".skin", &style, true);
-    title_bars();
+    shown.drawn = false;
     redraw();
-    grid_redraw();
-    vpanes_redraw();
 }
 
-// the window grows downwards for the knobs, at the size the controls have
 static void fit_window(void) {
     if (!the_window || (SDL_GetWindowFlags(the_window) & SDL_WINDOW_MAXIMIZED)) return;
     int w, h, x, y;
@@ -947,7 +880,8 @@ static void turn_knob(int k, double v) {
 
 // the names over the knobs follow norns: true when they have changed
 static bool follow_names(void) {
-    const std::wstring home = sn_home();
+    const char *env = getenv("HOME");
+    const std::string home = env ? env : "";
     const uint64_t at = sn_params::written(home);
     if (at == names_at) return false;
     sn_params now;
@@ -969,23 +903,10 @@ static Uint32 look_for_names(Uint32 every, void *) {
     return every;
 }
 
+// the list of the script's parameters for knob k. the menu comes with menu.h
 static void knob_menu(int k) {
-    SDL_SysWMinfo info;
-    SDL_VERSION(&info.version);
-    if (!SDL_GetWindowWMInfo(the_window, &info)) return;
-    const std::wstring home = sn_home();
-    const uint64_t before = sn_params::written(home);
-    run_lua("_norns.knob_params()");
-    for (int i = 0; i < 50 && sn_params::written(home) == before; i++) Sleep(10);
-    Sleep(10); // all of it
-    sn_params p;
-    p.read(home);
-    const int picked = sn_knob_menu(info.info.win.window, k, p, true);
-    if (picked >= 0) {
-        char line[64];
-        snprintf(line, sizeof(line), "_norns.knob_assign(%d, %d)", k + 1, picked);
-        run_lua(line);
-    }
+    (void)k;
+    fprintf(stderr, "window: the knob menu is not ported yet\n");
 }
 
 // the arrow and the knobs take their clicks before the controls do
@@ -1084,12 +1005,9 @@ static void button_down(int x, int y, int clicks) {
 // the buttons that act on a click, here and in the plugin's window
 static void button_press(int c) {
     if (c == SKIN_SETUP) {
-        SDL_SysWMinfo info;
-        SDL_VERSION(&info.version);
         std::string controller;
         int script = 0;
-        const bool restart =
-            SDL_GetWindowWMInfo(the_window, &info) && settings_menu(info.info.win.window, &controller, &script);
+        const bool restart = settings_menu(the_window, &controller, &script);
         if (script == 1) run_lua("_norns.send_loaded_script()");
         if (script == 2) get_script();
         if (script == 3) hw_switch(hw_state() == HW_OFF);
@@ -1114,7 +1032,7 @@ static void button_press(int c) {
     } else if (c == SKIN_MANUAL) {
         // the guide run.ps1 names; lua's own manual button is the Mac's
         const char *manual = getenv("NORNS_MANUAL");
-        if (manual) ShellExecuteA(NULL, "open", manual, NULL, NULL, SW_SHOWNORMAL);
+        if (manual) SDL_OpenURL(strstr(manual, "://") ? manual : (std::string("file://") + manual).c_str());
     } else if (c == SKIN_GRID) {
         if (grid_window) close_grid();
         else open_grid();
@@ -1129,29 +1047,14 @@ static void button_press(int c) {
     } else if (c == SKIN_MIC) {
         post_window_button(6); // lua/core/menu.lua: live input on or off
     } else if (c == SKIN_MAIDEN) {
-        ShellExecuteA(NULL, "open", "http://127.0.0.1:5000/maiden", NULL, NULL, SW_SHOWNORMAL);
+        SDL_OpenURL("http://127.0.0.1:5000/maiden");
     }
 }
 
-// coming back to any Noodles window brings the others with it. they keep their order, none of
-// them takes the keyboard, and a minimized one stays down
+// coming back to any Noodles window brought the others with it on Windows; here the window
+// manager keeps an application's windows together
 static void raise_all(Uint32 focused) {
-    std::vector<HWND> ours; // top first
-    EnumThreadWindows(GetCurrentThreadId(), [](HWND h, LPARAM list) -> BOOL {
-        char cls[32] = "";
-        GetClassNameA(h, cls, sizeof(cls));
-        if (IsWindowVisible(h) && !IsIconic(h) && !strcmp(cls, "SDL_app")) ((std::vector<HWND> *)list)->push_back(h);
-        return TRUE;
-    }, (LPARAM)&ours);
-    SDL_SysWMinfo info;
-    SDL_VERSION(&info.version);
-    SDL_Window *win = SDL_GetWindowFromID(focused);
-    if (!win || !SDL_GetWindowWMInfo(win, &info)) return;
-    const UINT stay = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
-    for (size_t i = ours.size(); i-- > 0;) {
-        if (ours[i] != info.info.win.window) SetWindowPos(ours[i], HWND_TOP, 0, 0, 0, 0, stay);
-    }
-    SetWindowPos(info.info.win.window, HWND_TOP, 0, 0, 0, 0, stay);
+    (void)focused;
 }
 
 static void button_up(void) {
@@ -1240,11 +1143,8 @@ static Uint32 note_over(Uint32, void *which) {
 }
 
 static void take_drop(const char *path) {
-    int n = MultiByteToWideChar(CP_UTF8, 0, path, -1, NULL, 0);
-    std::wstring from(n > 0 ? n - 1 : 0, L'\0');
-    if (n > 1) MultiByteToWideChar(CP_UTF8, 0, path, -1, &from[0], n);
-    const wchar_t *home = _wgetenv(L"HOME");
-    if (sn_take_drop(home ? home : L".", from, drop_note, sizeof(drop_note))) run_lua("_norns.load_dropped()");
+    const char *home = getenv("HOME");
+    if (sn_take_drop(home ? home : ".", path, drop_note, sizeof(drop_note))) run_lua("_norns.load_dropped()");
     skin.toast = drop_note;
     SDL_AddTimer(4000, note_over, (void *)(intptr_t)++note_count);
     redraw();
@@ -1283,7 +1183,7 @@ static void handle_show(int kind, int n, int value) {
         if (x < cols && y < rows) grid_device_key(x, y, value != 0);
         return;
     } else if (kind == REMOTE + 18) { // a mod's controller moved a knob (n 1-16) or X, Y (17, 18)
-        if (n < 1 || n > SN_FOLLOWS) return;
+        if (n < 1 || n > NSHM_FOLLOWS) return;
         const int v = value < 0 ? 0 : value > 16383 ? 16383 : value;
         if (n <= 16) knobs[n - 1] = v / 16383.0; // shown only: the mod has told norns itself
         else if (n <= 18) vpanes_xy_follow(n - 17, v / 16383.0);
@@ -1398,7 +1298,6 @@ void sdl_bridge_init(void) {
     skin_set_style(style);
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
-    SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
     if (SDL_Init(SDL_INIT_VIDEO) != 0) fprintf(stderr, "window: SDL_Init failed: %s\n", SDL_GetError());
     create_event = SDL_RegisterEvents(7);
     note_event = create_event + 5;

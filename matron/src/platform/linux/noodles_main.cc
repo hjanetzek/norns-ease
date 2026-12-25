@@ -1,21 +1,26 @@
 /*
- * Verdandi on Windows: the window on the main thread, crone and matron on a second one.
+ * Noodles: the sidecar is forked first (norns/main.cpp does the same: no threads exist yet),
+ * then the window runs on the main thread (sdl_window.cc), crone and matron on a second one.
  */
 #include <exception>
+#include <fcntl.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/prctl.h>
+#include <time.h>
+#include <unistd.h>
+
+#include <atomic>
 
 #include "crone_main.h"
+#include "event_types.h"
+#include "events.h"
 #include "matron_main.h"
 #include "sdl_bridge.h"
 #include "sidecar.h"
-
-#include <winsock2.h>
-#include <atomic>
-#include "event_types.h"
-#include "events.h"
-#include "midi_ports.h"
 
 static int norns_argc;
 static char **norns_argv;
@@ -28,13 +33,17 @@ static void *norns_thread(void *) {
     try {
         crone_main();
     } catch (const std::exception &e) {
+        // no jack server: a message, not a crash report
         fprintf(stderr, "norns: cannot start audio: %s\n", e.what());
         _exit(1);
     }
+    // matron_cleanup() ends with exit(): stop crone's jack clients before exit tears down the
+    // objects their process callbacks use
     atexit(crone_at_exit);
     matron_main(norns_argc, norns_argv);
     matron_cleanup();
     crone_cleanup();
+    sidecar_client_cleanup();
     exit(0);
     return NULL;
 }
@@ -44,8 +53,13 @@ static void *norns_thread(void *) {
 static std::atomic<bool> refresh_queued;
 
 static void *refresh_run(void *) {
+    pthread_setname_np(pthread_self(), "screen_refresh");
+    struct timespec next;
+    clock_gettime(CLOCK_MONOTONIC, &next);
     for (;;) {
-        Sleep(16);
+        next.tv_nsec += 16666667;
+        if (next.tv_nsec >= 1000000000) next.tv_sec++, next.tv_nsec -= 1000000000;
+        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
         if (!refresh_queued.exchange(true)) event_post(event_data_new(EVENT_SCREEN_REFRESH));
     }
     return NULL;
@@ -62,18 +76,35 @@ void screen_refresh_done(void) {
 
 int main(int argc, char **argv) {
     // norns.log is a pipe or a file: keep it current
-    setvbuf(stdout, NULL, _IONBF, 0);
+    setvbuf(stdout, NULL, _IOLBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
-    WSADATA wsa;
-    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    int sync_pipe[2];
+    if (pipe(sync_pipe) == -1) {
+        perror("pipe");
+        return 1;
+    }
+    if (fork() == 0) {
+        close(sync_pipe[0]);
+        size_t room = strlen(argv[0]);
+        strncpy(argv[0], "sidecar [noodles]", room);
+        prctl(PR_SET_NAME, (unsigned long)"sidecar");
+        prctl(PR_SET_PDEATHSIG, SIGHUP); // goes with Noodles
+        int fd = open("/dev/null", O_RDONLY);
+        dup2(fd, 0);
+        return sidecar_server_main(sync_pipe[1]);
+    }
+    close(sync_pipe[1]);
+    char b;
+    if (read(sync_pipe[0], &b, 1) != 1) fprintf(stderr, "noodles: the sidecar did not start\n");
+    close(sync_pipe[0]);
     sidecar_client_init();
+
     norns_argc = argc;
     norns_argv = argv;
     sdl_bridge_init();
     pthread_t tid;
     pthread_create(&tid, NULL, norns_thread, NULL);
-    sdl_bridge_run();
-    // the window was closed. Windows' MIDI driver can hang on a process that leaves with ports open
-    noodles_midi_close();
+    sdl_bridge_run(); // until the window is closed
     exit(0);
 }
