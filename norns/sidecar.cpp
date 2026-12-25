@@ -156,7 +156,10 @@ union request {
     struct request_detach detach;
 };
 
-static moodycamel::BlockingConcurrentQueue<union request *> requests(32);
+// never destroyed: matron_cleanup() ends in exit() while the client thread still waits on
+// the queue, and a static destructor would free it under that thread (crash on quit)
+static moodycamel::BlockingConcurrentQueue<union request *> &requests =
+    *new moodycamel::BlockingConcurrentQueue<union request *>(32);
 
 static union request *request_new(request_type_t type) {
     union request *req = (request *)REQUEST_CALLOC(1, sizeof(union request));
@@ -308,11 +311,12 @@ static void sidecar_server_detach_cmd(nng_socket sock, const char *unit, const c
         snprintf(group_prop, sizeof(group_prop), "Group=%u", (unsigned)getgid());
     }
 
-    const char *argv[] = {
-        "/usr/bin/sudo", "-n", "/usr/bin/env", "SYSTEMD_LOG_COLOR=0",
-        "systemd-run", "--no-block", "--collect", unit_arg,
-        "-p", user_prop, "-p", group_prop, "--service-type=oneshot",
-        "/bin/sh", "-c", cmd, NULL};
+    // a desktop has no norns units and no password-less sudo: the actions (system_cmd.cc) only
+    // leave a marker for linux/run.sh, a plain shell will do
+    (void)unit_arg;
+    (void)user_prop;
+    (void)group_prop;
+    const char *argv[] = {"/bin/sh", "-c", cmd, NULL};
 
     int fds[2];
     if (pipe(fds) != 0) {

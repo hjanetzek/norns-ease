@@ -1,3 +1,4 @@
+#include <exception>
 #include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
@@ -11,6 +12,7 @@
 #include "matron_main.h"
 
 #include "sidecar.h"
+
 
 int main(int argc, char **argv) {
     // update.sh gates the final reboot on this. exiting 0 before any

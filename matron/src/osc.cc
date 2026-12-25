@@ -69,6 +69,10 @@ int osc_receive(const char *path, const char *types, lo_arg **argv, int argc, lo
 
     union event_data *ev = event_data_new(EVENT_OSC);
 
+    // a path sent without a slash, wrapped on the way (windows/sc-always/BarePaths.sc)
+    if (strncmp(path, "/_bare/", 7) == 0) {
+        path += 7;
+    }
     ev->osc_event.path = strdup(path);
     ev->osc_event.msg = lo_message_clone(msg);
 
@@ -85,5 +89,5 @@ int osc_receive(const char *path, const char *types, lo_arg **argv, int argc, lo
 }
 
 void lo_error_handler(int num, const char *m, const char *path) {
-    fprintf(stderr, "liblo error %d in path %s: %s\n", num, path, m);
+    fprintf(stderr, "liblo error %d in path %s: %s\n", num, path ? path : "(null)", m ? m : "(null)");
 }

@@ -394,11 +394,68 @@ Audio.default_supercollider_routes = {
 
 --- default audio connections for system (hardware)
 Audio.default_system_routes = {
-  ["system:capture_1"] = "crone:input_1",
-  ["system:capture_2"] = "crone:input_2",
   ["crone:output_1"]   = "system:playback_1",
   ["crone:output_2"]   = "system:playback_2",
 }
+
+-- On macOS the MIC switch owns capture, including after a script resets routing.
+local input_selector = _norns.show_control ~= nil
+if not input_selector then
+  Audio.default_system_routes["system:capture_1"] = "crone:input_1"
+  Audio.default_system_routes["system:capture_2"] = "crone:input_2"
+end
+
+-- Which of an interface's inputs: "3,4", or "3" for one input on both sides. In order: the
+-- one picked in the window (Windows: right-click MIC), windows/run.ps1 -Inputs, the one
+-- picked last time, 1 and 2.
+local CAPTURE_KEPT = "/home/we/.norns-capture"
+local capture_picked = nil
+
+function Audio.capture_choice()
+  if capture_picked then return capture_picked end
+  local env = os.getenv("NORNS_CAPTURE")
+  if env then return env end
+  local f = io.open(CAPTURE_KEPT)
+  if f then
+    local kept = f:read("l")
+    f:close()
+    if kept and kept:match("^%d") then return kept end
+  end
+  return "1,2"
+end
+
+function Audio.set_capture_choice(spec)
+  capture_picked = spec
+  local f = io.open(CAPTURE_KEPT, "w")
+  if f then
+    f:write(spec, "\n")
+    f:close()
+  end
+end
+
+-- A mono Mac microphone feeds both channels. The switch is a system setting,
+-- so changing it must not flag the script as having modified its routing.
+function Audio.connect_capture()
+  local ports = {}
+  for _, name in ipairs(_norns.audio_get_output_ports()) do ports[name] = true end
+  local l, r = Audio.capture_choice():match("^(%d+),?(%d*)")
+  local left = "system:capture_" .. (l or "1")
+  if not ports[left] then return end
+  local right = "system:capture_" .. (r or "")
+  if not ports[right] then right = left end
+  _norns.audio_connect(left, "crone:input_1")
+  _norns.audio_connect(right, "crone:input_2")
+end
+
+-- Use matron's JACK client synchronously. Leave the AU and app tap alone.
+function Audio.disconnect_capture()
+  for ch = 1, 2 do
+    local port = "crone:input_" .. ch
+    for _, peer in ipairs(_norns.audio_get_port_connections(port)) do
+      if peer:match("^system:capture_%d+$") then _norns.audio_disconnect(peer, port) end
+    end
+  end
+end
 
 Audio._default_routing_altered = false
 
@@ -522,11 +579,13 @@ end
 --- establish with default connections for system (hardware) input and output
 Audio.system_connect = function()
   Audio.routing_connect(Audio.default_system_routes)
+  if input_selector and _menu and _menu.mic_live then Audio.connect_capture() end
 end
 
 --- remove default connections for system (hardware) input and output
 Audio.system_disconnect = function()
   Audio.routing_disconnect(Audio.default_system_routes)
+  if input_selector then Audio.disconnect_capture() end
 end
 
 --- establish with default connections for supercollider input and output
@@ -620,6 +679,8 @@ function Audio.add_params()
     function(x) 
       audio.level_dac(util.dbamp(x))
       norns.state.mix.output = x
+      -- macOS: the OUT fader on the window follows (lua/core/menu.lua)
+      if _menu and _menu.output_changed then _menu.output_changed(x) end
     end)
   params:set_save("output_level", false)
   params:add_control("input_level", "input",

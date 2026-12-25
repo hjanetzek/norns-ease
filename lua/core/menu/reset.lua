@@ -13,6 +13,7 @@ m.key = function(n,z)
     _norns.execute("rm "..paths.favorites)
     _norns.execute("rm "..paths.enabled_mods)
     _norns.execute("rm "..paths.display_settings)
+    os.remove(_path.startup_sound_off)
     _norns.reset()
   end
 end

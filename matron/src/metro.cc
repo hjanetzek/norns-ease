@@ -63,6 +63,9 @@ static void metro_cancel(struct metro *t);
 
 void metros_init(void) {
     for (int i = 0; i < MAX_NUM_METROS_OK; i++) {
+        // a zeroed pthread_mutex_t is a valid unlocked mutex on glibc only; macOS needs init
+        pthread_mutex_init(&metros[i].stage_lock, NULL);
+        pthread_mutex_init(&metros[i].status_lock, NULL);
         metros[i].status = METRO_STATUS_STOPPED;
         metros[i].seconds = 1.0;
     }
@@ -138,7 +141,9 @@ void metro_init(struct metro *t, uint64_t nsec, int count) {
     }
 
     // set other thread attributes here...
-    res = pthread_attr_setstacksize(&attr, PTHREAD_STACK_MIN);
+    // more than PTHREAD_STACK_MIN: glibc refuses a stack smaller than the static TLS of the
+    // libraries loaded (PipeWire's jack among them) with EINVAL
+    res = pthread_attr_setstacksize(&attr, PTHREAD_STACK_MIN > 256 * 1024 ? PTHREAD_STACK_MIN : 256 * 1024);
     if (res != 0) {
         metro_handle_error(res, "pthread_attr_init");
         return;

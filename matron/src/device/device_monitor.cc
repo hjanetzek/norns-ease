@@ -19,6 +19,7 @@
 #include "device.h"
 #include "device_hid.h"
 #include "device_list.h"
+#include "device_midi.h"
 #include "device_monitor.h"
 #include "device_monome.h"
 
@@ -28,18 +29,17 @@
 #define NODE_NAME_SIZE 128
 #define WATCH_TIMEOUT_MS 100
 
-// enumerate unix files to watch
+// enumerate unix files to watch. MIDI devices are JACK MIDI ports (device_midi_jack.inc)
 enum {
     DEV_FILE_TTY = 0,
     DEV_FILE_INPUT = 1,
-    DEV_FILE_SOUND = 2,
-    DEV_FILE_NONE = 3,
+    DEV_FILE_NONE = 2,
 };
-#define DEV_FILE_COUNT 3
+#define DEV_FILE_COUNT 2
 
 struct udev_monitor *mon[DEV_FILE_COUNT];
 
-static const char *dev_file_name[] = {"tty", "input", "sound", "none"};
+static const char *dev_file_name[] = {"tty", "input", "none"};
 
 //-------------------------
 //----- static variables
@@ -57,16 +57,11 @@ static void rm_dev_tty(struct udev_device *dev, const char *node);
 static void add_dev(struct udev_device *dev, int dev_file);
 static void add_dev_tty(struct udev_device *dev);
 static void add_dev_input(struct udev_device *dev);
-static void add_dev_sound(struct udev_device *dev);
 
 static int is_dev_monome_grid(struct udev_device *dev);
 static int is_dev_crow(struct udev_device *dev);
 
 static void *watch_loop(void *data);
-
-// try to get MIDI device name from ALSA
-// returns a newly-allocated string (may be NULL)
-static const char *get_alsa_midi_node(struct udev_device *dev);
 
 // try to get product name from udev_device or its parents
 // returns a newly-allocated string (may be NULL)
@@ -119,6 +114,7 @@ void dev_monitor_init(void) {
 }
 
 void dev_monitor_deinit(void) {
+    midi_jack_watch_stop();
     pthread_cancel(watch_tid);
     for (int fidx = 0; fidx < DEV_FILE_COUNT; ++fidx) {
         if (mon[fidx] != NULL) {
@@ -162,6 +158,7 @@ int dev_monitor_scan(void) {
 
         udev_enumerate_unref(ue);
     }
+    midi_jack_watch_start(); // the MIDI devices there are, and those that come
     return 0;
 }
 
@@ -219,9 +216,6 @@ void rm_dev(struct udev_device *dev, int dev_file) {
     case DEV_FILE_INPUT:
         dev_list_remove(DEV_TYPE_HID, node);
         break;
-    case DEV_FILE_SOUND:
-        dev_list_remove(DEV_TYPE_MIDI, node);
-        break;
     case DEV_FILE_NONE:
     default:;
         ;
@@ -253,9 +247,6 @@ void add_dev(struct udev_device *dev, int fidx) {
         break;
     case DEV_FILE_INPUT:
         add_dev_input(dev);
-        break;
-    case DEV_FILE_SOUND:
-        add_dev_sound(dev);
         break;
     case DEV_FILE_NONE:
     default:
@@ -304,45 +295,6 @@ void add_dev_input(struct udev_device *dev) {
     }
     char *name = get_device_name(dev);
     dev_list_add(DEV_TYPE_HID, node, name, NULL);
-}
-
-void add_dev_sound(struct udev_device *dev) {
-    // try to act according to
-    // https://github.com/systemd/systemd/blob/master/rules/78-sound-card.rules
-    const char *alsa_node = get_alsa_midi_node(dev);
-    if (alsa_node != NULL) {
-        char *name = get_device_name(dev);
-        fprintf(stderr, "dev_monitor: adding midi device %s\n", name);
-        dev_list_add(DEV_TYPE_MIDI, alsa_node, name, NULL);
-    }
-}
-
-// try to get midi device node from udev_device
-const char *get_alsa_midi_node(struct udev_device *dev) {
-    const char *subsys;
-    const char *syspath;
-    DIR *sysdir;
-    struct dirent *sysdir_ent;
-    int alsa_card, alsa_dev;
-    char *result = NULL;
-
-    subsys = udev_device_get_subsystem(dev);
-
-    if (strcmp(subsys, "sound") == 0) {
-        syspath = udev_device_get_syspath(dev);
-        sysdir = opendir(syspath);
-
-        while ((sysdir_ent = readdir(sysdir)) != NULL) {
-            if (sscanf(sysdir_ent->d_name, "midiC%uD%u", &alsa_card, &alsa_dev) == 2) {
-                if (asprintf(&result, "/dev/snd/%s", sysdir_ent->d_name) < 0) {
-                    fprintf(stderr, "dev_monitor: failed to create alsa device path for %s\n", sysdir_ent->d_name);
-                    return NULL;
-                }
-            }
-        }
-    }
-
-    return result;
 }
 
 char *get_device_name(struct udev_device *dev) {

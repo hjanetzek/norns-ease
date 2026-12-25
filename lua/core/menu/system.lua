@@ -4,6 +4,12 @@ local m = {
   pages = {"DEVICES", "WIFI", "MODS", "SETTINGS", "RESTART", "UPDATE"}
 }
 
+-- On a computer the OS owns Wi-Fi and updates. AUDIO picks the audio device.
+if os.getenv("NORNS_PLATFORM") ~= nil then
+  m.list = {"DEVICES > ", "AUDIO >", "MODS >", "SETTINGS >", "RESTART"}
+  m.pages = {"DEVICES", "AUDIO", "MODS", "SETTINGS", "RESTART"}
+end
+
 m.key = function(n,z)
   if n==2 and z==1 then
     _menu.set_page("HOME")

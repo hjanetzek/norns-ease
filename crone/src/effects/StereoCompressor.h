@@ -24,10 +24,6 @@ Compilation options: cpp, -scal -ftz 0
 #ifndef FAUSTCLASS
 #define FAUSTCLASS mydsp
 #endif
-#ifdef __APPLE__
-#define exp10f __exp10f
-#define exp10 __exp10
-#endif
 
 class StereoCompressor_dsp : public dsp {
 

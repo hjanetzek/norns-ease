@@ -139,6 +139,11 @@ norns.encoders = require 'core/encoders'
 
 _norns.enc = _norns.adc_rev()==1 and norns.encoders.process or norns.encoders.process_with_accel
 --_norns.enc = norns.encoders.process_with_accel
+-- windows (Verdandi): knob n + 10 is a key press on the computer keyboard (sdl_window.cc)
+local turn_knob = _norns.enc
+_norns.enc = function(n, delta)
+  if n > 10 then norns.encoders.step(n - 10, delta) else turn_knob(n, delta) end
+end
 
 -- extend paths config table
 local p = _path
@@ -255,6 +260,19 @@ _norns.restart = function()
   audio.level_dac(0)
   audio.headphone_gain(0)
   _norns.reset()
+end
+
+-- quit the app (macOS: window closed, Cmd-Q). like SLEEP on a norns: remember the state
+-- (device slots, last script) and let the script clean up. called once by matron after its
+-- event loop stopped (w_quit). nothing is saved before state.resume ran: a quit during
+-- startup would otherwise overwrite the saved state with the defaults.
+_norns.quit = function()
+  if not norns.state.resumed then return end
+  hook.system_pre_shutdown()
+  print("QUIT")
+  norns.state.clean_shutdown = true
+  norns.state.save()
+  pcall(cleanup)
 end
 
 -- startup function will be run after I/O subsystems are initialized,

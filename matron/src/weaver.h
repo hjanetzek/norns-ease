@@ -16,6 +16,7 @@ extern void w_deinit(void);
 // run the startup/post-startup routines
 extern void w_startup(void);
 extern void w_post_startup(void);
+extern void w_quit(void);
 
 // compile and execute a complete chunk of lua
 // this blocks execution and access the VM directly;
@@ -67,6 +68,7 @@ extern void w_handle_engine_load_done();
 
 //--- gpio handler
 extern void w_handle_key(const int n, const int val);
+extern void w_handle_window_button(const int n);
 extern void w_handle_enc(const int n, const int delta);
 
 //--- system/battery

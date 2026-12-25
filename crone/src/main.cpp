@@ -21,6 +21,16 @@ static inline void sleep(int ms) {
 static std::unique_ptr<crone::MixerClient> m;
 static std::unique_ptr<crone::SoftcutClient> sc;
 
+// the clients' process callbacks stop: nothing runs on while exit() tears down
+void crone_stop() {
+    if (m) {
+        m->stop();
+    }
+    if (sc) {
+        sc->stop();
+    }
+}
+
 void crone_cleanup() {
     std::cout << "stopping clients" << std::endl;
     m->stop();
@@ -53,7 +63,10 @@ int crone_main() {
     sc->start();
 
     cout << "connecting ports... " << endl;
+#ifndef NOODLES_UI
+    // On macOS and Windows only the input selector may connect physical capture (lua/core/menu.lua).
     m->connectAdcPorts();
+#endif
     m->connectDacPorts();
     m->connect<2, 2>(sc.get(), MixerClient::SinkCut, SoftcutClient::SourceAdc);
     sc->connect<6, 6>(m.get(), 0, MixerClient::SourceCut);

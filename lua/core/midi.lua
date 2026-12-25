@@ -39,6 +39,30 @@ for i=1,16 do
   }
 end
 
+-- Windows: "virtual" is the plugin's and the VCV module's MIDI. unless someone gave it a
+-- port of its own, it goes along with port 1, so that nobody has to pick it
+local windows = _norns.show_controller ~= nil
+
+local function alongside()
+  for _, device in pairs(Midi.devices) do
+    if device.name == "virtual" and not device.port then return device end
+  end
+end
+
+if windows then
+  local port1 = Midi.vports[1]
+  for _, method in ipairs{'send', 'note_on', 'note_off', 'cc', 'pitchbend', 'key_pressure',
+                          'channel_pressure', 'program_change', 'start', 'stop', 'continue',
+                          'clock', 'song_position', 'song_select'} do
+    local own = port1[method]
+    port1[method] = function(self, ...)
+      own(self, ...)
+      local v = alongside()
+      if v then v[method](v, ...) end
+    end
+  end
+end
+
 --- constructor
 -- @tparam integer id : arbitrary numeric identifier
 -- @tparam string name : name
@@ -390,6 +414,8 @@ function Midi.update_devices()
     end
   end
   Midi.update_connected_state()
+  -- Windows: the SETUP menu ticks what is on port 1
+  if _norns.show_controller then _norns.show_controller(Midi.vports[1].name) end
 end
 
 function Midi.update_connected_state()
@@ -462,16 +488,23 @@ _norns.midi.event = function(id, data)
   local d = Midi.devices[id]
 
   if d ~= nil then
+    -- the plugin's and the module's knobs go to the hardware norns while HARD is on
+    if d.name == "virtual" and _norns.hw_midi and _norns.hw_midi(data) then return end
+    -- a controller's knobs can turn the virtual arc
+    if d.name ~= "virtual" and _norns.arc_midi and _norns.arc_midi(data) then return end
+    -- and notes and the rest play the hardware norns while HARD is on
+    if _norns.hw_play and _norns.hw_play(d, data) then return end
     if d.event ~= nil then
       d.event(data)
     end
 
-    if d.port then
-      if Midi.vports[d.port].event then
-        Midi.vports[d.port].event(data)
+    local port = d.port or (windows and d.name == "virtual" and 1) or nil
+    if port then
+      if Midi.vports[port].event then
+        Midi.vports[port].event(data)
       end
       -- hack = send all midi to menu for param-cc-map
-      norns.menu_midi_event(data, d.port)
+      norns.menu_midi_event(data, port)
     end
   else
     error('no entry for midi '..id)

@@ -28,10 +28,6 @@ static float mydsp_faustpower2_f(float value) {
 #ifndef FAUSTCLASS
 #define FAUSTCLASS StereoCompressor_dsp
 #endif
-#ifdef __APPLE__
-#define exp10f __exp10f
-#define exp10 __exp10
-#endif
 
 class ZitaReverb_dsp : public dsp {
 

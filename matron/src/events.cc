@@ -92,6 +92,8 @@ void events_init(void) {
     evq.size = 0;
     evq.head = NULL;
     evq.tail = NULL;
+    // a zeroed pthread_mutex_t is a valid unlocked mutex on glibc only; macOS needs init
+    pthread_mutex_init(&evq.lock, NULL);
     pthread_cond_init(&evq.nonempty, NULL);
 }
 
@@ -227,6 +229,9 @@ static void handle_event(union event_data *ev) {
         break;
     case EVENT_ENC:
         w_handle_enc(ev->enc.n, ev->enc.delta);
+        break;
+    case EVENT_WINDOW_BUTTON:
+        w_handle_window_button(ev->key.n);
         break;
     case EVENT_BATTERY:
         w_handle_battery(ev->battery.percent, ev->battery.current);

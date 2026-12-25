@@ -52,6 +52,14 @@
 #include "system_cmd.h"
 #include "time_since.h"
 #include "weaver.h"
+#include "platform/linux/remote.h"
+
+#ifdef NOODLES_UI
+extern "C" void settings_controller_now(const char *name); // platform/linux/settings_win.cc
+#include "platform/linux/hw_norns.h"
+#include "platform/linux/send_win.h"
+#include "platform/linux/sdl_bridge.h"
+#endif
 
 extern "C" {
 #if HAVE_LUA_CJSON
@@ -342,6 +350,9 @@ static int _wall_time_get_delta(lua_State *l);
 static int _platform(lua_State *l);
 static int _platform_factory(lua_State *l);
 static int _platform_shield(lua_State *l);
+#ifdef NOODLES_UI
+static int _show_control(lua_State *l);
+#endif
 
 // boilerplate: push a lua function to the lua stack, from named field in global 'norns'
 static inline void _push_norns_func(const char *field, const char *func) {
@@ -671,6 +682,71 @@ void w_init(void) {
     lua_register_norns("platform", &_platform);
     lua_register_norns("platform_factory", &_platform_factory);
     lua_register_norns("platform_shield", &_platform_shield);
+    // the knobs' parameter list (lua/core/menu.lua), for the DAW plugin (plugin/noodles_shm.h)
+    lua_register_norns("publish_params", [](lua_State *l) -> int {
+        size_t n;
+        const char *text = luaL_checklstring(l, 1, &n);
+        remote_params(text, n);
+        lua_settop(l, 0);
+        return 0;
+    });
+#ifdef NOODLES_UI
+    lua_register_norns("show_control", &_show_control);
+#endif
+#ifdef NOODLES_UI
+    lua_register_norns("send_script", [](lua_State *l) -> int {
+        send_script(luaL_checkstring(l, 1));
+        lua_settop(l, 0);
+        return 0;
+    });
+    // the hardware norns, while HARD is on
+    lua_register_norns("hw_on", [](lua_State *l) -> int {
+        lua_pushboolean(l, hw_state() == HW_ON);
+        return 1;
+    });
+    lua_register_norns("hw_ask", [](lua_State *l) -> int {
+        hw_ask(luaL_checkstring(l, 1));
+        return 0;
+    });
+    lua_register_norns("hw_note", [](lua_State *l) -> int {
+        hw_midi((int)luaL_checkinteger(l, 1), (int)luaL_checkinteger(l, 2), (int)luaL_checkinteger(l, 3));
+        return 0;
+    });
+    lua_register_norns("hw_knob", [](lua_State *l) -> int {
+        hw_knob((int)luaL_checkinteger(l, 1), luaL_checkstring(l, 2));
+        return 0;
+    });
+    // a MIDI controller turning or pushing the virtual arc (100 + SN_ARC_ENC / SN_ARC_KEY)
+    lua_register_norns("window_arc_turn", [](lua_State *l) -> int {
+        sdl_bridge_show_control(110, (int)luaL_checkinteger(l, 1) - 1, (int)luaL_checkinteger(l, 2));
+        return 0;
+    });
+    lua_register_norns("window_arc_follow", [](lua_State *) -> int {
+        sdl_bridge_arc_follow();
+        return 0;
+    });
+    lua_register_norns("window_arc_dot", [](lua_State *l) -> int {
+        lua_pushnumber(l, sdl_bridge_arc_dot((int)luaL_checkinteger(l, 1) - 1));
+        return 1;
+    });
+    lua_register_norns("window_remote", [](lua_State *l) -> int {
+        sdl_bridge_remote((int)luaL_checkinteger(l, 1), (int)luaL_checkinteger(l, 2), (int)luaL_checkinteger(l, 3));
+        return 0;
+    });
+    lua_register_norns("window_arc_push", [](lua_State *l) -> int {
+        sdl_bridge_show_control(111, (int)luaL_checkinteger(l, 1) - 1, (int)luaL_checkinteger(l, 2));
+        return 0;
+    });
+    // then their own sound is not heard a second time through the monitor
+    lua_register_norns("monitor_out", [](lua_State *l) -> int {
+        o_set_monitor_out(lua_toboolean(l, 1));
+        return 0;
+    });
+    lua_register_norns("show_controller", [](lua_State *l) -> int {
+        settings_controller_now(luaL_checkstring(l, 1));
+        return 0;
+    });
+#endif
 
     // name global extern table
     lua_setglobal(lvm, "_norns");
@@ -699,6 +775,25 @@ void w_startup(void) {
 
 void w_post_startup(void) {
     lua_getglobal(lvm, "_post_startup");
+    l_report(lvm, l_docall(lvm, 0, 0));
+}
+
+// quitting the app (window closed, Cmd-Q, 'q' on the terminal): the lua side remembers the
+// system state as SLEEP does on a norns (_norns.quit in lua/core/norns.lua). runs on the lua
+// thread after the event loop has stopped, before anything is torn down; once only.
+void w_quit(void) {
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    lua_getglobal(lvm, "_norns");
+    lua_getfield(lvm, -1, "quit");
+    lua_remove(lvm, -2);
+    if (!lua_isfunction(lvm, -1)) {
+        lua_pop(lvm, 1);
+        return;
+    }
     l_report(lvm, l_docall(lvm, 0, 0));
 }
 
@@ -2729,6 +2824,9 @@ void w_handle_clock_stop() {
 
 // gpio handler
 void w_handle_key(const int n, const int val) {
+#ifdef NOODLES_UI
+    sdl_bridge_show_control(SDL_BRIDGE_SHOW_KEY, n, val);
+#endif
     lua_getglobal(lvm, "_norns");
     lua_getfield(lvm, -1, "key");
     lua_remove(lvm, -2);
@@ -2737,8 +2835,24 @@ void w_handle_key(const int n, const int val) {
     l_report(lvm, l_docall(lvm, 2, 0));
 }
 
+// macOS window: a button on the device (lua/core/menu.lua _norns.window_button)
+void w_handle_window_button(const int n) {
+    lua_getglobal(lvm, "_norns");
+    lua_getfield(lvm, -1, "window_button");
+    lua_remove(lvm, -2);
+    if (!lua_isfunction(lvm, -1)) {
+        lua_pop(lvm, 1);
+        return;
+    }
+    lua_pushinteger(lvm, n);
+    l_report(lvm, l_docall(lvm, 1, 0));
+}
+
 // gpio handler
 void w_handle_enc(const int n, const int delta) {
+#ifdef NOODLES_UI
+    sdl_bridge_show_control(SDL_BRIDGE_SHOW_ENC, n, delta);
+#endif
     lua_getglobal(lvm, "_norns");
     lua_getfield(lvm, -1, "enc");
     lua_remove(lvm, -2);
@@ -2914,7 +3028,15 @@ void w_handle_system_cmd_done(bool ok, char *err, const int cb_ref) {
 }
 
 void w_handle_screen_refresh() {
+#ifdef NOODLES_UI
+    extern void screen_refresh_done(void); // platform/linux/main.cc
+    screen_refresh_done();
+#endif
     lua_getglobal(lvm, "refresh");
+    if (!lua_isfunction(lvm, -1)) { // lua is still starting
+        lua_pop(lvm, 1);
+        return;
+    }
     l_report(lvm, l_docall(lvm, 0, 0));
 }
 
@@ -3553,5 +3675,21 @@ int _platform_shield(lua_State *l) {
     lua_pushboolean(l, platform_shield());
     return 1;
 }
+
+#ifdef NOODLES_UI
+/***
+ * macOS window: show a key/enc event that lua sent to _norns.key/_norns.enc itself
+ * (keyboard as hardware keys); events from matron are shown by w_handle_key/enc.
+ * @function show_control
+ * @tparam integer kind 1 = key, 2 = enc
+ * @tparam integer n 1-3
+ * @tparam integer value key 0/1, enc delta
+ */
+int _show_control(lua_State *l) {
+    lua_check_num_args(3);
+    sdl_bridge_show_control((int)luaL_checkinteger(l, 1), (int)luaL_checkinteger(l, 2), (int)luaL_checkinteger(l, 3));
+    return 0;
+}
+#endif
 
 #pragma GCC diagnostic pop

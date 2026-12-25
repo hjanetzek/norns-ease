@@ -49,12 +49,13 @@ end
 local function build_page()
   page = {}
   local i = 1
-  repeat
+  -- while, not repeat: with no params yet (PARAMS opened during startup) there is no index 1
+  while i <= params.count do
     if params:visible(i) then table.insert(page, i) end
     if params:t(i) == params.tGROUP then
       i = i + params:get(i) + 1
     else i = i + 1 end
-  until i > params.count
+  end
 end
 
 local function build_sub(sub)
@@ -76,19 +77,21 @@ local function pset_list(results)
   end
 
   for _,file in pairs(t) do
-    local n = tonumber(file:match"(%d+).pset$")
-    if not n then n=1 end
-    --print(file,n)
-    local name = norns.state.shortname
-    local f = io.open(file,"r")
-    io.input(f)
-    local line = io.read("*line")
-    if util.string_starts(line, "-- ") then
-      name = string.sub(line,4,-1)
+    -- the listing can also carry ls's "no such file" message: only open .pset files, and
+    -- read from the file itself (io.input(nil) would leave io.read on stdin, blocking matron)
+    local f = file:match("%.pset$") and io.open(file,"r")
+    if f then
+      local n = tonumber(file:match"(%d+).pset$")
+      if not n then n=1 end
+      local name = norns.state.shortname
+      local line = f:read("*line")
+      if line and util.string_starts(line, "-- ") then
+        name = string.sub(line,4,-1)
+      end
+      f:close()
+      pset[n] = {file=file,name=name}
+      m.ps_n = math.max(n, m.ps_n)
     end
-    io.close(f)
-    pset[n] = {file=file,name=name}
-    m.ps_n = math.max(n, m.ps_n)
   end
 
   m.ps_n = m.ps_n + 1
@@ -707,11 +710,22 @@ _menu.rebuild_params = function()
   end
 end
 
+-- the last CC of each device and channel, to tell the fine half of a 14 bit CC
+local last_cc = {}
+
 norns.menu_midi_event = function(data, dev)
   local ch = data[1] - 175
   local cc = data[2]
   local v = data[3]
   if ch > 0 and ch < 17 then
+    local key = dev * 32 + ch
+    local prev = last_cc[key]
+    last_cc[key] = {cc = cc, v = v}
+    -- 14 bit: CC 32-63 right after CC 0-31 is its fine part, unless mapped on its own
+    local coarse = nil
+    if cc >= 32 and cc < 64 and prev and prev.cc == cc - 32 and not norns.pmap.rev[dev][ch][cc] then
+      coarse = prev
+    end
     if m.midilearn then
       m.midilearn = false
       m.dev = dev
@@ -723,7 +737,14 @@ norns.menu_midi_event = function(data, dev)
       if _menu.mode then _menu.redraw() end
     else
       --print(cc.." : "..v)
-      local r = norns.pmap.rev[dev][ch][cc]
+      local r = norns.pmap.rev[dev][ch][coarse and coarse.cc or cc]
+      if coarse then
+        -- on the same 0-127 scale, with fractions
+        v = (coarse.v * 128 + v) * 127 / 16383
+        local d = r and norns.pmap.data[r]
+        local t = r and params:t(r)
+        if d and (d.accum or t == params.tBINARY) then r = nil end
+      end
       if r then
         local d = norns.pmap.data[r]
         local t = params:t(r)

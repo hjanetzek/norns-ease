@@ -56,6 +56,15 @@ Crone {
 		}, {
 			Server.scsynth;
 			server = Server.local;
+			// Windows (windows/run.ps1): the scsynth built with JACK, not the installed one
+			if("NORNS_SCSYNTH".getenv.notNil, {
+				Server.program = "NORNS_SCSYNTH".getenv;
+				// and add-on units that lie in dust, as scripts bring them
+				server.options.ugenPluginsPath = ["NORNS_SC_PLUGINS".getenv, "NORNS_DUST_PLUGINS".getenv].reject(_.isNil);
+				// a soundcard buffer that 64 does not divide (96) needs smaller blocks, or
+				// part of every buffer stays silent
+				"NORNS_SC_BLOCK".getenv !? { |n| server.options.blockSize = n.asInteger };
+			});
 			serverPort = server.addr.port;
 			server.options.memSize = 2**16; // 64 MB
 			server.latency = 0.05;
@@ -75,6 +84,8 @@ Crone {
 	}
 
 	*finishBoot {
+		var startupSoundOff = ("HOME".getenv ? "/home/we") +/+ "dust/data/system.startup-sound-off";
+
 		// FIXME: connect to `crone` client instead
 		Crone.runShellCommand("jack_connect \"crone:output_5\" \"SuperCollider:in_1\"");
 		Crone.runShellCommand("jack_connect \"crone:output_6\" \"SuperCollider:in_2\"");
@@ -91,8 +102,10 @@ Crone {
 
 		complete = 1;
 
-		/// test..
-		{ SinOsc.ar([218,223]) * 0.125 * EnvGen.ar(Env.linen(2, 3, 6), doneAction:2) }.play(server);
+		// The Settings menu saves this preference before the audio server starts.
+		if(File.exists(startupSoundOff).not, {
+			{ SinOsc.ar([218,223]) * 0.125 * EnvGen.ar(Env.linen(2, 3, 6), doneAction:2) }.play(server);
+		});
 
 	}
 

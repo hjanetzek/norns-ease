@@ -142,10 +142,12 @@ typedef struct {
     const char *unit;
 } system_action_t;
 
+// linux/run.sh supervises norns: each leaves a marker that run.sh watches for. it then stops
+// everything, and for RESTART starts it again. SLEEP does not power off the PC
 static const system_action_t system_actions[] = {
-    {"shutdown", "sleep 0.5; sudo shutdown now", "norns-shutdown"},
-    {"reset", "sudo systemctl restart norns-sclang.service norns-main.service", "norns-reset"},
-    {"update", NULL, "norns-update"},
+    {"shutdown", ": > \"$HOME/.norns-shutdown\"", "norns-shutdown"},
+    {"reset", ": > \"$HOME/.norns-restart\"", "norns-reset"},
+    {"update", "echo 'Noodles: there is no updater here'", "norns-update"},
 };
 
 static void build_update_cmd(char *buf, size_t len) {
