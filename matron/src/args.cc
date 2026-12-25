@@ -4,6 +4,7 @@
 #include <unistd.h>
 
 #include "args.h"
+#include "../../plugin/norns_instance.h"
 
 #define ARG_BUF_SIZE 64
 
@@ -25,6 +26,11 @@ static struct args a = {
 
 int args_parse(int argc, char **argv) {
     int opt;
+    // several norns on one computer: instance N's ports are + 10 * N (norns_instance.h)
+    snprintf(a.loc_port, ARG_BUF_SIZE, "%d", norns_instance_port(8888));
+    snprintf(a.ext_port, ARG_BUF_SIZE, "%d", norns_instance_port(57120));
+    snprintf(a.remote_port, ARG_BUF_SIZE, "%d", norns_instance_port(10111));
+    snprintf(a.crone_port, ARG_BUF_SIZE, "%d", norns_instance_port(9999));
     while ((opt = getopt(argc, argv, "o:e:l:c:f:h")) != -1) {
         switch (opt) {
         case 'l':

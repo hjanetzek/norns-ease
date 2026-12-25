@@ -3,7 +3,7 @@
  * the Electra One: one file per Noodles instance, mapped by both sides on one computer.
  *
  *   $NOODLES_SHM_DIR/<instance>.shm, the directory by default $XDG_RUNTIME_DIR/noodles
- *   (else /tmp/noodles-<uid>), mode 0700, the file 0600. <instance> is NOODLES_INSTANCE, 0 if unset.
+ *   (else /tmp/noodles-<uid>), mode 0700, the file 0600. <instance> is NORNS_INSTANCE, 0 if unset.
  *
  * written by matron (platform/linux/remote.c), read here (nshm_reader_*). native byte order: one
  * computer. the design follows fm1player's screen file (zynthian-fm1player, device-panel):
@@ -24,6 +24,7 @@
  */
 #pragma once
 
+#include "norns_instance.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <stddef.h>
@@ -84,7 +85,7 @@ typedef struct {
     uint32_t size;         // of the whole file
     uint32_t features;     // NSHM_F_*: the blocks there are
     uint32_t reader;       // readers change it while they show the screen
-    uint32_t instance;     // NOODLES_INSTANCE
+    uint32_t instance;     // NORNS_INSTANCE
     uint32_t instance_id;  // new at every start of Noodles
     uint32_t pid;          // 0 once Noodles has stopped
     uint32_t ready;        // NSHM_STARTING, NSHM_READY (startup done), NSHM_FAILED (it timed out)
@@ -253,8 +254,7 @@ static inline uint64_t nshm_now_ms(void) {
 }
 
 static inline int nshm_instance(void) {
-    const char *s = getenv("NOODLES_INSTANCE");
-    return s && *s ? atoi(s) : 0;
+    return norns_instance(); // norns_instance.h: NORNS_INSTANCE
 }
 
 // the directory of the files; created (0700) when create is set. 0 if it has no room in out

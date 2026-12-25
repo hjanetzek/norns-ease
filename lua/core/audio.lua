@@ -376,20 +376,28 @@ end
 --- Routing Functions
 -- @section Routing
 
+-- several norns on one computer (plugin/norns_instance.h): instance N's JACK clients are
+-- crone-N and softcut-N, and it has SuperCollider's ports 2N+1 and 2N+2
+local instance = tonumber(os.getenv("NORNS_INSTANCE") or "0") or 0
+local CRONE = "crone-" .. instance
+local SOFTCUT = "softcut-" .. instance
+--- this norns' JACK clients: crone, softcut, and its first port in SuperCollider's (1, 3, 5...)
+Audio.clients = { crone = CRONE, softcut = SOFTCUT, sc_first = 2 * instance + 1, instance = instance }
+
 --- default audio connections for softcut
 Audio.default_softcut_routes = {
-  ["softcut:output_1"] = "crone:input_3",
-  ["softcut:output_2"] = "crone:input_4",
-  ["crone:output_3"]   = "softcut:input_1",
-  ["crone:output_4"]   = "softcut:input_2",
+  [SOFTCUT .. ":output_1"] = CRONE .. ":input_3",
+  [SOFTCUT .. ":output_2"] = CRONE .. ":input_4",
+  [CRONE .. ":output_3"]   = SOFTCUT .. ":input_1",
+  [CRONE .. ":output_4"]   = SOFTCUT .. ":input_2",
 }
 
 --- default audio connections for supercollider
 Audio.default_supercollider_routes = {
-  ["SuperCollider:out_1"] = "crone:input_5",
-  ["SuperCollider:out_2"] = "crone:input_6",
-  ["crone:output_5"]      = "SuperCollider:in_1",
-  ["crone:output_6"]      = "SuperCollider:in_2",
+  ["SuperCollider:out_" .. (2 * instance + 1)] = CRONE .. ":input_5",
+  ["SuperCollider:out_" .. (2 * instance + 2)] = CRONE .. ":input_6",
+  [CRONE .. ":output_5"] = "SuperCollider:in_" .. (2 * instance + 1),
+  [CRONE .. ":output_6"] = "SuperCollider:in_" .. (2 * instance + 2),
 }
 
 --- the interface's audio ports in JACK's order: inputs (capture true) or outputs. jackd calls
@@ -420,14 +428,14 @@ local function system_routes()
   if not autoconnect then return routes end
   local out = Audio.physical_ports(false)
   if out[1] then
-    routes["crone:output_1"] = out[1]
-    routes["crone:output_2"] = out[2] or out[1] -- a mono device: both to it
+    routes[CRONE .. ":output_1"] = out[1]
+    routes[CRONE .. ":output_2"] = out[2] or out[1] -- a mono device: both to it
   end
   if not input_selector then
     local cap = Audio.physical_ports(true)
     if cap[1] then
-      routes[cap[1]] = "crone:input_1"
-      if cap[2] then routes[cap[2]] = "crone:input_2" end
+      routes[cap[1]] = CRONE .. ":input_1"
+      if cap[2] then routes[cap[2]] = CRONE .. ":input_2" end
     end
   end
   return routes
@@ -473,8 +481,8 @@ function Audio.connect_capture()
   local left = cap[tonumber(l) or 1]
   if not left then return end
   local right = cap[tonumber(r) or 0] or left
-  _norns.audio_connect(left, "crone:input_1")
-  _norns.audio_connect(right, "crone:input_2")
+  _norns.audio_connect(left, CRONE .. ":input_1")
+  _norns.audio_connect(right, CRONE .. ":input_2")
 end
 
 -- Use matron's JACK client synchronously. Leave the AU and app tap alone.
@@ -482,7 +490,7 @@ function Audio.disconnect_capture()
   local physical = {}
   for _, name in ipairs(Audio.physical_ports(true)) do physical[name] = true end
   for ch = 1, 2 do
-    local port = "crone:input_" .. ch
+    local port = CRONE .. ":input_" .. ch
     for _, peer in ipairs(_norns.audio_get_port_connections(port)) do
       if physical[peer] then _norns.audio_disconnect(peer, port) end
     end

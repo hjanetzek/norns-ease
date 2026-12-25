@@ -34,7 +34,7 @@ local function setup(with_apps, mono)
   calls = {capture = 0, app = {}, shown = {}}
   util = {file_exists = exists}
   _norns = {
-    audio_get_input_ports = function() return {"crone:input_1", "crone:input_2"} end,
+    audio_get_input_ports = function() return {"crone-0:input_1", "crone-0:input_2"} end,
     audio_get_output_ports = function()
       if mono then return {"system:capture_1"} end
       return {"system:capture_1", "system:capture_2"}
@@ -168,8 +168,8 @@ _menu.check_mic()
 check(_menu.input == "mic" and #links == 2, "saved MIC restores both channels")
 audio.routing_default()
 check(#links == 2 and links[1][1] == "system:capture_1" and links[2][1] == "system:capture_1"
-  and links[2][2] == "crone:input_2", "mono still feeds both sides after a reset")
-table.insert(links, {"auv3:out_1", "crone:input_1"})
+  and links[2][2] == "crone-0:input_2", "mono still feeds both sides after a reset")
+table.insert(links, {"auv3:out_1", "crone-0:input_1"})
 _menu.set_mic(false)
 check(#links == 1 and links[1][1] == "auv3:out_1", "switching off leaves other clients alone")
 _menu.set_mic(true)

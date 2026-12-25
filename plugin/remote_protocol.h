@@ -7,7 +7,7 @@
 
 #include "noodles_shm.h"
 
-#define SN_REMOTE_PORT 10204 // UDP on 127.0.0.1, + 10 * NOODLES_INSTANCE
+#define SN_REMOTE_PORT 10204 // UDP on 127.0.0.1, + 10 * NORNS_INSTANCE
 
 // where a ring's lights point, in turns from the top: the clockwise end of the brightest
 // run of lights. -1: nowhere in particular (dark, all alike, or several runs)

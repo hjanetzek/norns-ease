@@ -4,6 +4,7 @@
 // Created by ezra on 11/4/18.
 //
 
+#include "../../plugin/norns_instance.h"
 #include <thread>
 #include <utility>
 
@@ -35,8 +36,8 @@ OscInterface::OscMethod::OscMethod(string p, string f, OscInterface::Handler h)
 
 void OscInterface::init(MixerClient *m, SoftcutClient *sc) {
     quitFlag = false;
-    // FIXME: should get port configs from program args or elsewhere
-    port = "9999";
+    // 9999, + 10 for each norns before this one (norns_instance.h)
+    port = std::to_string(norns_instance_port(9999));
 
     st = lo_server_thread_new(port.c_str(), handleLoError);
     // registered first, so it sees every message before crone's own methods

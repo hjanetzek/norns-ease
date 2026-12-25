@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-// makes this instance's file (NOODLES_INSTANCE) and keeps its heartbeat. 0: done, or done before.
+// makes this instance's file (NORNS_INSTANCE) and keeps its heartbeat. 0: done, or done before.
 // -1: none (another Noodles of this instance runs, or no directory for it)
 int remote_open(void);
 // on the way out: readers see Noodles gone, the file goes

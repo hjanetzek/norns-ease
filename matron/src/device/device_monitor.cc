@@ -2,6 +2,7 @@
  * device_monitor.c
  */
 
+#include "../../../plugin/norns_instance.h"
 #include <assert.h>
 #include <dirent.h>
 #include <errno.h>
@@ -241,6 +242,9 @@ void rm_dev_tty(struct udev_device *dev, const char *node) {
 }
 
 void add_dev(struct udev_device *dev, int fidx) {
+    // several norns on one computer: the grids, arcs, crow and HID devices plugged in are the
+    // first one's (norns_instance.h); the others have virtual ones
+    if (norns_instance() > 0) return;
     switch (fidx) {
     case DEV_FILE_TTY:
         add_dev_tty(dev);

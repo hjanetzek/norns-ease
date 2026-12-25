@@ -1,6 +1,6 @@
 /*
  * shm_peek: what a running Noodles shows the DAW plugin (plugin/noodles_shm.h), for development.
- *   norns-shm-peek [screen.png]   instance NOODLES_INSTANCE (0)
+ *   norns-shm-peek [screen.png]   instance NORNS_INSTANCE (0)
  *   norns-shm-peek --params       the parameters with their ranges and values (PRMV)
  * prints the header and the blocks; with a file name it shows the screen for a moment (so that
  * the pixels are current) and saves it as a PNG, 4 times its size.

@@ -131,7 +131,8 @@ static jack_client_t *mj_open(void) {
     std::lock_guard<std::mutex> g(mj_open_lock);
     if (mj_client) return mj_client;
     jack_status_t status;
-    jack_client_t *c = jack_client_open("matron-midi", JackNoStartServer, &status);
+    char name[32];
+    jack_client_t *c = jack_client_open(norns_instance_name("matron-midi", name, sizeof name), JackNoStartServer, &status);
     if (!c) {
         fprintf(stderr, "midi: no JACK server, no MIDI\n");
         return nullptr;
@@ -470,7 +471,7 @@ static void *mj_watch(void *) {
 
 void midi_jack_watch_start(void) {
     // NORNS_MIDI=virtual: only the virtual device (something else, zynthian, owns the controllers
-    // and routes MIDI to matron-midi:virtual in)
+    // and routes MIDI to matron-midi-N:virtual in)
     const char *only = getenv("NORNS_MIDI");
     if (only && strcmp(only, "virtual") == 0) {
         fprintf(stderr, "midi: NORNS_MIDI=virtual: the physical MIDI ports are left alone\n");

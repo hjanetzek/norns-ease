@@ -213,7 +213,7 @@ int main(int argc, char **argv) {
     char dir[] = "/tmp/noodles-shm-test.XXXXXX";
     if (!mkdtemp(dir)) return 2;
     setenv("NOODLES_SHM_DIR", dir, 1);
-    unsetenv("NOODLES_INSTANCE");
+    unsetenv("NORNS_INSTANCE");
     CHECK(remote_open() == 0, "open");
     printf("torn frames\n");
     test_torn();

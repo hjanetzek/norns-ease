@@ -38,7 +38,7 @@ void osc_init(void) {
     DNSServiceRegister(&dnssd_ref, 0, 0, "norns", "_osc._udp", NULL, NULL, htons(lo_server_thread_get_port(st)), 0,
                        NULL, NULL, NULL);
 
-    crone_addr = lo_address_new(OSC_CRONE_HOST, OSC_CRONE_PORT);
+    crone_addr = lo_address_new(OSC_CRONE_HOST, args_ext_port()); // sclang: OSC_CRONE_PORT + 10 * instance
 }
 
 void osc_deinit(void) {

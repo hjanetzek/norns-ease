@@ -2,6 +2,7 @@
 // Created by emb on 11/28/18.
 //
 
+#include "../../plugin/norns_instance.h"
 #include <sndfile.hh>
 
 #include "BufDiskWorker.h"
@@ -27,8 +28,14 @@ static inline void clamp(float &x, const float min, const float max) {
     x = std::max(min, std::min(max, x));
 }
 
+// "softcut-N" (norns_instance.h)
+static const char *jackName() {
+    static char name[32];
+    return norns_instance_name("softcut", name, sizeof name);
+}
+
 crone::SoftcutClient::SoftcutClient()
-    : Client<2, 2>("softcut") {
+    : Client<2, 2>(jackName()) {
     for (unsigned int i = 0; i < NumVoices; ++i) {
         cut.setVoiceBuffer(i, buf[i & 1], BufFrames);
     }

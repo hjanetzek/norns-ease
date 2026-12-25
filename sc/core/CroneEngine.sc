@@ -34,9 +34,9 @@ CroneEngine {
 
 	addPoll { arg name, func, periodic=true;
 		name = name.asSymbol;
-		CronePollRegistry.register(name, func, periodic:periodic);
+		context.instance.polls.register(name, func, periodic:periodic);
 		pollNames.add(name);
-		^CronePollRegistry.getPollFromName(name);
+		^context.instance.polls.getPollFromName(name);
 	}
 
 	// deinit is called in a routine
@@ -46,7 +46,7 @@ CroneEngine {
 			com.oscdef.free;
 		});
 		pollNames.do({ arg name;
-			CronePollRegistry.remove(name);
+			context.instance.polls.remove(name);
 		});
 		// subclass responsibility to implement free
 		this.free;
@@ -65,11 +65,12 @@ CroneEngine {
 			cmd = Event.new;
 			cmd.name = name;
 			cmd.format = format;
-			cmd.oscdef = OSCdef(name.asSymbol, {
+			// its norns' only (CroneInstance): several engines can have the same commands
+			cmd.oscdef = OSCdef(if(context.instance.index == 0, { name }, { (name ++ "_" ++ context.instance.index).asSymbol }), {
 				arg msg, time, addr, rxport;
 				// ["CroneEngine rx command", msg, time, addr, rxport].postln;
 				func.value(msg);
-			}, ("/command/"++name).asSymbol);
+			}, ("/command/"++name).asSymbol, recvPort: context.instance.port);
 			commands.add(cmd);
 		}, {
 			idx = commandNames[name];

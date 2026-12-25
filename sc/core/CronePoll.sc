@@ -28,7 +28,7 @@ CronePoll {
 		function = argFunction;
 		periodic = argPeriodic;
 
-		oscAddr = Crone.remoteAddr;
+		oscAddr = Crone.remoteAddr; // its norns' (CronePolls sets it)
 		
 		if(type == \value, {
 			oscPath = '/poll/value';
@@ -104,31 +104,36 @@ CronePoll {
 }
 
 
-// singleton registry of available polls
-CronePollRegistry {
-	classvar polls;
-	classvar pollNames;
+// the polls of one norns (CroneInstance): their indices start at 0 for each
+CronePolls {
+	var <instance;
+	var polls;
+	var pollNames;
 
-	*initClass {
+	*new { arg instance; ^super.new.init(instance) }
+
+	init { arg argInstance;
+		instance = argInstance;
 		polls = Dictionary.new;
 		pollNames = Dictionary.new;
 	}
 
 	// create a CronePoll and add to the registry
-	*register { arg name, func, dt=0.25, type=\value, periodic=true;
+	register { arg name, func, dt=0.25, type=\value, periodic=true;
 		name = name.asSymbol;
 		if(polls.keys.includes(name), {
 			postln("warning: attempted to add poll using existing key");
 			^false;
 		}, {
+			var poll = CronePoll.new(polls.size, name, func, dt, type, periodic);
+			poll.oscAddr = instance.remoteAddr;
 			pollNames[polls.size] = name;
-			polls[name] = CronePoll.new(polls.size, name, func, dt, type, periodic);
+			polls[name] = poll;
 			^true;
 		});
-
 	}
 
-	*remove { arg name;
+	remove { arg name;
 		name = name.asSymbol;
 		if(polls.keys.includes(name), {
 			polls[name].stop;
@@ -137,20 +142,24 @@ CronePollRegistry {
 		})
 	}
 
-	*clear {
+	clear {
 		polls.do({ |p| p.stop; });
 		polls.clear;
 	}
 
-	*getPollFromIndex { arg index;
-		^polls[pollNames[index]];
-	}
-
-	*getPollFromName { arg name;
-		^polls[name];
-	}
-
-	*getNumPolls { ^polls.size }
-
+	getPollFromIndex { arg index; ^polls[pollNames[index]] }
+	getPollFromName { arg name; ^polls[name] }
+	getNumPolls { ^polls.size }
 }
 
+// the polls of the first norns (CroneInstance 0), as engines that call it directly expect
+CronePollRegistry {
+	*registry { ^Crone.instance(0).polls }
+	*register { arg name, func, dt=0.25, type=\value, periodic=true;
+		^this.registry.register(name, func, dt, type, periodic) }
+	*remove { arg name; this.registry.remove(name) }
+	*clear { this.registry.clear }
+	*getPollFromIndex { arg index; ^this.registry.getPollFromIndex(index) }
+	*getPollFromName { arg name; ^this.registry.getPollFromName(name) }
+	*getNumPolls { ^this.registry.getNumPolls }
+}

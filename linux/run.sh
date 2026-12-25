@@ -5,22 +5,50 @@
 #   linux/run.sh       from the repository (build first: linux/README.md); home ../norns-home
 #   norns-run          installed (cmake --install); home ${XDG_DATA_HOME:-~/.local/share}/norns
 #
+# several norns sharing one SuperCollider (zynthian's chains; README "Several norns"):
+#   norns-run --server        sclang and scsynth only, for NORNS_INSTANCES norns (4), and maiden
+#   norns-run --instance [N]  norns N alone (matron, crone, softcut; N or NORNS_INSTANCE), on the
+#                             running server. its ports are + 10 * N, its JACK clients crone-N...
+#   norns-run                 both: a server for one norns, and norns 0 (the window, a desktop)
+#
 # environment:
 #   NORNS_HOME         the norns home (its dust, logs, settings)
 #   NORNS_HEADLESS=1   no window: the screen goes to the shared memory only (plugin/noodles_shm.h)
-#   NORNS_MIDI=virtual only norns' virtual device (matron-midi:virtual in/out), no physical ports
+#   NORNS_MIDI=virtual only norns' virtual device (matron-midi-N:virtual in/out), no physical ports
 #   NORNS_AUTOCONNECT=0  crone and the default routes stay off the audio interface
 #   NORNS_SCRIPT       a script to start with instead of the one of last time (its path, real
 #                      or /home/we/...)
-#   NOODLES_INSTANCE   the shared memory's instance (0)
+#   NORNS_INSTANCE     which norns (0): its ports, JACK names, shared memory, log
+#   NORNS_INSTANCES    --server: how many norns it serves (4; 1 without --server). scsynth has
+#                      a stereo pair in and out for each; more means starting the server again
 #   NORNS_MAIDEN=0     no maiden (it starts if it is built: linux/setup-maiden.sh)
 #   NORNS_MAIDEN_HOST  where maiden (port 5000) and the REPLs it uses (5555 matron, 5556 sclang)
 #                      listen: 127.0.0.1, this computer only. 0.0.0.0 opens them to the network,
 #                      as on a norns: maiden and the REPLs run any code and change any file there
 #
-# logs: <norns home>/norns.log, sclang.log and daw-bridge.log. SYSTEM > SLEEP stops it, RESTART
-# starts it again. exit status 1: it could not start (the message says why).
+# logs: <norns home>/norns-N.log, sclang.log and daw-bridge.log. SYSTEM > SLEEP stops
+# it, RESTART starts it again (--instance: that norns only). exit status 1: it could not start
+# (the message says why).
 set -u
+
+MODE=all
+case "${1:-}" in
+    "") ;;
+    --server) MODE=server ;;
+    --instance) MODE=instance; [ -n "${2:-}" ] && NORNS_INSTANCE="$2" ;;
+    *) echo "usage: $(basename "$0") [--server | --instance [N]]"; exit 2 ;;
+esac
+INSTANCE="${NORNS_INSTANCE:-0}"
+case "$INSTANCE" in [0-9] | 1[0-5]) ;; *) echo "NORNS_INSTANCE: 0-15, not $INSTANCE"; exit 2 ;; esac
+[ "$MODE" = all ] && [ "$INSTANCE" != 0 ] && { echo "norns $INSTANCE: start it with --instance, on a --server"; exit 2; }
+export NORNS_INSTANCE="$INSTANCE"
+SUFFIX="-$INSTANCE"
+export NORNS_MARK_SUFFIX="$SUFFIX" # SYSTEM > RESTART and SLEEP: .norns-restart-N (system_cmd.cc)
+if [ "$MODE" = server ]; then
+    export NORNS_INSTANCES="${NORNS_INSTANCES:-4}"
+else
+    export NORNS_INSTANCES="${NORNS_INSTANCES:-1}"
+fi
 
 # installed, cmake writes these in; from the repository they stay as they are
 LIBEXEC_INSTALLED="@NORNS_LIBEXEC@"
@@ -85,7 +113,17 @@ export PATH="$PATH:$BUILD/bin"
 cd "$NORNS_HOME"
 
 jack_lsp >/dev/null 2>&1 || { echo "no JACK server: start PipeWire (with pipewire-jack) or jackd"; exit 1; }
-pgrep -u "$(id -u)" -x norns >/dev/null && { echo "norns is already running"; exit 1; }
+# sclang's own config marks the server: one per user
+server_running() { pgrep -u "$(id -u)" -f "sclang -l $NORNS_HOME/sclang_conf.yaml" >/dev/null || pgrep -u "$(id -u)" -f "sclang -l .*/sclang_conf.yaml -i maiden" >/dev/null; }
+case $MODE in
+all)
+    pgrep -u "$(id -u)" -x norns >/dev/null && { echo "norns is already running"; exit 1; }
+    server_running && { echo "a norns server is already running (norns-run --server): start norns with --instance"; exit 1; } ;;
+server)
+    server_running && { echo "the norns server is already running"; exit 1; } ;;
+instance)
+    jack_lsp 2>/dev/null | grep -q "^crone$SUFFIX:" && { echo "norns $INSTANCE is already running"; exit 1; } ;;
+esac
 
 wait_for_port() { # port, seconds
     for _ in $(seq $(($2 * 5))); do
@@ -152,39 +190,69 @@ stop_maiden() {
     kill -KILL "$maiden" 2>/dev/null
     maiden=
 }
-trap 'stop; stop_maiden; exit 0' INT TERM
-start_maiden
+# the shared server: sclang (with scsynth) and its REPL on 5556
+start_server() {
+    # sclang is built with Qt; norns needs none of its windows, and with no display Qt would abort
+    QT_QPA_PLATFORM=offscreen "$BUILD/ws-wrapper" "ws://$HOST:5556" sclang -l "$NORNS_HOME/sclang_conf.yaml" -i maiden >sclang.log 2>&1 &
+    server=$!
+    pids+=("$server")
+}
+# a norns on a shared server: let sclang free its engine when it goes (OSC /engine/free, no
+# arguments, on its port 57120 + 10 * N)
+free_engine() {
+    printf '/engine/free\0\0\0\0,\0\0\0' >"/dev/udp/127.0.0.1/$((57120 + 10 * INSTANCE))" 2>/dev/null
+}
 
+if [ "$MODE" = server ]; then
+    trap 'stop; stop_maiden; exit 0' INT TERM
+    start_maiden
+    start_server
+    echo "norns server for $NORNS_INSTANCES norns running. logs in $NORNS_HOME"
+    while kill -0 "$server" 2>/dev/null; do sleep 0.5; done
+    echo "the norns server stopped, see $NORNS_HOME/sclang.log"
+    stop
+    stop_maiden
+    exit 1
+fi
+
+if [ "$MODE" = instance ]; then
+    trap 'free_engine; stop; exit 0' INT TERM
+else
+    trap 'stop; stop_maiden; exit 0' INT TERM
+    start_maiden
+fi
+LOG="norns$SUFFIX.log"
 while :; do
-    rm -f .norns-restart .norns-shutdown
-    "$BUILD/ws-wrapper" "ws://$HOST:5555" stdbuf -oL -eL "$BUILD/norns" >norns.log 2>&1 &
+    rm -f ".norns-restart$SUFFIX" ".norns-shutdown$SUFFIX"
+    "$BUILD/ws-wrapper" "ws://$HOST:$((5555 + 10 * INSTANCE))" stdbuf -oL -eL "$BUILD/norns" >"$LOG" 2>&1 &
     norns=$!
     pids+=("$norns")
     # sclang wires scsynth into crone's ports, so wait for crone
-    if ! wait_for_port crone:input_5 20; then
-        echo "norns did not start, see $NORNS_HOME/norns.log"
+    if ! wait_for_port "crone$SUFFIX:input_5" 20; then
+        echo "norns did not start, see $NORNS_HOME/$LOG"
         stop
         stop_maiden
         exit 1
     fi
-    # the DAW plugin's partner. wait for it: two programs joining JACK at once can fail
-    if [ -x "$BUILD/daw-bridge" ]; then
-        "$BUILD/daw-bridge" >daw-bridge.log 2>&1 &
-        pids+=("$!")
-        wait_for_port daw:out_1 10 || echo "the plugin bridge did not start, see $NORNS_HOME/daw-bridge.log"
+    if [ "$MODE" = all ]; then
+        # the DAW plugin's partner. wait for it: two programs joining JACK at once can fail
+        if [ -x "$BUILD/daw-bridge" ]; then
+            "$BUILD/daw-bridge" >daw-bridge.log 2>&1 &
+            pids+=("$!")
+            wait_for_port daw:out_1 10 || echo "the plugin bridge did not start, see $NORNS_HOME/daw-bridge.log"
+        fi
+        start_server
     fi
-    # sclang is built with Qt; norns needs none of its windows, and with no display Qt would abort
-    QT_QPA_PLATFORM=offscreen "$BUILD/ws-wrapper" "ws://$HOST:5556" sclang -l "$NORNS_HOME/sclang_conf.yaml" -i maiden >sclang.log 2>&1 &
-    pids+=("$!")
-    echo "running. logs in $NORNS_HOME"
+    echo "norns $INSTANCE running. logs in $NORNS_HOME"
 
     # until the window is closed, or SYSTEM > RESTART or SLEEP leaves its marker
     restart=0
     while kill -0 "$norns" 2>/dev/null; do
-        [ -e .norns-restart ] && { restart=1; break; }
-        [ -e .norns-shutdown ] && break
+        [ -e ".norns-restart$SUFFIX" ] && { restart=1; break; }
+        [ -e ".norns-shutdown$SUFFIX" ] && break
         sleep 0.3
     done
+    [ "$MODE" = instance ] && free_engine
     stop
     [ "$restart" = 1 ] || break
     echo "restarting"

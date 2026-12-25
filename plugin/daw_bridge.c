@@ -8,12 +8,13 @@
  * while a plugin is rendering, crone's inputs come from the DAW instead of the audio interface
  * and crone's main output goes to the DAW instead of the speakers; when it stops (bye or 1 s of
  * silence) the original connections come back. the DAW's MIDI goes out of "daw:midi_out" into
- * norns' "virtual" device (matron-midi:virtual in), and what norns sends there
- * (matron-midi:virtual out, into "daw:midi_in") goes back to the plugin.
+ * norns' "virtual" device (matron-midi-N:virtual in), and what norns sends there
+ * (matron-midi-N:virtual out, into "daw:midi_in") goes back to the plugin.
  *
  * started by linux/run.sh; idle until a plugin connects.
  */
 
+#include "norns_instance.h"
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <pthread.h>
@@ -43,7 +44,7 @@
 #define PORT_NAME 320 // jack_port_name_size() on jack2 is 256 + client name
 
 static jack_client_t *client;
-static jack_port_t *to_crone[NB_CHANNELS];   // our outputs -> crone:input_N
+static jack_port_t *to_crone[NB_CHANNELS];   // our outputs -> crone-N:input_c
 static jack_port_t *from_crone[NB_CHANNELS]; // crone:output_N -> our inputs
 static _Atomic(bc_t *) adapter = NULL;
 static atomic_bool reconfigure = false; // jack's period changed
@@ -176,7 +177,7 @@ static void save_and_disconnect(const char *src, const char *dst) {
 static void rewire_to_au(void) {
     char name[64];
     for (int c = 0; c < NB_CHANNELS; c++) {
-        snprintf(name, sizeof(name), "crone:input_%d", c + 1);
+        snprintf(name, sizeof(name), "crone-%d:input_%d", norns_instance(), c + 1);
         jack_port_t *in = jack_port_by_name(client, name);
         if (in != NULL) {
             const char **src = jack_port_get_all_connections(client, in);
@@ -190,7 +191,7 @@ static void rewire_to_au(void) {
                 jack_connect(client, jack_port_name(to_crone[c]), name);
             }
         }
-        snprintf(name, sizeof(name), "crone:output_%d", c + 1);
+        snprintf(name, sizeof(name), "crone-%d:output_%d", norns_instance(), c + 1);
         jack_port_t *out = jack_port_by_name(client, name);
         if (out != NULL) {
             const char **dst = jack_port_get_all_connections(client, out);
@@ -210,9 +211,9 @@ static void rewire_to_au(void) {
 static void rewire_back(void) {
     for (int c = 0; c < NB_CHANNELS; c++) {
         char name[64];
-        snprintf(name, sizeof(name), "crone:input_%d", c + 1);
+        snprintf(name, sizeof(name), "crone-%d:input_%d", norns_instance(), c + 1);
         jack_disconnect(client, jack_port_name(to_crone[c]), name);
-        snprintf(name, sizeof(name), "crone:output_%d", c + 1);
+        snprintf(name, sizeof(name), "crone-%d:output_%d", norns_instance(), c + 1);
         jack_disconnect(client, name, jack_port_name(from_crone[c]));
     }
     for (int i = 0; i < n_saved; i++) {
@@ -329,8 +330,11 @@ static void midi_forward(const uint8_t *bytes, int n) {
 
 // our MIDI ports to norns' "virtual" device, again whenever the graph changes (norns restarted)
 static void midi_connect(void) {
-    jack_connect(client, jack_port_name(midi_to_norns), "matron-midi:virtual in");
-    jack_connect(client, "matron-midi:virtual out", jack_port_name(midi_from_norns));
+    char midi_in[48], midi_out[48];
+    snprintf(midi_in, sizeof midi_in, "matron-midi-%d:virtual in", norns_instance());
+    snprintf(midi_out, sizeof midi_out, "matron-midi-%d:virtual out", norns_instance());
+    jack_connect(client, jack_port_name(midi_to_norns), midi_in);
+    jack_connect(client, midi_out, jack_port_name(midi_from_norns));
 }
 
 // the other way: what norns sends to its virtual device goes to the plugin that is connected

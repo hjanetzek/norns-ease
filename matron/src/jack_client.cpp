@@ -1,3 +1,4 @@
+#include "../../plugin/norns_instance.h"
 #include <atomic>
 #include <pthread.h>
 #include <stdio.h>
@@ -25,7 +26,8 @@ static int xrun_callback(void *) {
 }
 
 int jack_client_init() {
-    jack_client = jack_client_open("matron-clock", JackNoStartServer, NULL);
+    char name[32];
+    jack_client = jack_client_open(norns_instance_name("matron-clock", name, sizeof name), JackNoStartServer, NULL);
     if (jack_client == NULL) {
         fprintf(stderr, "failed to create JACK client\n");
         goto fail;

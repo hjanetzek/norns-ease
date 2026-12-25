@@ -176,7 +176,7 @@ local function show_page()
 end
 
 -- MIC: what norns' input hears. "mic": the Mac's own input (microphone or interface,
--- system:capture -> crone:input_1/2), "system": every other app's sound (a video in a
+-- system:capture -> crone-N:input_1/2), "system": every other app's sound (a video in a
 -- browser ...), "app": one app (Devices > Audio Input), "off": nothing. the Mac's input is
 -- unplugged and plugged back in, so loud speakers cannot feed back into the microphone; the
 -- apps are tapped by the window (_norns.app_input), and still play directly: their monitor

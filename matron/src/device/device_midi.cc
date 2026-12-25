@@ -1,3 +1,4 @@
+#include "../../../plugin/norns_instance.h"
 #include <pthread.h>
 #include <stdio.h>
 

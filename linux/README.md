@@ -61,7 +61,7 @@ maiden out.
 
 - `NORNS_HEADLESS=1`: no window (no SDL, no display needed); the screen goes to the shared memory
   only (matronrc's `screen:shm`), sclang runs with Qt offscreen
-- `NORNS_MIDI=virtual`: norns' only MIDI device is `matron-midi:virtual in/out`; the physical
+- `NORNS_MIDI=virtual`: norns' only MIDI device is `matron-midi-N:virtual in/out`; the physical
   ports stay with whoever owns them
 - `NORNS_AUTOCONNECT=0`: crone's inputs and outputs 1-2 stay unconnected (the engine routes them);
   crone to softcut and SuperCollider stays
@@ -85,8 +85,34 @@ maiden out.
 
 The norns home is `../norns-home` (`NORNS_HOME=` to put it elsewhere), with the layout of
 `/home/we` on a norns: `norns` links to this repository, scripts go in `dust/code`. Logs are
-`norns.log`, `sclang.log` and `daw-bridge.log` there. Keys: 1 2 3 = K1-K3, Q/W A/S Z/X = E1-E3.
+`norns-N.log` (N: the instance, 0 here), `sclang.log` and `daw-bridge.log` there. Keys: 1 2 3 = K1-K3, Q/W A/S Z/X = E1-E3.
 SYSTEM > SLEEP stops Noodles (it does not power off the PC), RESTART starts it again.
+
+## Several norns
+
+Several norns share one SuperCollider (sclang and scsynth): zynthian's chains, each a norns.
+
+    NORNS_INSTANCES=4 norns-run --server      # sclang + scsynth for 4 norns, maiden
+    NORNS_INSTANCE=0 norns-run --instance     # norns 0: matron, crone, softcut (one process)
+    NORNS_INSTANCE=1 norns-run --instance     # norns 1 ...
+
+(the environment of "As an engine" above goes with each `--instance`). Plain `norns-run` is both,
+for norns 0 alone. Norns N:
+
+- ports base + 10 * N: matron OSC 10111, its websocket REPL 5555, sclang 57120, matron's local
+  OSC 8888, crone 9999, the remote controls 10204; the shared memory `N.shm`; the sidecar
+  `/tmp/norns-sidecar-N.ipc`; the log `norns-N.log`; SYSTEM > RESTART / SLEEP that norns only
+- JACK clients `crone-N`, `softcut-N`, `matron-midi-N`, `matron-clock-N`; SuperCollider's
+  `out_2N+1`, `out_2N+2` go to `crone-N:input_5/6`, `crone-N:output_5/6` to its `in_2N+1`,
+  `in_2N+2`
+- in sclang a `CroneInstance` (`sc/core/Crone.sc`): its own audio context, engine, commands and
+  polls, on its own port. Engines write to `context.out_b` and play in `context.xg`, as norns'
+  do; one that writes to output 0 itself is heard in norns 0
+- the grids, arcs, crow and HID devices plugged in are norns 0's; the others have virtual ones
+- shared: the norns home (scripts installed once; `system.state` is the last one's: start each
+  with `NORNS_SCRIPT`), the sclang REPL (5556) and maiden (norns 0's REPL), and sclang itself: an
+  engine that hangs it stops all of them, and a new engine needs the server started again.
+  `NORNS_INSTANCES` is fixed while it runs (scsynth has a stereo pair in and out for each)
 
 ## What the plugin sees
 
@@ -94,16 +120,16 @@ A running Noodles publishes its screen, window state, grid, arc, the knobs' para
 its home folder in `$XDG_RUNTIME_DIR/noodles/<instance>.shm` (`plugin/noodles_shm.h`: a seqlock,
 blocks with their own version, the pixels only while a reader shows them). `build-linux/norns-shm-peek
 [screen.png]` prints what is there and saves the screen. The file of a Noodles that was killed stays
-until the next start, which replaces it; readers go by its heartbeat. `NOODLES_INSTANCE` (0) picks
-the file and the UDP port for controls (10204 + 10 * instance): room for several Noodles later.
+until the next start, which replaces it; readers go by its heartbeat. `NORNS_INSTANCE` (0) picks
+the file and the UDP port for controls (10204 + 10 * instance): see "Several norns".
 
 ## MIDI
 
 All MIDI goes through JACK (`matron/src/platform/linux/device_midi_jack.inc`). Each physical MIDI
-port pair in the JACK graph is a norns MIDI device: the JACK client `matron-midi` gets an input
+port pair in the JACK graph is a norns MIDI device: the JACK client `matron-midi-N` gets an input
 and an output port for it and connects them, and devices come and go with the ports. PipeWire
 shows every ALSA MIDI port this way; with jackd, start `a2jmidid -e` (or `jackd -X seq`) for the
-hardware. norns' `virtual` device is `matron-midi:virtual in` / `virtual out`, connected to
+hardware. norns' `virtual` device is `matron-midi-N:virtual in` / `virtual out`, connected to
 nothing: other programs connect to it, and so does the DAW bridge (`daw:midi_out`, `daw:midi_in`).
 
 ## Tests

@@ -5,6 +5,7 @@
  * keyboard and crow windows are in vpanes.cc; the menu bar is not ported. GRID opens the virtual
  * grid, as on the Mac: click keys, drag across them, right-click (or ctrl-click) latches.
  */
+#include "../../../../plugin/norns_instance.h"
 #include <cairo.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -839,7 +840,11 @@ static void input_menu(void) {
     const char **ports = jack_client_get_physical_ports(true);
     while (ports && ports[count]) count++;
 
-    const int left = heard("crone:input_1"), right = heard("crone:input_2");
+    char crone[32], l[48], r[48];
+    norns_instance_name("crone", crone, sizeof crone);
+    snprintf(l, sizeof l, "%s:input_1", crone);
+    snprintf(r, sizeof r, "%s:input_2", crone);
+    const int left = heard(l), right = heard(r);
     menu_t *menu = menu_new();
     char label[300];
     menu_add(menu, "Off", 7, left ? 0 : MENU_CHECKED);

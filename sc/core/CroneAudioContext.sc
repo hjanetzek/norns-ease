@@ -18,16 +18,22 @@ CroneAudioContext {
 	// polls available in base context
 	var <pollNames;
 
+	// the norns it is (CroneInstance): its inputs and outputs are scsynth's 2N+1, 2N+2
+	var <instance;
+
 	var vu_thread;
 	var <>vu_dt;
 
-	*new { arg srv;
-		^super.new.init(srv);
+	*new { arg srv, instance;
+		^super.new.init(srv, instance);
 	}
 
 	init {
-		arg srv;
+		arg srv, argInstance;
+		var first;
 		server = srv;
+		instance = argInstance ? Crone.instance(0);
+		first = 2 * instance.index;
 
 
 		//---- groups
@@ -43,7 +49,7 @@ CroneAudioContext {
 		//out_b = Bus.audio(server, 2);
 
 		// send output directly to jack client ports
-		out_b = Bus.new('audio', 0, 2);
+		out_b = Bus.new('audio', first, 2);
 
 		postln("AudioContext: in_b[0] index: " ++ in_b[0].index);
 		postln("AudioContext: in_b[1] index: " ++ in_b[1].index);
@@ -58,7 +64,7 @@ CroneAudioContext {
 		//---- routing synths
 
 		in_s = Array.fill(2, { |i|
-			Synth.new(\adc, [\in, i, \out, in_b[i].index], ig);
+			Synth.new(\adc, [\in, first + i, \out, in_b[i].index], ig);
 		});
 
 /*
@@ -85,7 +91,7 @@ CroneAudioContext {
 		amp_out_s = Array.fill(2, { |i|
 			Synth.new(\amp_env,
 				//[\in, out_b.index + i, \out, amp_out_b[i].index],
-				[\in, i, \out, amp_out_b[i].index],
+				[\in, first + i, \out, amp_out_b[i].index],
 				og, \addAfter
 			);
 		});
@@ -106,28 +112,28 @@ CroneAudioContext {
 		in_s[chan].set(\level, db.dbamp);  
 	}
 	outputLevel { arg db; 
-		Crone.croneAddr.sendMsg("/set/level/dac", db.dbamp)
+		instance.croneAddr.sendMsg("/set/level/dac", db.dbamp)
 	}
 
 	// control monitor level / pan
 	monitorLevel { arg db;
 		postln("set monitor level: " ++ db ++ " dB");
-		Crone.croneAddr.sendMsg("/set/level/monitor", db.dbamp);
+		instance.croneAddr.sendMsg("/set/level/monitor", db.dbamp);
 	}
 
 	// FIXME: provide more granular control, or collapse these into one command
 	monitorMono {
-		Crone.croneAddr.sendMsg("/set/level/monitor_mix", 0, 0.5);
-		Crone.croneAddr.sendMsg("/set/level/monitor_mix", 1, 0.5);
-		Crone.croneAddr.sendMsg("/set/level/monitor_mix", 2, 0.5);
-		Crone.croneAddr.sendMsg("/set/level/monitor_mix", 3, 0.5);
+		instance.croneAddr.sendMsg("/set/level/monitor_mix", 0, 0.5);
+		instance.croneAddr.sendMsg("/set/level/monitor_mix", 1, 0.5);
+		instance.croneAddr.sendMsg("/set/level/monitor_mix", 2, 0.5);
+		instance.croneAddr.sendMsg("/set/level/monitor_mix", 3, 0.5);
 	}
 
 	monitorStereo {
-		Crone.croneAddr.sendMsg("/set/level/monitor_mix", 0, 1.0);
-		Crone.croneAddr.sendMsg("/set/level/monitor_mix", 1, 0.0);
-		Crone.croneAddr.sendMsg("/set/level/monitor_mix", 2, 0.0);
-		Crone.croneAddr.sendMsg("/set/level/monitor_mix", 3, 1.0);
+		instance.croneAddr.sendMsg("/set/level/monitor_mix", 0, 1.0);
+		instance.croneAddr.sendMsg("/set/level/monitor_mix", 1, 0.0);
+		instance.croneAddr.sendMsg("/set/level/monitor_mix", 2, 0.0);
+		instance.croneAddr.sendMsg("/set/level/monitor_mix", 3, 1.0);
 	}
 
 	// toggle monitoring altogether
@@ -153,7 +159,7 @@ CroneAudioContext {
 
 	registerPoll  { arg name, func, dt=0.1, type=\value;
 		pollNames.add(name);
-		CronePollRegistry.register(name, func, dt, type);
+		instance.polls.register(name, func, dt, type);
 	}
 
 	// pack low-resolution, log-scaled bus amplitudes

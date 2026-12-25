@@ -1,3 +1,4 @@
+#include "../plugin/norns_instance.h"
 #include <assert.h>
 #include <errno.h>
 #include <grp.h>
@@ -22,7 +23,16 @@
 //---------------------------------
 //--- common
 
-static const char *url = "ipc:///tmp/norns-sidecar.ipc";
+// one per norns on this computer: /tmp/norns-sidecar-0.ipc, -1... (norns_instance.h)
+static char url_buf[64];
+static const char *sidecar_url(void) {
+    if (!url_buf[0]) {
+        char name[32];
+        snprintf(url_buf, sizeof url_buf, "ipc:///tmp/%s.ipc", norns_instance_name("norns-sidecar", name, sizeof name));
+    }
+    return url_buf;
+}
+#define url (sidecar_url())
 
 static const char *quit_cmd = "__quit__";
 

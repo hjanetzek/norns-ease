@@ -1,33 +1,40 @@
-// the Crone, a singleton class
-// it receives OSC from *matron* and manages the current CroneEngine
+// the Crone: it receives OSC from *matron* and manages its CroneEngine.
+//
+// Several norns can share it (zynthian's chains: linux/README.md "Several norns"): NORNS_INSTANCES
+// (1 if unset) CroneInstances, each with its own matron, crone, audio context, engine and polls.
+// Instance N listens on sclang's port + 10 * N (instance 0: sclang's own), answers matron on
+// 8888 + 10 * N, talks to crone-N on 9999 + 10 * N, and has scsynth's inputs and outputs 2N+1
+// and 2N+2. Crone.context, .engine, .remoteAddr, .croneAddr are instance 0's, as they always were.
 Crone {
 	classvar <>bootOnInit = true;
 	// the audio server
 	classvar <>server;
-	// current CroneEngine subclass instance
-	classvar <>engine;
-	// available OSC functions
-	classvar <>oscfunc;
-	// address of remote client
-	classvar <>remoteAddr;
-	// port for sending OSC to matron
+	// port for sending OSC to matron (instance 0's; N: + 10 * N)
 	classvar <>txPort = 8888;
 	// server port
 	classvar <>serverPort = 57122;
-	// a CroneAudioContext
-	classvar <>context;
 	// boot completion flag
-	classvar complete = 0;
+	classvar <complete = 0;
 
 	classvar useRemoteServer = false;
 
-	classvar <croneAddr;
+	// the norns this Crone serves: CroneInstance 0 .. numInstances - 1
+	classvar <instances;
+	classvar <numInstances = 1;
+	// the server's OSC functions (not an instance's)
+	classvar <>oscfunc;
+
+	*instance { arg n = 0; ^instances !? { instances[n] } }
+	*context { ^this.instance(0) !? _.context }
+	*engine { ^this.instance(0) !? _.engine }
+	*remoteAddr { ^this.instance(0) !? _.remoteAddr }
+	*croneAddr { ^this.instance(0) !? _.croneAddr }
+	*setEngine { arg name; this.instance(0).setEngine(name) }
 
 	*initClass {
 		StartUp.add { // defer until after sclang init
-
-			croneAddr = NetAddr("127.0.0.1", 9999);
-			remoteAddr = NetAddr("127.0.0.1", txPort);
+			numInstances = ("NORNS_INSTANCES".getenv ? "1").asInteger.clip(1, 16);
+			instances = Array.fill(numInstances, { arg i; CroneInstance.new(i) });
 
 			"SC_JACK_DEFAULT_INPUTS".setenv("");
 			"SC_JACK_DEFAULT_OUTPUTS".setenv("");
@@ -56,6 +63,9 @@ Crone {
 		}, {
 			Server.scsynth;
 			server = Server.local;
+			// a stereo pair in and out for each norns
+			server.options.numInputBusChannels = 2 * numInstances;
+			server.options.numOutputBusChannels = 2 * numInstances;
 			// Windows (windows/run.ps1): the scsynth built with JACK, not the installed one
 			if("NORNS_SCSYNTH".getenv.notNil, {
 				Server.program = "NORNS_SCSYNTH".getenv;
@@ -79,26 +89,21 @@ Crone {
 		postln(" OSC rx port: " ++ NetAddr.langPort);
 		postln(" OSC tx port: " ++ txPort);
 		postln(" server port: " ++ serverPort);
-		postln(" crone port: " ++ croneAddr.port);
+		postln(" crone port: 9999");
+		postln(" norns: " ++ numInstances ++ " (ports + 10 for each)");
 		postln("--------------------------------------------------\n");
 	}
 
 	*finishBoot {
 		var startupSoundOff = ("HOME".getenv ? "/home/we") +/+ "dust/data/system.startup-sound-off";
 
-		// FIXME: connect to `crone` client instead
-		Crone.runShellCommand("jack_connect \"crone:output_5\" \"SuperCollider:in_1\"");
-		Crone.runShellCommand("jack_connect \"crone:output_6\" \"SuperCollider:in_2\"");
-
-		Crone.runShellCommand("jack_connect \"SuperCollider:out_1\" \"crone:input_5\"");
-		Crone.runShellCommand("jack_connect \"SuperCollider:out_2\" \"crone:input_6\"");
-
 		CroneDefs.sendDefs(server);
 		server.sync;
-		// create the audio context (boilerplate routing and analysis)
-		context = CroneAudioContext.new(server);
-
-		Crone.initOscRx;
+		// each norns its own port; then instance 0's audio context (boilerplate routing and
+		// analysis) straight away, as ever. the others' when their matron first asks (/ready)
+		instances.do({ arg inst; inst.listen });
+		instances[0].start;
+		this.initOscRx;
 
 		complete = 1;
 
@@ -109,22 +114,81 @@ Crone {
 
 	}
 
-	*setEngine { arg name;
+	*initOscRx {
+		oscfunc = (
+			// recompile the sclang library! (every norns' engine goes with it: instance 0 only)
+			'/recompile':OSCFunc.new({
+				postln("recompile...");
+				thisProcess.recompile;
+			}, '/recompile', recvPort: NetAddr.langPort),
+		);
+	}
+}
+
+// one norns of those the Crone serves
+CroneInstance {
+	var <index;
+	// sclang's port for this norns' messages, matron's port for the answers, crone's
+	var <port, <remoteAddr, <croneAddr;
+	// its CroneAudioContext, CroneEngine and polls (CronePolls)
+	var <context, <>engine, <polls;
+	var <oscfunc;
+	var starting = false, waiting;
+
+	*new { arg index; ^super.new.init(index) }
+
+	init { arg argIndex;
+		index = argIndex;
+		port = NetAddr.langPort + (10 * index);
+		remoteAddr = NetAddr("127.0.0.1", Crone.txPort + (10 * index));
+		croneAddr = NetAddr("127.0.0.1", 9999 + (10 * index));
+		polls = CronePolls.new(this);
+		waiting = List.new;
+	}
+
+	// a JACK client of this norns: "crone-N"
+	jackName { arg base; ^base ++ "-" ++ index }
+
+	// sclang's own port is instance 0's; the others open theirs
+	listen {
+		if(index > 0, {
+			if(thisProcess.openUDPPort(port).not, {
+				postln("crone: norns " ++ index ++ ": could not open port " ++ port);
+			});
+		});
+		this.initOscRx;
+	}
+
+	// its audio context (once), wired to its crone; then done
+	start { arg done;
+		if(context.notNil, { done.value; ^this });
+		done !? { waiting.add(done) };
+		if(starting, { ^this });
+		starting = true;
+		fork {
+			var crone = this.jackName("crone"), first = 2 * index + 1;
+			Crone.runShellCommand("jack_connect \"" ++ crone ++ ":output_5\" \"SuperCollider:in_" ++ first ++ "\"");
+			Crone.runShellCommand("jack_connect \"" ++ crone ++ ":output_6\" \"SuperCollider:in_" ++ (first + 1) ++ "\"");
+			Crone.runShellCommand("jack_connect \"SuperCollider:out_" ++ first ++ "\" \"" ++ crone ++ ":input_5\"");
+			Crone.runShellCommand("jack_connect \"SuperCollider:out_" ++ (first + 1) ++ "\" \"" ++ crone ++ ":input_6\"");
+			context = CroneAudioContext.new(Crone.server, this);
+			Crone.server.sync;
+			starting = false;
+			waiting.do(_.value);
+			waiting.clear;
+		}
+	}
+
+	setEngine { arg name;
 		var class;
 		class = CroneEngine.allSubclasses.detect({ arg n; n.asString == name.asString });
 		if(class.notNil, {
 			fork {
-				if(engine.notNil, {
-					var cond = Condition.new(false);
-					postln("free engine: " ++ engine);
-					engine.deinit({ cond.test = true; cond.signal; });
-					cond.wait;
-					engine = nil;
-				});
+				this.freeEngineNow;
 				class.new(context, {
 					arg theEngine;
 					postln("-----------------------");
-					postln("-- crone: done loading engine, starting reports");
+					postln("-- crone: done loading engine, starting reports (norns " ++ index ++ ")");
 					postln("--------");
 
 					this.engine = theEngine;
@@ -141,9 +205,22 @@ Crone {
 		});
 	}
 
+	// in a routine
+	freeEngineNow {
+		if(engine.notNil, {
+			var cond = Condition.new(false);
+			postln("free engine: " ++ engine ++ " (norns " ++ index ++ ")");
+			engine.deinit({ cond.test = true; cond.signal; });
+			cond.wait;
+			engine = nil;
+		});
+	}
+
+	freeEngine { fork { this.freeEngineNow } }
+
 	// start a thread to continuously send a named report with a given interval
-	*startPoll { arg idx;
-		var poll = CronePollRegistry.getPollFromIndex(idx);
+	startPoll { arg idx;
+		var poll = polls.getPollFromIndex(idx);
 		if(poll.notNil, {
 			poll.start;
 		}, {
@@ -151,8 +228,8 @@ Crone {
 		});
 	}
 
-	*stopPoll { arg idx;
-		var poll = CronePollRegistry.getPollFromIndex(idx);
+	stopPoll { arg idx;
+		var poll = polls.getPollFromIndex(idx);
 		if(poll.notNil, {
 			poll.stop;
 		}, {
@@ -160,8 +237,8 @@ Crone {
 		});
 	}
 
-	*setPollTime { arg idx, dt;
-		var pt = CronePollRegistry.getPollFromIndex(idx);
+	setPollTime { arg idx, dt;
+		var pt = polls.getPollFromIndex(idx);
 		if(pt.notNil, {
 			pt.setTime(dt);
 		}, {
@@ -169,15 +246,14 @@ Crone {
 		});
 	}
 
-
-	*requestPollValue { arg idx;
-		var poll = CronePollRegistry.getPollFromIndex(idx);
+	requestPollValue { arg idx;
+		var poll = polls.getPollFromIndex(idx);
 		if(poll.notNil, {
 			poll.requestValue;
 		});
 	}
 
-	*reportEngines {
+	reportEngines {
 		var names = CroneEngine.allSubclasses.select {
 			|class| class.name.asString.beginsWith("Engine_");
 		}.collect({ arg n;
@@ -192,7 +268,7 @@ Crone {
 		remoteAddr.sendMsg('/report/engines/end');
 	}
 
-	*reportCommands {
+	reportCommands {
 		var commands = engine !? _.commands;
 		remoteAddr.sendMsg('/report/commands/start', commands.size);
 		commands.do({ arg cmd, i;
@@ -202,11 +278,11 @@ Crone {
 		remoteAddr.sendMsg('/report/commands/end');
 	}
 
-	*reportPolls {
-		var num = CronePollRegistry.getNumPolls;
+	reportPolls {
+		var num = polls.getNumPolls;
 		remoteAddr.sendMsg('/report/polls/start', num);
 		num.do({ arg i;
-			var poll = CronePollRegistry.getPollFromIndex(i);
+			var poll = polls.getPollFromIndex(i);
 			postln(poll.name);
 			// FIXME: polls should just have format system like commands?
 			remoteAddr.sendMsg('/report/polls/entry', i, poll.name, if(poll.type == \value, {0}, {1}));
@@ -215,166 +291,154 @@ Crone {
 		remoteAddr.sendMsg('/report/polls/end');
 	}
 
-	*initOscRx {
+	initOscRx {
 		oscfunc = (
 
 			// @module crone
 			// @alias crone
 
-			/// send a `/crone/ready` response if Crone is done starting up,
-			/// otherwise send nothing
-			// @function /ready
-			'/ready':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				if(complete==1) {
-					postln(">>> /crone/ready");
-					remoteAddr.sendMsg('/crone/ready');
-				}
-			}, '/ready'),
+				/// send a `/crone/ready` response if Crone is done starting up,
+				/// otherwise send nothing
+				// @function /ready
+				'/ready':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					if(Crone.complete == 1) {
+						this.start({
+							postln(">>> /crone/ready " ++ index);
+							remoteAddr.sendMsg('/crone/ready');
+						});
+					}
+				}, '/ready', recvPort: port),
 
-			// @section report management
+				// @section report management
 
-			/// begin OSC engine report sequence
-			// @function /report/engines
-			'/report/engines':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				this.reportEngines;
-			}, '/report/engines'),
+				/// begin OSC engine report sequence
+				// @function /report/engines
+				'/report/engines':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					this.reportEngines;
+				}, '/report/engines', recvPort: port),
 
-			/// begin OSC command report sequence
-			// @function /report/commands
-			'/report/commands':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				this.reportCommands;
-			}, '/report/commands'),
+				/// begin OSC command report sequence
+				// @function /report/commands
+				'/report/commands':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					this.reportCommands;
+				}, '/report/commands', recvPort: port),
 
-			/// begin OSC poll report sequence
-			// @function /report/polls
-			'/report/polls':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				this.reportPolls;
-			}, '/report/polls'),
+				/// begin OSC poll report sequence
+				// @function /report/polls
+				'/report/polls':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					this.reportPolls;
+				}, '/report/polls', recvPort: port),
 
-			// @function /engine/free
-			'/engine/free':OSCFunc.new({
-				fork {
-					if(engine.notNil, {
-						var cond = Condition.new(false);
-						postln("free engine: " ++ engine);
-						engine.deinit({ cond.test = true; cond.signal; });
-						cond.wait;
-						engine = nil;
-					});
-				}
-			}, '/engine/free'),
+				// @function /engine/free
+				'/engine/free':OSCFunc.new({
+					this.freeEngine;
+				}, '/engine/free', recvPort: port),
 
-			// @function /engine/load/name
-			// @param engine name (string)
-			'/engine/load/name':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				this.setEngine('Engine_' ++ msg[1]);
-			}, '/engine/load/name'),
+				// @function /engine/load/name
+				// @param engine name (string)
+				'/engine/load/name':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					this.setEngine('Engine_' ++ msg[1]);
+				}, '/engine/load/name', recvPort: port),
 
-			// @function /poll/start
-			// @param poll index (integer)
-			'/poll/start':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				this.startPoll(msg[1]);
-			}, '/poll/start'),
+				// @function /poll/start
+				// @param poll index (integer)
+				'/poll/start':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					this.startPoll(msg[1]);
+				}, '/poll/start', recvPort: port),
 
-			// @function /poll/stop
-			// @param poll index (integer)
-			'/poll/stop':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				this.stopPoll(msg[1]);
-			}, '/poll/stop'),
+				// @function /poll/stop
+				// @param poll index (integer)
+				'/poll/stop':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					this.stopPoll(msg[1]);
+				}, '/poll/stop', recvPort: port),
 
-			/// set the period of a poll
-			// @function /poll/time
-			// @param poll index (integer)
-			// @param poll period(float)
-			'/poll/time':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				this.setPollTime(msg[1], msg[2]);
-			}, '/poll/time'),
+				/// set the period of a poll
+				// @function /poll/time
+				// @param poll index (integer)
+				// @param poll period(float)
+				'/poll/time':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					this.setPollTime(msg[1], msg[2]);
+				}, '/poll/time', recvPort: port),
 
 
-			/// set the period of a poll
-			// @function /poll/request/value
-			// @param poll index (integer)
-			'/poll/request/value':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				this.requestPollValue(msg[1]);
-			}, '/poll/request/value'),
+				/// set the period of a poll
+				// @function /poll/request/value
+				// @param poll index (integer)
+				'/poll/request/value':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					this.requestPollValue(msg[1]);
+				}, '/poll/request/value', recvPort: port),
 
 
-			// @section AudioContext control
+				// @section AudioContext control
 
-			// @function /audio/input/level
-			// @param level in db (float: -inf..)
-			'/audio/input/level':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.inputLevel(msg[1]);
-			}, '/audio/input/level'),
+				// @function /audio/input/level
+				// @param level in db (float: -inf..)
+				'/audio/input/level':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.inputLevel(msg[1]);
+				}, '/audio/input/level', recvPort: port),
 
-			// @function /audio/output/level
-			// @param level in db (float: -inf..)
-			'/audio/output/level':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.outputLevel(msg[1]);
-			}, '/audio/output/level'),
+				// @function /audio/output/level
+				// @param level in db (float: -inf..)
+				'/audio/output/level':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.outputLevel(msg[1]);
+				}, '/audio/output/level', recvPort: port),
 
-			// @function /audio/monitor/level
-			// @param level (float: [0, 1])
-			'/audio/monitor/level':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.monitorLevel(msg[1]);
-			}, '/audio/monitor/level'),
+				// @function /audio/monitor/level
+				// @param level (float: [0, 1])
+				'/audio/monitor/level':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.monitorLevel(msg[1]);
+				}, '/audio/monitor/level', recvPort: port),
 
-			// @function /audio/monitor/mono
-			'/audio/monitor/mono':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.monitorMono;
-			}, '/audio/monitor/mono'),
+				// @function /audio/monitor/mono
+				'/audio/monitor/mono':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.monitorMono;
+				}, '/audio/monitor/mono', recvPort: port),
 
-			// @function /audio/monitor/stereo
-			'/audio/monitor/stereo':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.monitorStereo;
-			}, '/audio/monitor/stereo'),
+				// @function /audio/monitor/stereo
+				'/audio/monitor/stereo':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.monitorStereo;
+				}, '/audio/monitor/stereo', recvPort: port),
 
-			// toggle monitoring altogether (will cause clicks)
-			// @function /audio/monitor/on
-			'/audio/monitor/on':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.monitorOn;
-			}, '/audio/monitor/on'),
+				// toggle monitoring altogether (will cause clicks)
+				// @function /audio/monitor/on
+				'/audio/monitor/on':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.monitorOn;
+				}, '/audio/monitor/on', recvPort: port),
 
-			// @function /audio/monitor/off
-			'/audio/monitor/off':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.monitorOff;
-			}, '/audio/monitor/off'),
+				// @function /audio/monitor/off
+				'/audio/monitor/off':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.monitorOff;
+				}, '/audio/monitor/off', recvPort: port),
 
-			// toggle pitch analysis (save CPU)
-			// @function /audio/pitch/on
-			'/audio/pitch/on':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.pitchOn;
-			}, '/audio/pitch/on'),
+				// toggle pitch analysis (save CPU)
+				// @function /audio/pitch/on
+				'/audio/pitch/on':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.pitchOn;
+				}, '/audio/pitch/on', recvPort: port),
 
-			// @function /audio/pitch/off
-			'/audio/pitch/off':OSCFunc.new({
-				arg msg, time, addr, recvPort;
-				context.pitchOff;
-			}, '/audio/pitch/off'),
+				// @function /audio/pitch/off
+				'/audio/pitch/off':OSCFunc.new({
+					arg msg, time, addr, recvPort;
+					context.pitchOff;
+				}, '/audio/pitch/off', recvPort: port),
 
-			// recompile the sclang library!
-			'/recompile':OSCFunc.new({
-				postln("recompile...");
-				thisProcess.recompile;
-			}, '/recompile'),
 		);
-
 	}
 }

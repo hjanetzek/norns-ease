@@ -2,6 +2,7 @@
 // Created by emb on 11/28/18.
 //
 
+#include "../../plugin/norns_instance.h"
 #include "MixerClient.h"
 #include "Commands.h"
 #include "Utilities.h"
@@ -15,8 +16,14 @@
 
 using namespace crone;
 
+// "crone-N" for norns N on this computer (norns_instance.h)
+static const char *jackName() {
+    static char name[32];
+    return norns_instance_name("crone", name, sizeof name);
+}
+
 MixerClient::MixerClient()
-    : Client<6, 6>("crone") {
+    : Client<6, 6>(jackName()) {
     vuPoll = std::make_unique<Poll>("vu");
     vuPoll->setCallback([this](const char *path) {
         o_poll_callback_vu(
