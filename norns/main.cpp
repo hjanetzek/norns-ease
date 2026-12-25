@@ -41,7 +41,8 @@ int main(int argc, char **argv) {
         }
 
         // arrange to receive SIGHUP when the thread which forked the child exits
-        if (prctl(PR_SET_PDEATHSIG, SIGHUP) < 0) {
+        // (SIGKILL, not SIGHUP: a launcher may have SIGHUP ignored, and the child inherits that)
+        if (prctl(PR_SET_PDEATHSIG, SIGKILL) < 0) {
             perror("prctl(PR_SET_PDEATHSIG)");
         }
 

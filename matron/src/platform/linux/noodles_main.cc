@@ -90,7 +90,9 @@ int main(int argc, char **argv) {
         size_t room = strlen(argv[0]);
         strncpy(argv[0], "sidecar [noodles]", room);
         prctl(PR_SET_NAME, (unsigned long)"sidecar");
-        prctl(PR_SET_PDEATHSIG, SIGHUP); // goes with Noodles
+        // goes with norns. SIGKILL, not SIGHUP: a launcher (nohup, some service managers) may have
+        // SIGHUP ignored, which the child inherits, and the sidecar would be left behind
+        prctl(PR_SET_PDEATHSIG, SIGKILL);
         int fd = open("/dev/null", O_RDONLY);
         dup2(fd, 0);
         return sidecar_server_main(sync_pipe[1]);
