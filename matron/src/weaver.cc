@@ -338,6 +338,7 @@ static int _audio_get_input_ports(lua_State *l);
 static int _audio_get_output_ports(lua_State *l);
 static int _audio_get_port_connections(lua_State *l);
 static int _audio_connect(lua_State *l);
+static int _audio_get_physical_ports(lua_State *l);
 static int _audio_disconnect(lua_State *l);
 
 // time-since measurement
@@ -671,6 +672,7 @@ void w_init(void) {
     lua_register_norns("audio_get_output_ports", &_audio_get_output_ports);
     lua_register_norns("audio_get_port_connections", &_audio_get_port_connections);
     lua_register_norns("audio_connect", &_audio_connect);
+    lua_register_norns("audio_get_physical_ports", &_audio_get_physical_ports);
     lua_register_norns("audio_disconnect", &_audio_disconnect);
 
     lua_register_norns("cpu_time_start_timer", &_cpu_time_start_timer);
@@ -2372,6 +2374,16 @@ int _audio_get_input_ports(lua_State *l) {
 
 int _audio_get_output_ports(lua_State *l) {
     return _push_port_list(l, jack_client_get_output_ports());
+}
+
+/***
+ * the interface's audio ports, in JACK's order
+ * @function audio_get_physical_ports
+ * @tparam boolean capture true: inputs, false: outputs
+ */
+int _audio_get_physical_ports(lua_State *l) {
+    lua_check_num_args(1);
+    return _push_port_list(l, jack_client_get_physical_ports(lua_toboolean(l, 1)));
 }
 
 int _audio_get_port_connections(lua_State *l) {

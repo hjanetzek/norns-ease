@@ -392,22 +392,49 @@ Audio.default_supercollider_routes = {
   ["crone:output_6"]      = "SuperCollider:in_2",
 }
 
---- default audio connections for system (hardware)
-Audio.default_system_routes = {
-  ["crone:output_1"]   = "system:playback_1",
-  ["crone:output_2"]   = "system:playback_2",
-}
-
--- On macOS the MIC switch owns capture, including after a script resets routing.
-local input_selector = _norns.show_control ~= nil
-if not input_selector then
-  Audio.default_system_routes["system:capture_1"] = "crone:input_1"
-  Audio.default_system_routes["system:capture_2"] = "crone:input_2"
+--- the interface's audio ports in JACK's order: inputs (capture true) or outputs. jackd calls
+-- them system:capture_N / system:playback_N, PipeWire after the device; input N is the N-th
+-- @tparam boolean capture
+-- @treturn table port names
+function Audio.physical_ports(capture)
+  if _norns.audio_get_physical_ports then return _norns.audio_get_physical_ports(capture) end
+  -- an older matron: jackd's names among all the ports
+  local t = {}
+  local all = capture and _norns.audio_get_output_ports() or _norns.audio_get_input_ports()
+  local pattern = capture and "^system:capture_(%d+)$" or "^system:playback_(%d+)$"
+  for _, name in ipairs(all) do
+    local n = tonumber(name:match(pattern))
+    if n then t[n] = name end
+  end
+  return t
 end
 
--- Which of an interface's inputs: "3,4", or "3" for one input on both sides. In order: the
--- one picked in the window (Windows: right-click MIC), windows/run.ps1 -Inputs, the one
--- picked last time, 1 and 2.
+-- In Noodles' window the MIC switch owns capture, including after a script resets routing.
+local input_selector = _norns.show_control ~= nil
+
+local function system_routes()
+  local routes = {}
+  local out = Audio.physical_ports(false)
+  if out[1] then
+    routes["crone:output_1"] = out[1]
+    routes["crone:output_2"] = out[2] or out[1] -- a mono device: both to it
+  end
+  if not input_selector then
+    local cap = Audio.physical_ports(true)
+    if cap[1] then
+      routes[cap[1]] = "crone:input_1"
+      if cap[2] then routes[cap[2]] = "crone:input_2" end
+    end
+  end
+  return routes
+end
+
+--- default audio connections for system (hardware), as the interface's ports are now
+Audio.default_system_routes = {}
+
+-- Which of an interface's inputs: "3,4", or "3" for one input on both sides, counted in
+-- Audio.physical_ports(true). In order: the one picked in the window (right-click MIC),
+-- NORNS_CAPTURE, the one picked last time, 1 and 2.
 local CAPTURE_KEPT = "/home/we/.norns-capture"
 local capture_picked = nil
 
@@ -436,23 +463,23 @@ end
 -- A mono Mac microphone feeds both channels. The switch is a system setting,
 -- so changing it must not flag the script as having modified its routing.
 function Audio.connect_capture()
-  local ports = {}
-  for _, name in ipairs(_norns.audio_get_output_ports()) do ports[name] = true end
+  local cap = Audio.physical_ports(true)
   local l, r = Audio.capture_choice():match("^(%d+),?(%d*)")
-  local left = "system:capture_" .. (l or "1")
-  if not ports[left] then return end
-  local right = "system:capture_" .. (r or "")
-  if not ports[right] then right = left end
+  local left = cap[tonumber(l) or 1]
+  if not left then return end
+  local right = cap[tonumber(r) or 0] or left
   _norns.audio_connect(left, "crone:input_1")
   _norns.audio_connect(right, "crone:input_2")
 end
 
 -- Use matron's JACK client synchronously. Leave the AU and app tap alone.
 function Audio.disconnect_capture()
+  local physical = {}
+  for _, name in ipairs(Audio.physical_ports(true)) do physical[name] = true end
   for ch = 1, 2 do
     local port = "crone:input_" .. ch
     for _, peer in ipairs(_norns.audio_get_port_connections(port)) do
-      if peer:match("^system:capture_%d+$") then _norns.audio_disconnect(peer, port) end
+      if physical[peer] then _norns.audio_disconnect(peer, port) end
     end
   end
 end
@@ -578,12 +605,14 @@ end
 
 --- establish with default connections for system (hardware) input and output
 Audio.system_connect = function()
+  Audio.default_system_routes = system_routes()
   Audio.routing_connect(Audio.default_system_routes)
   if input_selector and _menu and _menu.mic_live then Audio.connect_capture() end
 end
 
 --- remove default connections for system (hardware) input and output
 Audio.system_disconnect = function()
+  Audio.default_system_routes = system_routes()
   Audio.routing_disconnect(Audio.default_system_routes)
   if input_selector then Audio.disconnect_capture() end
 end

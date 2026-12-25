@@ -797,45 +797,57 @@ static void post_window_button(int n) {
 }
 
 // the capture channel (1, 2, ...) that feeds one side of crone's input, 0 if none
+// which input (1-) of the interface a crone input hears, 0 none: its place among the physical
+// capture ports (lua/core/audio.lua counts them the same way)
 static int heard(const char *port) {
     int ch = 0;
     const char **peers = jack_client_get_port_connections(port);
-    for (int i = 0; peers && peers[i] && !ch; i++) sscanf(peers[i], "system:capture_%d", &ch);
+    const char **cap = jack_client_get_physical_ports(true);
+    for (int i = 0; peers && peers[i] && !ch; i++) {
+        for (int k = 0; cap && cap[k]; k++) {
+            if (strcmp(peers[i], cap[k]) == 0) ch = k + 1;
+        }
+    }
     if (peers) jack_client_free_port_list(peers);
+    if (cap) jack_client_free_port_list(cap);
     return ch;
+}
+
+// "Scarlett 18i20 3rd Gen Pro:capture_AUX0" -> "capture_AUX0"
+static const char *short_name(const char *port) {
+    const char *c = strrchr(port, ':');
+    return c ? c + 1 : port;
 }
 
 // right-click on MIC: which of the interface's inputs to hear (lua/core/menu.lua). the menu comes
 // with menu.h
 static void input_menu(void) {
-    int count = 0, ch;
-    const char **ports = jack_client_get_output_ports();
-    for (int i = 0; ports && ports[i]; i++) {
-        if (sscanf(ports[i], "system:capture_%d", &ch) == 1 && ch > count) count = ch;
-    }
-    if (ports) jack_client_free_port_list(ports);
+    int count = 0;
+    const char **ports = jack_client_get_physical_ports(true);
+    while (ports && ports[count]) count++;
 
     const int left = heard("crone:input_1"), right = heard("crone:input_2");
     menu_t *menu = menu_new();
-    char label[64];
+    char label[300];
     menu_add(menu, "Off", 7, left ? 0 : MENU_CHECKED);
     menu_separator(menu);
     // ids as menu.lua reads them; a button number is one byte
     if (count > 155) count = 155;
     for (int i = 1; i + 1 <= count; i += 2) {
-        snprintf(label, sizeof(label), "Inputs %d-%d", i, i + 1);
+        snprintf(label, sizeof(label), "Inputs %d-%d\t%s, %s", i, i + 1, short_name(ports[i - 1]), short_name(ports[i]));
         menu_add(menu, label, 10 + (i + 1) / 2, left == i && right == i + 1 ? MENU_CHECKED : 0);
     }
     if (count > 0) {
         menu_separator(menu);
         menu_t *mono = menu_add_sub(menu, "One input on both sides");
         for (int i = 1; i <= count; i++) {
-            snprintf(label, sizeof(label), "Input %d", i);
+            snprintf(label, sizeof(label), "Input %d\t%s", i, short_name(ports[i - 1]));
             menu_add(mono, label, 100 + i, left == i && right == i ? MENU_CHECKED : 0);
         }
     } else {
-        menu_add(menu, "No inputs (system:capture_N) in JACK", 0, MENU_DISABLED);
+        menu_add(menu, "The audio interface has no inputs in JACK", 0, MENU_DISABLED);
     }
+    if (ports) jack_client_free_port_list(ports);
     window_menu_show_here(the_window, menu, geom.s > 0 ? geom.s : 1, [](int picked) {
         if (picked) post_window_button(picked);
     });
