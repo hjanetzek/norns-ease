@@ -21,6 +21,10 @@ Arch / CachyOS (system libraries wherever the distribution has them):
     It is built into Noodles with `matron/src/platform/linux/monome_serial.c` in front of its
     udev lookup, so that the virtual grid and arc (pseudo terminals) open like real ones.
   - lua-cjson is linked into norns (`luaopen_cjson`), so the submodule, not a system module.
+- maiden (optional; the editor, REPLs and script catalog in the browser): `sudo pacman -S zig npm`,
+  then `linux/setup-maiden.sh`. It builds github.com/monome/maiden at a fixed commit in
+  `../deps-linux/maiden`: the server with zig, the web app with the yarn it pins (from npm, into
+  `../deps-linux/yarn-<version>`). Configure again afterwards so that `cmake --install` takes it.
 
 ## Build
 
@@ -40,6 +44,16 @@ gives `bin/norns-run` (the launcher: `linux/run.sh` with the installed paths), `
 `lib/norns/` (norns, ws-wrapper, daw-bridge, `bin/` the jack tools) and `share/norns/` (lua, sc,
 resources). `norns-run` keeps its home in `${XDG_DATA_HOME:-~/.local/share}/norns` unless
 `NORNS_HOME` says otherwise, runs in the foreground, and SIGTERM stops all of it.
+
+## maiden
+
+If it is built (`linux/setup-maiden.sh`), `run.sh` / `norns-run` start maiden with norns, at
+http://127.0.0.1:5000/maiden (the window's MAIDEN button). It edits `dust`, runs the REPLs
+(matron and sclang, through their websockets 5555 and 5556) and installs scripts from the
+catalogs, as on a norns. It stays over SYSTEM > RESTART; `maiden.log` in the norns home.
+It and the REPLs listen on 127.0.0.1 only: they run any code and change any file.
+`NORNS_MAIDEN_HOST=0.0.0.0` opens all three to the network, as on a norns; `NORNS_MAIDEN=0` leaves
+maiden out.
 
 ## As an engine (zynthian), headless
 

@@ -13,6 +13,10 @@
 #   NORNS_SCRIPT       a script to start with instead of the one of last time (its path, real
 #                      or /home/we/...)
 #   NOODLES_INSTANCE   the shared memory's instance (0)
+#   NORNS_MAIDEN=0     no maiden (it starts if it is built: linux/setup-maiden.sh)
+#   NORNS_MAIDEN_HOST  where maiden (port 5000) and the REPLs it uses (5555 matron, 5556 sclang)
+#                      listen: 127.0.0.1, this computer only. 0.0.0.0 opens them to the network,
+#                      as on a norns: maiden and the REPLs run any code and change any file there
 #
 # logs: <norns home>/norns.log, sclang.log and daw-bridge.log. SYSTEM > SLEEP stops it, RESTART
 # starts it again. exit status 1: it could not start (the message says why).
@@ -22,15 +26,19 @@ set -u
 LIBEXEC_INSTALLED="@NORNS_LIBEXEC@"
 SHARE_INSTALLED="@NORNS_SHARE@"
 if [ "${LIBEXEC_INSTALLED#@}" = "$LIBEXEC_INSTALLED" ]; then
-    BUILD="$LIBEXEC_INSTALLED" # norns, ws-wrapper, daw-bridge; bin/ the jack tools
-    SHARE="$SHARE_INSTALLED"   # lua, sc, resources, update
+    BUILD="$LIBEXEC_INSTALLED" # norns, ws-wrapper, daw-bridge, maiden; bin/ the jack tools
+    SHARE="$SHARE_INSTALLED"   # lua, sc, resources, update, doc, maiden
+    MAIDEN="$BUILD/maiden" MAIDEN_APP="$SHARE/maiden/app" MAIDEN_SOURCES="$SHARE/maiden/sources"
     NORNS_HOME="${NORNS_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/norns}"
 else
     REPO="$(cd "$(dirname "$0")/.." && pwd)"
     BUILD="${NOODLES_BUILD:-$REPO/build-linux}"
     SHARE="$REPO"
     NORNS_HOME="${NORNS_HOME:-$(dirname "$REPO")/norns-home}"
+    M="${NORNS_MAIDEN_DIR:-$(dirname "$REPO")/deps-linux/maiden}" # linux/setup-maiden.sh
+    MAIDEN="$M/backend/zig-out/bin/maiden" MAIDEN_APP="$M/web/build" MAIDEN_SOURCES="$M/sources"
 fi
+HOST="${NORNS_MAIDEN_HOST:-127.0.0.1}"
 
 for f in "$BUILD/norns" "$BUILD/ws-wrapper"; do
     [ -x "$f" ] || { echo "missing $f: build first (linux/README.md)"; exit 1; }
@@ -105,17 +113,58 @@ stop() {
     done
     pids=()
 }
-trap 'stop; exit 0' INT TERM
+# maiden: the editor, the REPLs and the script catalog, at http://127.0.0.1:5000/maiden. it stays
+# over SYSTEM > RESTART, as on a norns
+maiden=
+start_maiden() {
+    [ "${NORNS_MAIDEN:-1}" != 0 ] && [ -x "$MAIDEN" ] && [ -f "$MAIDEN_APP/index.html" ] || return 0
+    # its catalogs: the sources it builds them from, in dust/data as on a norns
+    mkdir -p "$NORNS_HOME"/dust/data/{sources,catalogs}
+    for f in "$MAIDEN_SOURCES"/*.json; do
+        [ -e "$NORNS_HOME/dust/data/sources/$(basename "$f")" ] || cp "$f" "$NORNS_HOME/dust/data/sources/"
+    done
+    printf '%s\n' "sources:" "  - $NORNS_HOME/dust/data/sources/*.json" \
+        "catalogOutputDir: $NORNS_HOME/dust/data/catalogs/" \
+        "catalogs:" "  - $NORNS_HOME/dust/data/catalogs/*.json" \
+        "dust:" "  path: $NORNS_HOME/dust/" "  code: $NORNS_HOME/dust/code/" >"$NORNS_HOME/maiden.yaml"
+    # maiden listens on every address; given a listening socket (--fd) it serves that one
+    python3 -c '
+import os, socket, sys
+host, port = sys.argv[1], int(sys.argv[2])
+s = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+try:
+    s.bind((host, port))
+except OSError as e:
+    sys.exit("maiden: port %d: %s" % (port, e.strerror))
+s.listen(64)
+os.set_inheritable(s.fileno(), True)
+os.execv(sys.argv[3], sys.argv[3:] + ["--fd", str(s.fileno())])
+' "$HOST" 5000 "$MAIDEN" --config "$NORNS_HOME/maiden.yaml" server --app "$MAIDEN_APP" \
+        --data "$NORNS_HOME/dust/" --doc "$NORNS_HOME/norns/doc" </dev/null >maiden.log 2>&1 &
+    maiden=$!
+    echo "maiden: http://$([ "$HOST" = 0.0.0.0 ] && echo localhost || echo "$HOST"):5000/maiden"
+}
+stop_maiden() {
+    [ -n "$maiden" ] || return 0
+    kill -TERM "$maiden" 2>/dev/null
+    for _ in $(seq 15); do kill -0 "$maiden" 2>/dev/null || break; sleep 0.2; done
+    kill -KILL "$maiden" 2>/dev/null
+    maiden=
+}
+trap 'stop; stop_maiden; exit 0' INT TERM
+start_maiden
 
 while :; do
     rm -f .norns-restart .norns-shutdown
-    "$BUILD/ws-wrapper" ws://127.0.0.1:5555 stdbuf -oL -eL "$BUILD/norns" >norns.log 2>&1 &
+    "$BUILD/ws-wrapper" "ws://$HOST:5555" stdbuf -oL -eL "$BUILD/norns" >norns.log 2>&1 &
     norns=$!
     pids+=("$norns")
     # sclang wires scsynth into crone's ports, so wait for crone
     if ! wait_for_port crone:input_5 20; then
         echo "norns did not start, see $NORNS_HOME/norns.log"
         stop
+        stop_maiden
         exit 1
     fi
     # the DAW plugin's partner. wait for it: two programs joining JACK at once can fail
@@ -125,7 +174,7 @@ while :; do
         wait_for_port daw:out_1 10 || echo "the plugin bridge did not start, see $NORNS_HOME/daw-bridge.log"
     fi
     # sclang is built with Qt; norns needs none of its windows, and with no display Qt would abort
-    QT_QPA_PLATFORM=offscreen "$BUILD/ws-wrapper" ws://127.0.0.1:5556 sclang -l "$NORNS_HOME/sclang_conf.yaml" -i maiden >sclang.log 2>&1 &
+    QT_QPA_PLATFORM=offscreen "$BUILD/ws-wrapper" "ws://$HOST:5556" sclang -l "$NORNS_HOME/sclang_conf.yaml" -i maiden >sclang.log 2>&1 &
     pids+=("$!")
     echo "running. logs in $NORNS_HOME"
 
@@ -140,3 +189,4 @@ while :; do
     [ "$restart" = 1 ] || break
     echo "restarting"
 done
+stop_maiden

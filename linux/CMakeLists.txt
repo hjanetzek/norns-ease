@@ -205,5 +205,18 @@ install(TARGETS norns-shm-peek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY ${R}/lua ${R}/sc ${R}/resources DESTINATION ${NORNS_SHARE})
 install(FILES ${R}/update/version.txt DESTINATION ${NORNS_SHARE}/update)
 install(FILES ${R}/linux/python/norns_display.py DESTINATION ${NORNS_SHARE}/python)
+install(DIRECTORY ${R}/doc DESTINATION ${NORNS_SHARE}) # the lua docs maiden serves at /doc
+# maiden, if linux/setup-maiden.sh built it: the server in lib/norns, its web app and the script
+# catalog's sources in share/norns/maiden
+set(NORNS_MAIDEN_DIR ${R}/../deps-linux/maiden CACHE PATH "maiden, built by linux/setup-maiden.sh")
+if(EXISTS ${NORNS_MAIDEN_DIR}/backend/zig-out/bin/maiden AND EXISTS ${NORNS_MAIDEN_DIR}/web/build/index.html)
+  message(STATUS "maiden: ${NORNS_MAIDEN_DIR} (installed with norns)")
+  install(PROGRAMS ${NORNS_MAIDEN_DIR}/backend/zig-out/bin/maiden DESTINATION ${NORNS_LIBEXEC})
+  install(DIRECTORY ${NORNS_MAIDEN_DIR}/web/build/ DESTINATION ${NORNS_SHARE}/maiden/app)
+  install(DIRECTORY ${NORNS_MAIDEN_DIR}/sources DESTINATION ${NORNS_SHARE}/maiden)
+  install(FILES ${NORNS_MAIDEN_DIR}/LICENSE DESTINATION ${NORNS_SHARE}/maiden)
+else()
+  message(STATUS "maiden: not built (linux/setup-maiden.sh), norns is installed without it")
+endif()
 configure_file(${R}/linux/run.sh ${CMAKE_BINARY_DIR}/norns-run @ONLY)
 install(PROGRAMS ${CMAKE_BINARY_DIR}/norns-run DESTINATION ${CMAKE_INSTALL_BINDIR})

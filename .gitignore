@@ -51,3 +51,4 @@ build-linux/
 
 # the idea board: kept on the PC
 IDEAS.md
+__pycache__/
