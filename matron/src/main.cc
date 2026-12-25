@@ -39,6 +39,9 @@
 #include "oracle.h"
 #include "weaver.h"
 #include "platform/linux/remote.h"
+#ifdef NOODLES_UI
+extern "C" void headless_devices_start(void); // platform/linux/headless_devices.cc
+#endif
 
 void print_version(void);
 
@@ -118,6 +121,10 @@ int matron_main(int argc, char **argv) {
 
     fprintf(stderr, "init dev_monitor...\n");
     dev_monitor_init();
+#ifdef NOODLES_UI
+    // with no window (NORNS_HEADLESS): the virtual grid and arc for a host (zynthian)
+    headless_devices_start();
+#endif
 
     // start listening for screen events
     screen_results_init();
