@@ -24,6 +24,8 @@
 #include "remote.h"
 #include "../../../../plugin/drop_sample.h"
 #include "../../../../plugin/knob_params.h"
+#include "../../../../plugin/knob_menu.h"
+#include "window_menu.h"
 #include "send_win.h"
 #include "settings_win.h"
 #include <string>
@@ -214,6 +216,7 @@ static void redraw(bool oled_only = false) {
     cairo_destroy(cr);
     cairo_surface_flush(canvas);
     SDL_BlitSurface(canvas_sdl, NULL, dst, NULL);
+    window_menu_present(the_window, dst);
     SDL_UpdateWindowSurface(the_window);
 }
 
@@ -508,6 +511,7 @@ static void grid_redraw(void) {
     cairo_destroy(cr);
     cairo_surface_flush(grid_canvas);
     SDL_BlitSurface(grid_canvas_sdl, NULL, dst, NULL);
+    window_menu_present(grid_window, dst);
     SDL_UpdateWindowSurface(grid_window);
 }
 
@@ -804,7 +808,37 @@ static int heard(const char *port) {
 // right-click on MIC: which of the interface's inputs to hear (lua/core/menu.lua). the menu comes
 // with menu.h
 static void input_menu(void) {
-    fprintf(stderr, "window: the input menu is not ported yet\n");
+    int count = 0, ch;
+    const char **ports = jack_client_get_output_ports();
+    for (int i = 0; ports && ports[i]; i++) {
+        if (sscanf(ports[i], "system:capture_%d", &ch) == 1 && ch > count) count = ch;
+    }
+    if (ports) jack_client_free_port_list(ports);
+
+    const int left = heard("crone:input_1"), right = heard("crone:input_2");
+    menu_t *menu = menu_new();
+    char label[64];
+    menu_add(menu, "Off", 7, left ? 0 : MENU_CHECKED);
+    menu_separator(menu);
+    // ids as menu.lua reads them; a button number is one byte
+    if (count > 155) count = 155;
+    for (int i = 1; i + 1 <= count; i += 2) {
+        snprintf(label, sizeof(label), "Inputs %d-%d", i, i + 1);
+        menu_add(menu, label, 10 + (i + 1) / 2, left == i && right == i + 1 ? MENU_CHECKED : 0);
+    }
+    if (count > 0) {
+        menu_separator(menu);
+        menu_t *mono = menu_add_sub(menu, "One input on both sides");
+        for (int i = 1; i <= count; i++) {
+            snprintf(label, sizeof(label), "Input %d", i);
+            menu_add(mono, label, 100 + i, left == i && right == i ? MENU_CHECKED : 0);
+        }
+    } else {
+        menu_add(menu, "No inputs (system:capture_N) in JACK", 0, MENU_DISABLED);
+    }
+    window_menu_show_here(the_window, menu, geom.s > 0 ? geom.s : 1, [](int picked) {
+        if (picked) post_window_button(picked);
+    });
 }
 
 static int held_key, drag_enc, drag_x, drag_y;
@@ -842,14 +876,27 @@ static void title_bars(void) {}
 
 static void button_press(int c);
 
-// right-click beside the controls: black or the aluminium of the hardware. until the menu
-// comes (menu.h), the click switches between them
+// right-click beside the controls: black or the aluminium of the hardware
 static void look_menu(void) {
-    int style = skin_style() == SKIN_STYLE_FLAT ? SKIN_STYLE_DEVICE : SKIN_STYLE_FLAT;
-    skin_set_style(style);
-    grid_setting(".skin", &style, true);
-    shown.drawn = false;
-    redraw();
+    const bool black = skin_style() == SKIN_STYLE_FLAT;
+    menu_t *menu = menu_new();
+    menu_add(menu, "Black", 1, black ? MENU_CHECKED : 0);
+    menu_add(menu, "Aluminium", 2, black ? 0 : MENU_CHECKED);
+    menu_separator(menu);
+    menu_add(menu, "Setup...", 3, 0);
+    window_menu_show_here(the_window, menu, geom.s > 0 ? geom.s : 1, [](int picked) {
+        if (picked == 3) {
+            button_press(SKIN_SETUP);
+            return;
+        }
+        skin_set_style(picked == 1 ? SKIN_STYLE_FLAT : SKIN_STYLE_DEVICE);
+        int style = skin_style();
+        grid_setting(".skin", &style, true);
+        shown.drawn = false;
+        redraw();
+        grid_redraw();
+        vpanes_redraw();
+    });
 }
 
 static void fit_window(void) {
@@ -903,10 +950,23 @@ static Uint32 look_for_names(Uint32 every, void *) {
     return every;
 }
 
-// the list of the script's parameters for knob k. the menu comes with menu.h
+// the list of the script's parameters for knob k
 static void knob_menu(int k) {
-    (void)k;
-    fprintf(stderr, "window: the knob menu is not ported yet\n");
+    const char *env = getenv("HOME");
+    const std::string home = env ? env : "";
+    const uint64_t before = sn_params::written(home);
+    run_lua("_norns.knob_params()");
+    for (int i = 0; i < 50 && sn_params::written(home) == before; i++) SDL_Delay(10);
+    SDL_Delay(10); // all of it
+    static sn_params p; // read by the callback, after this returns
+    p.read(home);
+    window_menu_show_here(the_window, sn_knob_menu(k, p, true), geom.s > 0 ? geom.s : 1, [k](int id) {
+        const int picked = sn_knob_menu_choice(p, id);
+        if (picked < 0) return;
+        char line[64];
+        snprintf(line, sizeof(line), "_norns.knob_assign(%d, %d)", k + 1, picked);
+        run_lua(line);
+    });
 }
 
 // the arrow and the knobs take their clicks before the controls do
@@ -1321,12 +1381,18 @@ void sdl_bridge_init(void) {
         SDL_PushEvent(&ev);
     });
     remote_init(remote_control);
+    window_menu_redraw_with([](SDL_Window *win) {
+        if (win == the_window) redraw();
+        else if (win == grid_window) grid_redraw();
+        else vpanes_redraw();
+    });
 }
 
 // the window thread; returns when the window is closed
 void sdl_bridge_run(void) {
     SDL_Event ev;
     while (next_event(&ev)) {
+        if (window_menu_handle(ev)) continue;
         if (grid_handle(ev)) continue;
         if (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
             raise_all(ev.window.windowID);

@@ -1,56 +1,45 @@
-// the menu of one knob: which of the loaded script's parameters it turns, in its groups
+// the menu of one knob: which of the loaded script's parameters it turns, in its groups (menu.h)
 #pragma once
 
-#include <windows.h>
-
-#include <cwchar>
+#include <cstdio>
 #include <string>
 
 #include "knob_params.h"
+#include "menu.h"
 
-static inline std::wstring sn_menu_text(const std::string &s) {
-    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, NULL, 0);
-    std::wstring w(n > 0 ? n - 1 : 0, L'\0');
-    if (n > 1) MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, &w[0], n);
-    for (size_t at = 0; (at = w.find(L'&', at)) != std::wstring::npos; at += 2) w.insert(at, 1, L'&');
-    return w;
-}
+enum { SN_KNOB_MENU_REMOVE = 100000 };
 
-// at the mouse. the parameter picked, 0 to take the knob's away, -1 for no change
-static inline int sn_knob_menu(HWND window, int k, const sn_params &p, bool running, const wchar_t *head = NULL) {
-    const UINT kNone = 100000;
-    HMENU menu = CreatePopupMenu(), group = NULL;
+// head: the menu's title, NULL for "Knob <k + 1>  (CC <k + 1>)"
+static inline menu_t *sn_knob_menu(int k, const sn_params &p, bool running, const char *head = NULL) {
+    menu_t *menu = menu_new(), *group = NULL;
+    char title[48];
+    snprintf(title, sizeof title, "Knob %d  (CC %d)", k + 1, k + 1);
+    menu_add(menu, head ? head : title, 0, MENU_TITLE);
+    menu_separator(menu);
     std::string in;
-    wchar_t title[32];
-    swprintf(title, 32, L"Knob %d  (CC %d)", k + 1, k + 1);
-    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, head ? head : title);
-    AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
     for (size_t i = 0; i < p.list.size(); i++) {
         const sn_param &q = p.list[i];
         if (q.group != in) {
             in = q.group;
-            group = in.empty() ? NULL : CreatePopupMenu();
-            if (group) AppendMenuW(menu, MF_POPUP, (UINT_PTR)group, sn_menu_text(in).c_str());
+            group = in.empty() ? NULL : menu_add_sub(menu, in.c_str());
         }
-        std::wstring text = sn_menu_text(q.name);
-        if (q.knob && q.knob != k + 1) text += L"\tknob " + std::to_wstring(q.knob);
-        AppendMenuW(group ? group : menu, MF_STRING | (q.knob == k + 1 ? MF_CHECKED : 0), i + 1, text.c_str());
+        std::string text = q.name;
+        if (q.knob && q.knob != k + 1) text += "\tknob " + std::to_string(q.knob);
+        menu_add(group ? group : menu, text.c_str(), (int)i + 1, q.knob == k + 1 ? MENU_CHECKED : 0);
     }
     if (p.list.empty()) {
-        AppendMenuW(menu, MF_STRING | MF_GRAYED, 0,
-                    running ? L"No script with parameters is loaded" : L"Noodles is not running");
+        menu_add(menu, running ? "No script with parameters is loaded" : "Noodles is not running", 0, MENU_DISABLED);
     }
     if (!p.knob[k].empty()) {
-        AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
-        AppendMenuW(menu, MF_STRING, kNone, L"Remove");
+        menu_separator(menu);
+        menu_add(menu, "Remove", SN_KNOB_MENU_REMOVE, 0);
     }
-    POINT at;
-    GetCursorPos(&at);
-    SetForegroundWindow(window);
-    const UINT picked =
-        TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, at.x, at.y, 0, window, NULL);
-    DestroyMenu(menu); // the groups with it
-    if (picked == kNone) return 0;
-    if (picked && picked <= p.list.size()) return p.list[picked - 1].index;
+    return menu;
+}
+
+// what the chosen id means: the parameter's number, 0 to take the knob's away, -1 for no change
+static inline int sn_knob_menu_choice(const sn_params &p, int id) {
+    if (id == SN_KNOB_MENU_REMOVE) return 0;
+    if (id >= 1 && (size_t)id <= p.list.size()) return p.list[id - 1].index;
     return -1;
 }

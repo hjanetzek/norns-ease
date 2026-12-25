@@ -36,6 +36,8 @@
 #include "skin_theme.h"
 #include "../../../../plugin/drop_sample.h"
 #include "../../../../plugin/knob_params.h"
+#include "../../../../plugin/knob_menu.h"
+#include "window_menu.h"
 #include "../../../../plugin/remote_protocol.h"
 
 namespace {
@@ -109,7 +111,9 @@ cairo_t *pane_begin(pane *p) {
 void pane_end(pane *p, cairo_t *cr) {
     cairo_destroy(cr);
     cairo_surface_flush(p->canvas);
-    SDL_BlitSurface(p->surface, NULL, SDL_GetWindowSurface(p->win), NULL);
+    SDL_Surface *dst = SDL_GetWindowSurface(p->win);
+    SDL_BlitSurface(p->surface, NULL, dst, NULL);
+    window_menu_present(p->win, dst);
     SDL_UpdateWindowSurface(p->win);
 }
 
@@ -227,7 +231,29 @@ void arc_open(SDL_Window *main_window, double scale) {
 // right click beside the rings: which knob of a MIDI controller turns each one
 // (lua/core/menu.lua learns and keeps them)
 void arc_midi_menu(void) {
-    fprintf(stderr, "window: the arc's MIDI menu is not ported yet\n");
+    menu_t *menu = menu_new();
+    menu_add(menu, "MIDI: click, then turn or press the control", 0, MENU_TITLE);
+    for (int n = 0; n < VARC_RINGS; n++) {
+        char name[16];
+        snprintf(name, sizeof(name), "Ring %d", n + 1);
+        menu_t *ring = menu_add_sub(menu, name);
+        menu_add(ring, "Learn an endless (relative) knob", 10 + n, 0);
+        menu_add(ring, "Learn a normal knob", 20 + n, 0);
+        menu_add(ring, "Learn the push button", 30 + n, 0);
+    }
+    menu_separator(menu);
+    menu_add(menu, "Back to CC 17-20 (turn) and 21-24 (push)", 1, 0);
+    int w, h, uw, uh;
+    SDL_GetWindowSize(arc_pane.win, &w, &h);
+    varc_skin_units(VARC_RINGS, &uw, &uh);
+    window_menu_show_here(arc_pane.win, menu, uw > 0 ? (double)w / uw : 1, [](int picked) {
+        char line[64];
+        if (picked == 1) snprintf(line, sizeof(line), "_norns.arc_midi_reset()");
+        else snprintf(line, sizeof(line), "_norns.arc_learn(%d, %d)", picked % 10 + 1, picked / 10);
+        union event_data *ev = event_data_new(EVENT_EXEC_CODE_LINE);
+        ev->exec_code_line.line = strdup(line);
+        event_post(ev);
+    });
 }
 
 // left drag on a knob turns it, up for clockwise; right button (or ctrl + left) pushes it
@@ -649,8 +675,27 @@ void xy_move(int mx, int my) {
 }
 
 void xy_menu(int slot) {
-    (void)slot;
-    fprintf(stderr, "window: the X/Y slot menu is not ported yet\n");
+    const char *env = getenv("HOME");
+    const std::string home = env ? env : "";
+    const uint64_t before = sn_params::written(home);
+    xy_lua("_norns.knob_params()");
+    for (int i = 0; i < 50 && sn_params::written(home) == before; i++) SDL_Delay(10);
+    SDL_Delay(10); // all of it
+    static sn_params p; // read by the callback, after this returns
+    p.read(home);
+    // the knob menu, with this slot in the place of knob 1
+    p.knob[0] = p.xy[slot];
+    for (sn_param &q : p.list) q.knob = q.index == p.xy_index[slot] ? 1 : 0;
+    char head[32];
+    snprintf(head, sizeof head, "%c, slot %d", slot < 3 ? 'X' : 'Y', slot % 3 + 1);
+    double ox;
+    window_menu_show_here(xy_pane.win, sn_knob_menu(0, p, true, head), xy_scale(&ox), [slot](int id) {
+        const int picked = sn_knob_menu_choice(p, id);
+        if (picked < 0) return;
+        char line[64];
+        snprintf(line, sizeof(line), "_norns.xy_assign(%d, %d)", slot + 1, picked);
+        xy_lua(line);
+    });
 }
 
 void xy_button(const SDL_MouseButtonEvent &b) {
