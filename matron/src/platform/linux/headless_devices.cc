@@ -138,7 +138,7 @@ static void sync_arc(uint64_t now) {
 
 static void control(int kind, int n, int value) {
     const uint64_t now = now_ms();
-    bool grid_news = false, arc_news = false;
+    bool grid_news = false, arc_news = false, crow_news = false;
     pthread_mutex_lock(&lock);
     switch (kind) {
     case SN_GRID_PLUG:
@@ -178,12 +178,14 @@ static void control(int kind, int n, int value) {
     case SN_CROW_PLUG:
         if (n == 0 || n == 1) crow_until[n] = value ? now + PLUG_LAPSE_MS : 0;
         sync_crow(now);
+        crow_news = true;
         break;
     case SN_CROW_IN: // millivolts
         if (n >= 1 && n <= VCROW_INPUTS) {
             const double v = value / 1000.0;
             crow_in[n - 1] = v < -5 ? -5 : (v > 10 ? 10 : v);
             if (crow) vcrow_set_input(crow, n - 1, crow_in[n - 1]);
+            crow_news = true;
         }
         break;
     // the X/Y pad, as the window's (lua/core/menu.lua): a way moved (n 1 X, 2 Y, value 0-10000),
@@ -224,6 +226,7 @@ static void control(int kind, int n, int value) {
     pthread_mutex_unlock(&lock);
     if (grid_news) grid_changed(NULL); // published straight away
     if (arc_news) arc_changed(NULL);
+    if (crow_news) crow_changed(NULL);
 }
 
 // a plug that is not said again lapses; the lights are published again (in case a change came
@@ -239,6 +242,7 @@ static void *lapse(void *) {
         pthread_mutex_unlock(&lock);
         grid_changed(NULL);
         arc_changed(NULL);
+        crow_changed(NULL); // the crow says nothing while nothing moves: its block is written here too
     }
     return NULL;
 }
