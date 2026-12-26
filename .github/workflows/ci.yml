@@ -1,5 +1,10 @@
 name: ci
 
+# The Linux build (linux/CMakeLists.txt) and its tests, in an Arch container. After a push to main
+# whose tests pass: the package builds of hjanetzek/arch-builds and hjanetzek/nura-builds
+# (norns-release, with the commit). Their runs are titled "norns-release <sha>":
+#   gh run list -R hjanetzek/arch-builds -w norns-release.yml --json displayTitle,databaseId
+
 on:
   push:
     branches: [main]
@@ -9,87 +14,49 @@ on:
 
 jobs:
   build-test:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - distro: bullseye
-            platform: linux/arm/v7
-            status: stable
-            runner: ubuntu-24.04-arm
-          - distro: trixie
-            platform: linux/arm/v7
-            status: experimental
-            runner: ubuntu-24.04-arm
-          - distro: trixie
-            platform: linux/arm64
-            status: experimental
-            runner: ubuntu-24.04-arm
-    continue-on-error: ${{ matrix.status == 'experimental' }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
     steps:
-      - id: checkout
-        name: Checkout source and submodules
-        uses: actions/checkout@v7
+      - name: Packages
+        run: |
+          pacman -Syu --noconfirm --needed git clang cmake ninja pkgconf lua53 cairo freetype2 \
+            sdl2-compat liblo libsndfile curl systemd-libs libevdev glib2 avahi nng \
+            concurrentqueue jack2 python
+      - name: Checkout source and submodules
+        uses: actions/checkout@v4
         with:
           submodules: recursive
-      - id: build
-        name: Build and test norns
-        uses: ./.github/actions/build-norns
-        with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DEBIAN_DIST_NAME: ${{ matrix.distro }}
-          PLATFORM: ${{ matrix.platform }}
-
-  lint-lua:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: install luacheck
+      - name: libmonome (the commit in linux/README.md)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y lua5.3 liblua5.3-dev luarocks
-          sudo luarocks --lua-version=5.3 install luacheck
-      - name: lint lua code
-        run: luacheck lua/ --codes
+          sha=$(sed -n 's/.*libmonome checkout \([0-9a-f]\{40\}\).*/\1/p' linux/README.md)
+          test -n "$sha"
+          git clone -q https://github.com/monome/libmonome.git ../deps-linux/libmonome
+          git -C ../deps-linux/libmonome checkout -q "$sha"
+      - name: Build
+        run: |
+          CC=clang CXX=clang++ cmake -S linux -B build-linux -G Ninja
+          ninja -C build-linux
+      - name: Test
+        run: ctest --test-dir build-linux --output-on-failure
 
-  clang-format-check:
+  packages:
+    needs: build-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - name: install clang-format
+      - name: Dispatch norns-release to arch-builds and nura-builds
+        env:
+          ARCH_TOKEN: ${{ secrets.ARCH_DISPATCH_TOKEN }}
+          NURA_TOKEN: ${{ secrets.NURA_DISPATCH_TOKEN }}
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y clang-format
-      - name: run clang-format script
-        run: |
-          chmod +x clang-format.sh
-          ./clang-format.sh
-      - name: check for formatting changes
-        run: |
-          if ! git diff --exit-code --quiet; then
-            echo -e "❌ clang-format check - C/C++ code formatting needs attention"
-            echo ""
-            echo -e "\033[3mthese files requiring formatting\033[0m"
-            git diff --name-only | grep -E '\.(c|cpp|h)$' | while read file; do
-              echo "- $file"
-            done
-            echo ""
-            echo -e "\033[3mto update formatting, run locally\033[0m"
-            echo "./clang-format.sh"
-            echo "git add ."
-            echo "git commit -m 'fix: apply clang-format'"
-            exit 1
-          else
-            echo "✅ clang-format check - all C/C++ code is properly formatted"
-          fi
-
-  ci-required:
-    if: always()
-    needs: [ build-test, lint-lua, clang-format-check ]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check all required jobs
-        uses: re-actors/alls-green@release/v1
-        with:
-          jobs: ${{ toJSON(needs) }}
+          body="{\"event_type\":\"norns-release\",\"client_payload\":{\"ref\":\"$GITHUB_SHA\"}}"
+          for target in "arch-builds:$ARCH_TOKEN" "nura-builds:$NURA_TOKEN"; do
+            repo=${target%%:*}
+            token=${target#*:}
+            curl -fsS -X POST \
+              -H "Authorization: Bearer $token" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/hjanetzek/$repo/dispatches" -d "$body"
+            echo "dispatched norns-release $GITHUB_SHA to $repo"
+          done

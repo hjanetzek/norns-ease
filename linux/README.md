@@ -132,6 +132,14 @@ shows every ALSA MIDI port this way; with jackd, start `a2jmidid -e` (or `jackd 
 hardware. norns' `virtual` device is `matron-midi-N:virtual in` / `virtual out`, connected to
 nothing: other programs connect to it, and so does the DAW bridge (`daw:midi_out`, `daw:midi_in`).
 
+## CI and packages
+
+`.github/workflows/ci.yml` builds and tests in an Arch container on every push and pull request.
+After a push to main that passes, it dispatches `norns-release` with the commit to
+hjanetzek/arch-builds and hjanetzek/nura-builds, which build the `norns` packages (Arch and Nura,
+x86_64 and aarch64). Their recipes read `update/version.txt`, the submodules' commits and
+libmonome's commit from the `libmonome checkout <sha>` line above: keep that line's form.
+
 ## Tests
 
     ninja -C build-linux tests && ctest --test-dir build-linux
