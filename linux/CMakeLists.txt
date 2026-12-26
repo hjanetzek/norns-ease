@@ -232,6 +232,7 @@ install(DIRECTORY ${R}/lua ${R}/sc ${R}/resources DESTINATION ${NORNS_SHARE})
 install(FILES ${R}/update/version.txt DESTINATION ${NORNS_SHARE}/update)
 install(FILES ${R}/linux/python/norns_display.py DESTINATION ${NORNS_SHARE}/python)
 install(DIRECTORY ${R}/doc DESTINATION ${NORNS_SHARE}) # the lua docs maiden serves at /doc
+install(DIRECTORY ${R}/mods DESTINATION ${NORNS_SHARE}) # mods norns-run links into dust/code
 # maiden, if linux/setup-maiden.sh built it: the server in lib/norns, its web app and the script
 # catalog's sources in share/norns/maiden
 set(NORNS_MAIDEN_DIR ${R}/../deps-linux/maiden CACHE PATH "maiden, built by linux/setup-maiden.sh")

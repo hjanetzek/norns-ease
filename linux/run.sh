@@ -95,6 +95,13 @@ if [ "$(readlink "$NORNS_HOME/norns")" != "$SHARE" ]; then
 fi
 # the norns release this is: scripts check it, and take a missing file for 000000
 cp "$SHARE/update/version.txt" "$NORNS_HOME/version.txt"
+# the mods that come with norns-ease (mods/: grid_labels), linked into dust/code unless something
+# of that name is there; SYSTEM > MODS turns them on
+for m in "$SHARE"/mods/*/; do
+    [ -f "$m/lib/mod.lua" ] || continue
+    name=$(basename "$m")
+    [ -e "$NORNS_HOME/dust/code/$name" ] || [ -L "$NORNS_HOME/dust/code/$name" ] || ln -s "${m%/}" "$NORNS_HOME/dust/code/$name"
+done
 [ -f "$NORNS_HOME/matronrc.lua" ] || cat > "$NORNS_HOME/matronrc.lua" <<'EOF'
 -- the norns window (keys and encoders: 1 2 3 and Q/W A/S Z/X on the computer keyboard), or with
 -- NORNS_HEADLESS=1 no window: the screen goes to the shared memory only

@@ -75,7 +75,7 @@ Possible additions, kept compatible:
 
 ## Status
 
-- **The mod:** ~/bastel/github/norns/grid_labels (README.md).
+- **The mod:** in norns-ease, `mods/grid_labels` (README.md); norns-run links it into dust/code.
 - **mlre with labels:** branch `grid-labels` of a mlre clone (`lib/grid_labels_mlre.lua`,
   ~190 lines). Tested live in zynthian and in the desktop window.
 - **Next:** ask mlre's author whether they'd take the labels upstream; overlays for n.kria and
