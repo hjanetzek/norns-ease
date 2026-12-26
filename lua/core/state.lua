@@ -76,6 +76,12 @@ state.resume = function()
   -- macOS: a real grid/arc takes the slots a closed virtual one still holds (core/vport.lua)
   vport.promote_hardware(grid.vports, grid.devices)
   vport.promote_hardware(arc.vports, arc.devices)
+  -- a grid or arc plugged in before the saved names came back (an ease-mpe host attached before
+  -- norns started) takes a free slot, as it would have when it came
+  vport.fill_unassigned(grid.vports, grid.devices)
+  vport.fill_unassigned(arc.vports, arc.devices)
+  vport.promote_hardware(grid.vports, grid.devices)
+  vport.promote_hardware(arc.vports, arc.devices)
 
   -- NORNS_MIDI=virtual (zynthian routes the MIDI): norns' one MIDI device is port 1, whatever the
   -- saved state (several norns share it) says

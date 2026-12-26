@@ -69,6 +69,28 @@ function vport.fill_with_virtual(vports, devices)
   end
 end
 
+-- a connected device in no slot takes the first free one, as a new device does (Grid.new's
+-- autofill): after the saved slot names came back over devices plugged in before them
+function vport.fill_unassigned(vports, devices)
+  local held = {}
+  for i = 1, #vports do held[vports[i].name] = true end
+  local ids = {}
+  for id in pairs(devices) do ids[#ids + 1] = id end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    local name = devices[id].name
+    if not held[name] then
+      for i = 1, #vports do
+        if vports[i].name == "none" then
+          vports[i].name = name
+          held[name] = true
+          break
+        end
+      end
+    end
+  end
+end
+
 function vport.promote_hardware(vports, devices)
   local connected = {}
   for _, device in pairs(devices) do
