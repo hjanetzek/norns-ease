@@ -87,6 +87,13 @@ for f in $([ "$MODE" = server ] || echo "$NORNS_BIN") "$BUILD/ws-wrapper"; do
     fi
     exit 1
 done
+# the system's programs wherever the distribution puts them: a host may start norns-run with a short
+# PATH (zynthian: no /usr/sbin, where Nura's supercollider has sclang and scsynth; sclang starts
+# scsynth by name, too)
+for d in /usr/local/bin /usr/bin /bin /usr/local/sbin /usr/sbin /sbin; do
+    case ":$PATH:" in *":$d:"*) ;; *) PATH="$PATH:$d" ;; esac
+done
+export PATH
 command -v sclang >/dev/null || { echo "sclang not found: install supercollider"; exit 1; }
 
 # the norns home has the layout of /home/we on the device: norns (lua, sc, resources) and dust
