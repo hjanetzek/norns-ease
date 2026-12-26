@@ -116,7 +116,8 @@ Crone {
 		complete = 1;
 
 		// The Settings menu saves this preference before the audio server starts.
-		if(File.exists(startupSoundOff).not, {
+		// and NORNS_STARTUP_SOUND=0 (norns-run --server: norns as an engine)
+		if(File.exists(startupSoundOff).not && ("NORNS_STARTUP_SOUND".getenv != "0"), {
 			{ SinOsc.ar([218,223]) * 0.125 * EnvGen.ar(Env.linen(2, 3, 6), doneAction:2) }.play(server);
 		});
 

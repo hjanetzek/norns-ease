@@ -49,6 +49,7 @@ SUFFIX="-$INSTANCE"
 export NORNS_MARK_SUFFIX="$SUFFIX" # SYSTEM > RESTART and SLEEP: .norns-restart-N (system_cmd.cc)
 if [ "$MODE" = server ]; then
     export NORNS_INSTANCES="${NORNS_INSTANCES:-4}"
+    export NORNS_STARTUP_SOUND=0 # an engine's server starts in silence
 else
     export NORNS_INSTANCES="${NORNS_INSTANCES:-1}"
 fi

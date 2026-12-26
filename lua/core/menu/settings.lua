@@ -13,6 +13,11 @@ if os.getenv("NORNS_PLATFORM") ~= nil then
   m.list = {STARTUP_SOUND, "RESET"}
   m.pages = {[2] = "RESET"}
 end
+-- norns-engine (zynthian): its server starts in silence (norns-run --server), no switch for it
+if os.getenv("NORNS_ENGINE") ~= nil then
+  m.list = {"RESET"}
+  m.pages = {"RESET"}
+end
 
 local function startup_sound_enabled()
   return not util.file_exists(_path.startup_sound_off)
