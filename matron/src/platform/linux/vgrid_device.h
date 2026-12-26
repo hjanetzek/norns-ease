@@ -23,7 +23,7 @@ extern "C" {
 typedef struct vgrid_device vgrid_device_t;
 
 // on_change runs on the device thread whenever the leds changed
-// the grid sizes a host picks (SN_GRID_PLUG n 2): [1-3] = {cols, rows}: 8x8, 16x8, 16x16
+// the grid sizes a host picks (the ease-mpe surface's grid_request_*): [1-3] = {cols, rows}: 8x8, 16x8, 16x16
 extern const int vgrid_sizes[4][2];
 
 extern vgrid_device_t *vgrid_open(const char *id, int cols, int rows, void (*on_change)(void *ctx), void *ctx);

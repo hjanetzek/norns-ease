@@ -1,15 +1,22 @@
 /*
  * headless_devices.cc: the virtual grid, arc and crow and the X/Y pad when norns runs with no
- * window (NORNS_HEADLESS), for a host that shows them itself (zynthian's norns widget): plugged in
- * and played through the remote protocol (plugin/remote_protocol.h, UDP), what they show in the
- * shared memory's GRID, ARC and CROW blocks (remote.c); the X/Y pad's slots in the PARAMS block
- * (SN_PARAMS asks for it). The Noodles window has its own (sdl_window.cc, vpanes.cc), with its
- * panes, the hardware norns and a real grid's mirror.
+ * window (NORNS_HEADLESS, norns-engine), for a host that shows them itself. The Noodles window has
+ * its own (sdl_window.cc, vpanes.cc), with its panes, the hardware norns and a real grid's mirror.
  *
- * A host keeps a device plugged by saying so again and again (SN_GRID_PLUG / SN_ARC_PLUG, n 0 or
- * 1, value 1, about once a second); value 0, or no word for PLUG_LAPSE_MS, unplugs it. Both n
- * count: the device stays while either wants it.
+ * The grid and arc: an ease-mpe surface (easempe_surface.h, ease-mpe's doc/CONTROL_SURFACE_PLAN.md).
+ * norns makes the file (surface-norns-<instance>.shm) and is its client: it writes the lights, the
+ * grid_labels mod's names (grid_labels.cc) and its heartbeat; a host (ease-mpe) claims the file,
+ * shows the grid and arc, and writes key and ring events into the file's ring, which a thread here
+ * waits on (a futex: no polling). The virtual devices are plugged while the host is alive and
+ * offers them (GRID_PLUGGED, ARC_PLUGGED), at the size it asks for.
+ *
+ * The crow, the X/Y pad and the parameters: the remote protocol (plugin/remote_protocol.h, UDP),
+ * the crow's state in the shared memory's CROW block (remote.c), the pad's slots in PARAMS. A host
+ * keeps the crow plugged by saying so again and again (SN_CROW_PLUG, n 0 or 1, value 1);
+ * value 0, or no word for PLUG_LAPSE_MS, unplugs it.
  */
+#include <easempe_surface.h>
+#include <math.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdint.h>
@@ -18,25 +25,32 @@
 #include <time.h>
 #include <unistd.h>
 
+#include <atomic>
+
+#include "../../../../plugin/norns_instance.h"
 #include "../../../../plugin/remote_protocol.h"
 #include "device_common.h"
 #include "device_list.h"
 #include "event_types.h"
 #include "events.h"
+#include "grid_labels.h"
 #include "remote.h"
 #include "vcrow_device.h"
 #include "vgrid_device.h"
-#include "vgrid_device.h"
 
 #define PLUG_LAPSE_MS 3000
-#define ARC_TICKS_PER_TURN 1024.0
+#define ARC_TICKS_PER_TURN ((double)EASEMPE_SURFACE_TICKS_PER_TURN)
 
-static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; // the devices, and writing the surface
+static easempe_surface *surf;
+static char surf_path[600];
 static vgrid_device_t *grid, *arc;
-static int grid_size = 2; // vgrid_sizes: 1 8x8, 2 16x8, 3 16x16
-static uint64_t grid_until[2], arc_until[2]; // ms: each n's plug holds until then (0: not plugged)
+static int grid_size = 2;                 // vgrid_sizes: 1 8x8, 2 16x8, 3 16x16
+static uint32_t held[VGRID_MAX];          // the grid keys down (bit x of row y), as norns has them
 static double arc_turns[VARC_RINGS];
 static int arc_pushed;
+static uint32_t labels_shown;             // grid_labels' version in the surface
+static std::atomic<int> grid_dirty, arc_dirty;
 static vcrow_device_t *crow;
 static uint64_t crow_until[2];
 static double crow_in[VCROW_INPUTS]; // the inputs, as the host set them (kept over an unplug)
@@ -53,28 +67,94 @@ static uint64_t now_ms(void) {
     return (uint64_t)t.tv_sec * 1000u + (uint64_t)t.tv_nsec / 1000000u;
 }
 
-// from the devices' threads: their lights to the shared memory. only tried: vgrid_close (under
-// lock) may wait for the very thread that calls this; the lapse thread publishes them anyway
-static void grid_changed(void *) {
-    if (pthread_mutex_trylock(&lock) != 0) return;
+//--- writing the surface (under lock: one writer per block)
+
+#define BODY(block, type) ((char *)&(block) + sizeof(easempe_surface_block))
+#define BODY_SIZE(type) (offsetof(type, reserved) - sizeof(easempe_surface_block))
+
+static void publish_grid(void) {
+    easempe_surface_grid g;
+    memset(&g, 0, sizeof g);
     if (grid) {
         uint8_t level[VGRID_MAX][VGRID_MAX];
         int intensity;
         vgrid_levels(grid, level, &intensity);
-        remote_grid(vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], &level[0][0], intensity);
+        g.cols = (uint32_t)vgrid_sizes[grid_size][0];
+        g.rows = (uint32_t)vgrid_sizes[grid_size][1];
+        g.intensity = (uint32_t)intensity;
+        for (int y = 0; y < VGRID_MAX; y++) memcpy(g.level[y], level[y], VGRID_MAX);
     }
-    pthread_mutex_unlock(&lock);
+    easempe_surface_update(&surf->grid.h, BODY(surf->grid, easempe_surface_grid), BODY(g, easempe_surface_grid),
+                           BODY_SIZE(easempe_surface_grid));
 }
 
-static void arc_changed(void *) {
-    if (pthread_mutex_trylock(&lock) != 0) return;
+static void publish_arc(void) {
+    easempe_surface_arc a;
+    memset(&a, 0, sizeof a);
+    for (int n = 0; n < EASEMPE_SURFACE_RINGS; n++) a.dot[n] = -1.0f;
     if (arc) {
         uint8_t ring[VARC_RINGS][VARC_LEDS];
         int intensity;
         vgrid_rings(arc, ring, &intensity);
-        remote_arc(&ring[0][0], intensity, arc_turns);
+        a.rings = VARC_RINGS;
+        a.intensity = (uint32_t)intensity;
+        memcpy(a.level, ring, sizeof a.level);
+        for (int n = 0; n < VARC_RINGS; n++) a.dot[n] = (float)(arc_turns[n] - floor(arc_turns[n]));
     }
-    pthread_mutex_unlock(&lock);
+    easempe_surface_update(&surf->arc.h, BODY(surf->arc, easempe_surface_arc), BODY(a, easempe_surface_arc),
+                           BODY_SIZE(easempe_surface_arc));
+}
+
+static void publish_labels(void) {
+    if (grid_labels_version() == labels_shown) return;
+    static grid_labels_t g;
+    static easempe_surface_labels l;
+    labels_shown = grid_labels_get(&g);
+    memset(&l, 0, sizeof l);
+    l.cols = (uint32_t)g.cols;
+    l.rows = (uint32_t)g.rows;
+    l.script_kind = !g.cols ? EASEMPE_SURFACE_SCRIPT_NONE
+                            : (g.from_overlay ? EASEMPE_SURFACE_SCRIPT_OVERLAY : EASEMPE_SURFACE_SCRIPT_OWN);
+    memcpy(l.script, g.script, sizeof l.script);
+    memcpy(l.title, g.title, sizeof l.title);
+    l.group_count = (uint32_t)g.group_count;
+    for (int i = 0; i < g.group_count; i++) {
+        easempe_surface_group *d = &l.group[i];
+        d->x1 = g.group[i].x1, d->y1 = g.group[i].y1, d->x2 = g.group[i].x2, d->y2 = g.group[i].y2;
+        d->style = EASEMPE_SURFACE_GROUP_OUTLINE;
+        memcpy(d->name, g.group[i].name, sizeof d->name);
+    }
+    static_assert(GRID_LABELS_NAME == EASEMPE_SURFACE_LABEL && GRID_LABELS_MAX == EASEMPE_SURFACE_GRID_COLS,
+                  "grid_labels.h and easempe_surface.h agree");
+    memcpy(l.key, g.key, sizeof l.key);
+    easempe_surface_update(&surf->labels.h, BODY(surf->labels, easempe_surface_labels),
+                           BODY(l, easempe_surface_labels), BODY_SIZE(easempe_surface_labels));
+}
+
+// (under lock) what the devices' threads couldn't write themselves
+static void publish_pending(void) {
+    if (grid_dirty.exchange(0)) publish_grid();
+    if (arc_dirty.exchange(0)) publish_arc();
+}
+
+// unlock, and publish what came meanwhile: a device thread that found the lock taken left it dirty
+static void devices_unlock(void) {
+    do {
+        publish_pending();
+        pthread_mutex_unlock(&lock);
+    } while ((grid_dirty.load() || arc_dirty.load()) && pthread_mutex_trylock(&lock) == 0);
+}
+
+// from the devices' threads: their lights. only tried: vgrid_close (under lock) may wait for the
+// very thread that calls this
+static void grid_changed(void *) {
+    grid_dirty = 1;
+    if (surf && pthread_mutex_trylock(&lock) == 0) devices_unlock();
+}
+
+static void arc_changed(void *) {
+    arc_dirty = 1;
+    if (surf && pthread_mutex_trylock(&lock) == 0) devices_unlock();
 }
 
 static void crow_changed(void *) {
@@ -106,75 +186,11 @@ static void sync_crow(uint64_t now) {
     }
 }
 
-// under lock: plugged in or out as wanted (norns lets go of a device before it goes)
-static void sync_grid(uint64_t now) {
-    const bool wanted = grid_until[0] > now || grid_until[1] > now;
-    if (!wanted && grid) {
-        dev_list_remove(DEV_TYPE_MONOME, vgrid_path(grid));
-        vgrid_close(grid);
-        grid = NULL;
-        remote_grid(0, 0, NULL, 0);
-    } else if (wanted && !grid) {
-        grid = vgrid_open("virtual grid", vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], grid_changed, NULL);
-        if (grid) dev_list_add(DEV_TYPE_MONOME, vgrid_path(grid), strdup("virtual grid"), NULL);
-    }
-}
-
-static void sync_arc(uint64_t now) {
-    const bool wanted = arc_until[0] > now || arc_until[1] > now;
-    if (!wanted && arc) {
-        for (int n = 0; n < VARC_RINGS; n++)
-            if (arc_pushed & (1 << n)) vgrid_enc_key(arc, n, 0);
-        arc_pushed = 0;
-        dev_list_remove(DEV_TYPE_MONOME, vgrid_path(arc));
-        vgrid_close(arc);
-        arc = NULL;
-        remote_arc(NULL, 0, NULL);
-    } else if (wanted && !arc) {
-        arc = vgrid_open_arc("monome arc virtual", VARC_RINGS, arc_changed, NULL);
-        if (arc) dev_list_add(DEV_TYPE_MONOME, vgrid_path(arc), strdup("monome arc virtual"), NULL);
-    }
-}
-
 static void control(int kind, int n, int value) {
     const uint64_t now = now_ms();
-    bool grid_news = false, arc_news = false, crow_news = false;
+    bool crow_news = false;
     pthread_mutex_lock(&lock);
     switch (kind) {
-    case SN_GRID_PLUG:
-        if (n == 2) { // the size: a plugged grid is plugged again at it
-            if (value < 1 || value > 3 || value == grid_size) break;
-            grid_size = value;
-            if (grid) {
-                uint64_t keep[2] = {grid_until[0], grid_until[1]};
-                grid_until[0] = grid_until[1] = 0;
-                sync_grid(now);
-                grid_until[0] = keep[0], grid_until[1] = keep[1];
-            }
-        } else if (n == 0 || n == 1) {
-            grid_until[n] = value ? now + PLUG_LAPSE_MS : 0;
-        }
-        sync_grid(now);
-        grid_news = true;
-        break;
-    case SN_GRID_KEY:
-        if (grid) {
-            const int x = n & 15, y = n >> 4;
-            if (x < vgrid_sizes[grid_size][0] && y < vgrid_sizes[grid_size][1]) vgrid_key(grid, x, y, value != 0);
-        }
-        break;
-    case SN_ARC_PLUG:
-        if (n == 0 || n == 1) arc_until[n] = value ? now + PLUG_LAPSE_MS : 0;
-        sync_arc(now);
-        arc_news = true;
-        break;
-    case SN_ARC_ENC: // ticks, 1024 to the turn
-        if (arc && n >= 0 && n < VARC_RINGS && value) {
-            vgrid_enc(arc, n, value);
-            arc_turns[n] += value / ARC_TICKS_PER_TURN;
-            arc_news = true;
-        }
-        break;
     case SN_CROW_PLUG:
         if (n == 0 || n == 1) crow_until[n] = value ? now + PLUG_LAPSE_MS : 0;
         sync_crow(now);
@@ -211,40 +227,194 @@ static void control(int kind, int n, int value) {
         run_lua(line);
         break;
     }
-    case SN_ARC_KEY:
-        if (arc && n >= 0 && n < VARC_RINGS) {
-            const int bit = 1 << n, down = value != 0;
-            if (!!(arc_pushed & bit) != down) {
-                arc_pushed ^= bit;
-                vgrid_enc_key(arc, n, down);
-            }
-        }
-        break;
     default:
         break;
     }
     pthread_mutex_unlock(&lock);
-    if (grid_news) grid_changed(NULL); // published straight away
-    if (arc_news) arc_changed(NULL);
     if (crow_news) crow_changed(NULL);
 }
 
-// a plug that is not said again lapses; the lights are published again (in case a change came
-// while the lock was taken)
+// a crow plug that is not said again lapses
 static void *lapse(void *) {
     pthread_setname_np(pthread_self(), "headless_devs");
     for (;;) {
         usleep(250000);
         pthread_mutex_lock(&lock);
-        sync_grid(now_ms());
-        sync_arc(now_ms());
         sync_crow(now_ms());
         pthread_mutex_unlock(&lock);
-        grid_changed(NULL);
-        arc_changed(NULL);
         crow_changed(NULL); // the crow says nothing while nothing moves: its block is written here too
     }
     return NULL;
+}
+
+//--- the ease-mpe surface: the grid and arc
+
+// (under lock) the virtual grid plugged in or out (norns lets go of a device before it goes)
+static void grid_plug(bool wanted) {
+    if (!wanted && grid) {
+        for (int y = 0; y < VGRID_MAX; y++)
+            for (int x = 0; x < VGRID_MAX; x++)
+                if (held[y] & (1u << x)) vgrid_key(grid, x, y, 0);
+        memset(held, 0, sizeof held);
+        dev_list_remove(DEV_TYPE_MONOME, vgrid_path(grid));
+        vgrid_close(grid);
+        grid = NULL;
+    } else if (wanted && !grid) {
+        grid = vgrid_open("virtual grid", vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], grid_changed, NULL);
+        if (grid) dev_list_add(DEV_TYPE_MONOME, vgrid_path(grid), strdup("virtual grid"), NULL);
+    }
+    grid_dirty = 1;
+}
+
+static void arc_plug(bool wanted) {
+    if (!wanted && arc) {
+        for (int n = 0; n < VARC_RINGS; n++)
+            if (arc_pushed & (1 << n)) vgrid_enc_key(arc, n, 0);
+        arc_pushed = 0;
+        dev_list_remove(DEV_TYPE_MONOME, vgrid_path(arc));
+        vgrid_close(arc);
+        arc = NULL;
+    } else if (wanted && !arc) {
+        arc = vgrid_open_arc("monome arc virtual", VARC_RINGS, arc_changed, NULL);
+        if (arc) dev_list_add(DEV_TYPE_MONOME, vgrid_path(arc), strdup("monome arc virtual"), NULL);
+    }
+    arc_dirty = 1;
+}
+
+// (under lock) a grid key as norns has it, and as the device gets it
+static void grid_key(int x, int y, bool down) {
+    if (!grid || x >= vgrid_sizes[grid_size][0] || y >= vgrid_sizes[grid_size][1]) return;
+    const uint32_t bit = 1u << x;
+    if (!!(held[y] & bit) == down) return;
+    held[y] ^= bit;
+    vgrid_key(grid, x, y, down);
+}
+
+static void ring_key(int n, bool down) {
+    if (!arc || n < 0 || n >= VARC_RINGS) return;
+    const int bit = 1 << n;
+    if (!!(arc_pushed & bit) == down) return;
+    arc_pushed ^= bit;
+    vgrid_enc_key(arc, n, down);
+}
+
+// (under lock) the host's held keys after events were lost (the ring was full): norns' keys follow
+static void resync_held(void) {
+    easempe_surface_held h;
+    if (!easempe_surface_read(&surf->held.h, &surf->held, &h, sizeof h, NULL)) return;
+    for (int y = 0; y < VGRID_MAX; y++)
+        for (int x = 0; x < VGRID_MAX; x++) grid_key(x, y, (h.key[y] >> x) & 1u);
+    for (int n = 0; n < VARC_RINGS; n++) ring_key(n, (h.ring_keys >> n) & 1u);
+}
+
+static void surface_event(const easempe_surface_event *e) {
+    switch (e->kind) {
+    case EASEMPE_EV_KEY:
+        grid_key(e->x, e->y, e->value != 0);
+        break;
+    case EASEMPE_EV_ENC: // ticks, 1024 to the turn
+        if (arc && e->x < VARC_RINGS && e->value) {
+            vgrid_enc(arc, e->x, e->value);
+            arc_turns[e->x] += e->value / ARC_TICKS_PER_TURN;
+            arc_dirty = 1;
+        }
+        break;
+    case EASEMPE_EV_ENC_KEY:
+        ring_key(e->x, e->value != 0);
+        break;
+    case EASEMPE_EV_RESET: // every key up
+        for (int y = 0; y < VGRID_MAX; y++)
+            for (int x = 0; x < VGRID_MAX; x++) grid_key(x, y, false);
+        for (int n = 0; n < VARC_RINGS; n++) ring_key(n, false);
+        break;
+    default:
+        break;
+    }
+}
+
+// (under lock) what the host offers now: the devices plugged or not, the grid's size
+static void follow_host(uint64_t now) {
+    easempe_surface_header *h = &surf->header;
+    const bool alive = easempe_surface_load(&h->host_pid) && easempe_surface_alive(&h->host_heartbeat_ms, now);
+    const uint32_t flags = alive ? easempe_surface_load(&h->host_flags) : 0;
+    // the size the host asks for, if norns has it
+    const uint32_t cols = easempe_surface_load(&h->grid_request_cols), rows = easempe_surface_load(&h->grid_request_rows);
+    for (int i = 1; i <= 3; i++) {
+        if ((uint32_t)vgrid_sizes[i][0] == cols && (uint32_t)vgrid_sizes[i][1] == rows && i != grid_size) {
+            grid_size = i;
+            if (grid) grid_plug(false); // plugged again at that size, below
+        }
+    }
+    easempe_surface_store(&h->grid_wanted_cols, (uint32_t)vgrid_sizes[grid_size][0]);
+    easempe_surface_store(&h->grid_wanted_rows, (uint32_t)vgrid_sizes[grid_size][1]);
+    grid_plug(flags & EASEMPE_SURFACE_GRID_PLUGGED);
+    arc_plug(flags & EASEMPE_SURFACE_ARC_PLUGGED);
+}
+
+// waits for the host's events (no polling); at least every heartbeat: the heartbeat, the host's
+// offer, the labels
+static void *surface_run(void *) {
+    pthread_setname_np(pthread_self(), "easempe_surface");
+    uint32_t dropped = easempe_surface_load(&surf->ring.dropped);
+    uint64_t beat_at = 0;
+    for (;;) {
+        easempe_surface_wait(surf, (int)EASEMPE_SURFACE_HEARTBEAT_MS);
+        const uint64_t now = now_ms();
+        pthread_mutex_lock(&lock);
+        if (now - beat_at >= EASEMPE_SURFACE_HEARTBEAT_MS) {
+            beat_at = now;
+            easempe_surface_heartbeat(&surf->header.client_heartbeat_ms);
+            follow_host(now);
+        }
+        easempe_surface_event e;
+        while (easempe_surface_pop(surf, &e)) surface_event(&e);
+        const uint32_t d = easempe_surface_load(&surf->ring.dropped);
+        if (d != dropped) {
+            dropped = d;
+            resync_held();
+        }
+        publish_labels();
+        devices_unlock();
+    }
+    return NULL;
+}
+
+// the grid_labels mod changed the names (matron's thread): the surface thread wakes to publish them
+static void labels_wake(void) {
+    if (surf) easempe_surface_wake(surf);
+}
+
+// the file goes with norns
+static void surface_end(void) {
+    if (!surf) return;
+    easempe_surface_store(&surf->header.client_state, EASEMPE_SURFACE_STOPPED);
+    unlink(surf_path);
+}
+
+static void surface_start(void) {
+    const int instance = norns_instance();
+    if (!easempe_surface_path(surf_path, sizeof surf_path, "norns", (unsigned)instance, 1)) {
+        fprintf(stderr, "easempe surface: no directory for its file\n");
+        return;
+    }
+    surf = easempe_surface_create(surf_path, "norns", (unsigned)instance,
+                                  EASEMPE_SURFACE_F_GRID | EASEMPE_SURFACE_F_ARC | EASEMPE_SURFACE_F_LABELS);
+    if (!surf) {
+        perror("easempe surface");
+        return;
+    }
+    easempe_surface_header *h = &surf->header;
+    snprintf(h->client_title, sizeof h->client_title, "norns %d", instance);
+    h->grid_wanted_cols = (uint32_t)vgrid_sizes[grid_size][0];
+    h->grid_wanted_rows = (uint32_t)vgrid_sizes[grid_size][1];
+    h->arc_wanted_rings = VARC_RINGS;
+    easempe_surface_store(&h->client_state, EASEMPE_SURFACE_READY);
+    atexit(surface_end);
+    grid_labels_listen(labels_wake);
+    fprintf(stderr, "easempe surface: %s\n", surf_path);
+    pthread_t t;
+    pthread_create(&t, NULL, surface_run, NULL);
+    pthread_detach(t);
 }
 
 extern "C" void headless_devices_start(void) {
@@ -252,6 +422,7 @@ extern "C" void headless_devices_start(void) {
     const char *headless = getenv("NORNS_HEADLESS");
     if (!headless || !strcmp(headless, "0")) return; // the window has its own
 #endif
+    surface_start();
     remote_init(control);
     pthread_t t;
     pthread_create(&t, NULL, lapse, NULL);

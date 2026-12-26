@@ -36,6 +36,14 @@ if(NORNS_BUILD_DESKTOP)
   pkg_check_modules(DESKTOPDEPS REQUIRED IMPORTED_TARGET sdl2 libcurl avahi-compat-libdns_sd)
 endif()
 find_package(nng REQUIRED) # no .pc file, a CMake package
+# ease-mpe's control surface (the grid and arc a host shows): its header, installed with ease-mpe
+# (/usr/include) or from a checkout next to this one
+find_path(EASEMPE_INCLUDE_DIR easempe_surface.h
+  HINTS ${EASEMPE_DIR} ${R}/../../ease-mpe/native/include ${R}/../ease-mpe/native/include)
+if(NOT EASEMPE_INCLUDE_DIR)
+  message(FATAL_ERROR "easempe_surface.h not found: install ease-mpe, or -DEASEMPE_DIR=<ease-mpe>/native/include")
+endif()
+message(STATUS "ease-mpe surface: ${EASEMPE_INCLUDE_DIR}")
 
 foreach(sub crone/softcut/softcut-lib/src third-party/link/include third-party/lua-cjson)
   if(NOT EXISTS ${R}/${sub})
@@ -112,7 +120,7 @@ set(COMMON_SOURCES ${CORE}
   ${M}/hardware/stat.cc ${M}/hardware/screen/shm.cc ${M}/hardware/screen_dlist.cc
   # no pi hardware on a PC: battery, i2c and the oled do nothing
   ${L}/hardware_null.cc
-  ${L}/remote.c ${L}/noodles_main.cc ${L}/headless_devices.cc
+  ${L}/remote.c ${L}/noodles_main.cc ${L}/headless_devices.cc ${L}/grid_labels.cc
   ${L}/vgrid_proto.c ${L}/vgrid_device.c ${L}/vcrow_sim.c ${L}/vcrow_device.c)
 # the desktop's: the SDL screen and window, its panes, skins and menus, SETUP, HARD
 set(DESKTOP_SOURCES
@@ -123,7 +131,7 @@ set(DESKTOP_SOURCES
 
 function(norns_program name)
   target_include_directories(${name} PRIVATE
-    ${L}/include ${M} ${M}/device ${M}/hardware ${R}/norns ${L} ${R}/plugin
+    ${L}/include ${M} ${M}/device ${M}/hardware ${R}/norns ${L} ${R}/plugin ${EASEMPE_INCLUDE_DIR}
     ${CONCURRENTQUEUE_DIR} ${T}/readerwriterqueue ${R}/crone ${R}/crone/src ${R}/crone/faust
     ${R}/crone/softcut/softcut-lib/include)
   target_compile_definitions(${name} PRIVATE

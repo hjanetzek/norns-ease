@@ -4,8 +4,8 @@ A norns mod that names what each grid key does right now, for a host that shows 
 (zynthian's norns widget draws the names on its virtual grid). It changes nothing for the script.
 
 After each grid refresh (at most 10 times a second, and only when something changed) the mod asks
-the running script for a short name per key and a title, and writes them to
-`$XDG_RUNTIME_DIR/noodles/<NORNS_INSTANCE>.labels`.
+the running script for a short name per key, groups of keys and a title, and hands them to matron
+(below).
 
 ## For a script
 
@@ -37,17 +37,13 @@ Example: mlre (`lib/grid_labels_mlre.lua` in the grid-labels branch).
 For a script that has no `grid_labels`, the mod loads `grid_labels/overlays/<script name>.lua`, a
 file that returns the same table and reads the script's globals.
 
-## The file
+## Where they go
 
-```
-grid_labels 1 <cols> <rows>
-script\t<script name>\t<script|overlay>
-title\t<title>
-<rows lines: cols names separated by tabs>
-group\t<x1>\t<y1>\t<x2>\t<y2>\t<name>     (one per group; x, y from 1)
-```
-
-It's replaced atomically (written to `.tmp` and renamed), and removed when the script ends.
+To norns-ease's matron (`_norns.grid_labels(layout)`, at most 10 times a second; matron passes on
+only what changed):
+- the desktop window draws them on its grid pane;
+- with no window (norns-engine), they go into the ease-mpe control surface's labels block
+  (`easempe_surface.h`), and ease-mpe, the host showing the grid, draws them.
 
 From the REPL: `grid_labels_mod.dump()` prints the current names.
 

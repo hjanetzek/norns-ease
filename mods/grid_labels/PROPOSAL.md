@@ -55,23 +55,12 @@ their simulators:
 - **Collapse repeats:** keys that belong together are framed as a group with one name, and the
   keys inside show only what differs (done: `groups`). Long texts on demand could come later.
 
-## The published file (version 1)
+## Where the names go
 
-`$XDG_RUNTIME_DIR/noodles/<instance>.labels` on norns-ease. On a norns it would be a fixed path
-such as `/dev/shm/grid_labels`.
-
-```
-grid_labels 1 <cols> <rows>
-script\t<script name>\t<script|overlay>
-title\t<title>
-<rows lines of cols tab-separated names>
-group\t<x1>\t<y1>\t<x2>\t<y2>\t<name>
-```
-
-Possible additions, kept compatible:
-- a `levels` line per row (LED levels 0-15), for viewers on a norns without norns-ease's shared
-  memory
-- `desc\t<x>\t<y>\t<long text>` lines, and `row\t<y>\t<description>` lines for collapsed rows
+In norns-ease the mod hands them to matron (`_norns.grid_labels`): the desktop window draws them,
+and the ease-mpe control surface (`easempe_surface.h`, its labels block: names, groups, title)
+carries them to a host that shows the grid (zynthian). On a stock norns the mod would need a
+publisher of its own, for example a file a viewer reads, or the same surface file.
 
 ## Status
 

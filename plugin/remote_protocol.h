@@ -65,12 +65,7 @@ enum {
     SN_STEP = 5,   // value: steps of the output level
     SN_RESET = 6,  // the output level back to 0 dB
     SN_NUDGE = 7,  // n: 1-3, value: presses of a computer key, one menu step each
-    SN_GRID_KEY = 8,  // n: x + y * 16, value: 1 down, 0 up
-    SN_GRID_PLUG = 9, // n 0: value 1 a module wants a grid (said again and again), 0 no more.
-                      // n 1: the plugin's window wants one; n 2: its size switch, value 1-3
-    SN_ARC_ENC = 10,  // n: ring 0-3, value: ticks turned (1024 to the turn)
-    SN_ARC_KEY = 11,  // n: ring 0-3, value: 1 pushed, 0 let go
-    SN_ARC_PLUG = 12, // as SN_GRID_PLUG
+    // 8-12 were the virtual grid and arc: ease-mpe's surface now (easempe_surface.h)
     SN_PARAMS = 14,   // write the list of parameters for the knobs; n: their channel, 0: 1
     SN_MAP = 15,      // n: knob 1-16, value: the parameter's number, 0: none
     SN_DROPPED = 13,  // a sample was dropped: load the one dropped/.last names

@@ -22,10 +22,7 @@ void vpanes_xy_amount(int slot, int percent); // and a slot's amount (slot 0-5)
 void vpanes_redraw(void);
 // which buttons are lit
 void vpanes_lit(skin_state_t *skin);
-// the Rack module "Noodles Arc": it wants the arc (or no longer), turns it, pushes it
-void vpanes_arc_rack(bool wanted);
-// the plugin's window shows the arc: it stays in until Noodles quits
-void vpanes_arc_plugin(void);
+// a MIDI controller turns or pushes the window's arc (menu.lua's arc_midi, weaver's window_arc_*)
 void vpanes_arc_turn(int ring, int ticks);
 double vpanes_arc_dot(int ring);
 void vpanes_arc_follow(void); // the X/Y pad or a CC knob is moving: the dots may follow the lights // where that knob's dot is, in turns (any thread)

@@ -9,36 +9,23 @@
 --   2. an overlay: grid_labels/overlays/<script name>.lua, returning the same table
 -- layout returns {title = "...", keys = {[y] = {[x] = "name"}}, groups = {{x1, y1, x2, y2, name}}}
 --
--- they go to $XDG_RUNTIME_DIR/noodles/<NORNS_INSTANCE>.labels (next to norns-ease's shared
--- memory), a text file (README.md), replaced atomically, at most 10 times a second and only when
--- something changed.
+-- they go to norns-ease's matron (_norns.grid_labels): the desktop window draws them, and the
+-- ease-mpe surface (easempe_surface.h's labels block) carries them to a host that shows the grid.
+-- at most 10 times a second; matron passes them on only when something changed.
 
 local mod = require 'core/mods'
 
 local M = {}
 
-local INSTANCE = tonumber(os.getenv("NORNS_INSTANCE") or "0") or 0
-local DIR = os.getenv("NORNS_SHM_DIR")
-  or ((os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/noodles")
-local FILE = DIR .. "/" .. INSTANCE .. ".labels"
+local INTERVAL = 0.1
 local OVERLAYS = _path.code .. "grid_labels/overlays/"
-local LABEL_MAX = 7 -- characters per key
-local TITLE_MAX = 40
 
 local provider = nil  -- {layout = function(cols, rows)}
 local source = nil    -- "script" or "overlay"
 local pending = false
-local last = nil      -- the text last written
 local last_at = 0     -- when the labels were last looked at
 local ticker = nil    -- a metro: what changed within the last 0.1 s goes out too
-local INTERVAL = 0.1
-
-local function clean(s, max)
-  if s == nil then return "" end
-  s = tostring(s):gsub("[\t\r\n]", " ")
-  if #s > max then s = s:sub(1, max) end
-  return s
-end
+local size_at = ""    -- the grid's size the labels were made for (a grid plugged in again at another)
 
 -- the grid the script draws on: its first connected vport
 local function grid_size()
@@ -49,51 +36,19 @@ local function grid_size()
   return 16, 8
 end
 
--- the labels as text: a header, one line per row of tab-separated names, then the groups
-local function render()
-  local cols, rows = grid_size()
-  local t = provider.layout(cols, rows) or {}
-  local keys, groups = t.keys or {}, t.groups or {}
-  local out = {}
-  out[#out + 1] = "grid_labels 1 " .. cols .. " " .. rows
-  out[#out + 1] = "script\t" .. clean(norns.state.name, 64) .. "\t" .. source
-  out[#out + 1] = "title\t" .. clean(t.title, TITLE_MAX)
-  for y = 1, rows do
-    local line = {}
-    for x = 1, cols do
-      line[x] = clean(keys[y] and keys[y][x], LABEL_MAX)
-    end
-    out[#out + 1] = table.concat(line, "\t")
-  end
-  for _, g in ipairs(groups) do
-    out[#out + 1] = string.format("group\t%d\t%d\t%d\t%d\t%s", g[1], g[2], g[3], g[4], clean(g[5], TITLE_MAX))
-  end
-  return table.concat(out, "\n") .. "\n"
-end
-
-local function write(text)
-  os.execute("mkdir -p '" .. DIR .. "'")
-  local tmp = FILE .. ".tmp"
-  local f = io.open(tmp, "w")
-  if not f then return end
-  f:write(text)
-  f:close()
-  os.rename(tmp, FILE)
-end
-
 local function update()
   if not provider then return end
-  local ok, text = pcall(render)
-  if not ok then
-    print("grid_labels: " .. tostring(text) .. " (labels off for this script)")
+  local cols, rows = grid_size()
+  size_at = cols .. "x" .. rows
+  local ok, t = pcall(provider.layout, cols, rows)
+  if not ok or type(t) ~= "table" then
+    print("grid_labels: " .. tostring(ok and "layout returned no table" or t) .. " (labels off for this script)")
     provider = nil
-    os.remove(FILE)
+    _norns.grid_labels(nil)
     return
   end
-  if text ~= last then
-    write(text)
-    last = text
-  end
+  _norns.grid_labels({script = norns.state.name, overlay = source == "overlay", title = t.title,
+                      cols = cols, rows = rows, keys = t.keys or {}, groups = t.groups or {}})
 end
 
 --- the layout as the script gives it, for the REPL and tests
@@ -170,12 +125,13 @@ mod.hook.register("system_post_startup", "grid_labels", wrap_refresh)
 mod.hook.register("script_post_init", "grid_labels", function()
   wrap_refresh()
   provider, source = find_provider()
-  last = nil
   if not provider then return end
-  print("grid_labels: from the " .. source .. " (" .. FILE .. ")")
+  print("grid_labels: from the " .. source)
   update()
   -- a metro, not a clock: scripts cancel clock ids they kept, and ids are reused
   ticker = metro.init(function()
+    local cols, rows = grid_size()
+    if cols .. "x" .. rows ~= size_at then pending = true end
     if pending and util.time() - last_at >= INTERVAL then
       last_at = util.time()
       pending = false
@@ -189,8 +145,7 @@ mod.hook.register("script_post_cleanup", "grid_labels", function()
   if ticker then metro.free(ticker.id) end
   ticker = nil
   provider = nil
-  last = nil
-  os.remove(FILE)
+  _norns.grid_labels(nil)
 end)
 
 -- the REPL's handle

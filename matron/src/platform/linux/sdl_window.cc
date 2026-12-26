@@ -34,8 +34,7 @@
 #include "skin_theme.h"
 #include "../../../../plugin/knob_strip.h"
 #include "../../../../plugin/remote_protocol.h"
-#include "../../../../plugin/noodles_shm.h"
-#include <sys/stat.h>
+#include "grid_labels.h"
 #include "vgrid_device.h"
 #include "vgrid_turn.h"
 #include "vpanes.h"
@@ -360,8 +359,6 @@ static vgrid_geom_t grid_geom;
 static uint8_t grid_held[VGRID_MAX][VGRID_MAX];
 static int grid_size;                            // 1-3: 64, 128, 256 (vgrid_sizes); 0 = not read yet
 static int grid_cols, grid_rows;                 // of the plugged device, unturned
-static bool grid_rack;                           // the module "Noodles Grid" wants one
-static bool grid_plugin;                         // the plugin's window shows one
 static bool grid_mirroring;                      // a real grid is in: this is its mirror
 static int grid_own_size;                        // the window's size choice meanwhile
 static int grid_mouse_c = -1, grid_mouse_r = -1; // key held by the left button
@@ -380,21 +377,6 @@ static void grid_changed(void *) {
         ev.type = grid_event;
         if (SDL_PushEvent(&ev) < 1) SDL_AtomicSet(&grid_pending, 0);
     }
-}
-
-// for the Rack module, as the device has them
-static void publish_grid(void) {
-    uint8_t level[VGRID_MAX][VGRID_MAX];
-    int cols = grid_cols, rows = grid_rows, intensity;
-    if (grid_mirroring) {
-        if (!far_read(&cols, &rows, level, &intensity)) return;
-    } else if (vgrid) {
-        vgrid_levels(vgrid, level, &intensity);
-    } else {
-        return;
-    }
-    static_assert(sizeof(level) == 256, "the module expects 16 x 16");
-    remote_grid(cols, rows, &level[0][0], intensity);
 }
 
 // a key of the grid as it lies, unturned
@@ -462,88 +444,16 @@ static void grid_follow_turn(void) {
     }
 }
 
-// the grid_labels mod's names for the running script's keys: <shm dir>/<instance>.labels
-// (plugin/noodles_shm.h's directory). read when the file changed; a timer looks for changes
-static struct {
-    struct timespec mtime;
-    off_t size;
-    bool valid;
-    int cols, rows;
-    char title[64];
-    char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL]; // [y][x] as the script sees the grid
-    vgrid_label_group_t groups[VGRID_GROUPS];         // x, y as the script sees the grid, from 0
-    int ngroups;
-} labels;
+// the grid_labels mod's names for the running script's keys (grid_labels.cc): a change pushes a
+// redraw (grid_changed is safe from any thread), the redraw copies them when their version moved
+static grid_labels_t labels;
 
-static bool labels_path(char *out, size_t size) {
-    char dir[512];
-    if (!nshm_dir(dir, sizeof dir, 0)) return false;
-    return snprintf(out, size, "%s/%d.labels", dir, nshm_instance()) < (int)size;
-}
-
-// true when the file is not what was read last (gone, new, changed)
-static bool labels_stale(void) {
-    char path[600];
-    struct stat st;
-    if (!labels_path(path, sizeof path)) return false;
-    if (stat(path, &st) != 0) return labels.valid;
-    return !labels.valid || st.st_size != labels.size || st.st_mtim.tv_sec != labels.mtime.tv_sec ||
-           st.st_mtim.tv_nsec != labels.mtime.tv_nsec;
-}
-
-static void labels_read(void) {
-    char path[600];
-    struct stat st;
-    labels.valid = false;
-    if (!labels_path(path, sizeof path) || stat(path, &st) != 0) return;
-    FILE *f = fopen(path, "r");
-    if (!f) return;
-    labels.mtime = st.st_mtim;
-    labels.size = st.st_size;
-    memset(labels.names, 0, sizeof labels.names);
-    labels.title[0] = 0;
-    labels.ngroups = 0;
-    char line[2048];
-    int row = -3; // the header, the script, the title, then the rows
-    while (fgets(line, sizeof line, f)) {
-        line[strcspn(line, "\r\n")] = 0;
-        if (row == -3) {
-            if (sscanf(line, "grid_labels 1 %d %d", &labels.cols, &labels.rows) != 2) break;
-        } else if (row == -1 && !strncmp(line, "title\t", 6)) {
-            snprintf(labels.title, sizeof labels.title, "%s", line + 6);
-        } else if (row >= labels.rows && !strncmp(line, "group\t", 6)) {
-            vgrid_label_group_t gr = {};
-            int n = 0;
-            if (labels.ngroups < VGRID_GROUPS &&
-                sscanf(line + 6, "%d\t%d\t%d\t%d\t%n", &gr.c1, &gr.r1, &gr.c2, &gr.r2, &n) == 4) {
-                snprintf(gr.name, sizeof gr.name, "%s", line + 6 + n);
-                gr.c1--, gr.r1--, gr.c2--, gr.r2--; // the file counts from 1
-                labels.groups[labels.ngroups++] = gr;
-            }
-        } else if (row >= 0 && row < VGRID_MAX && row < labels.rows) {
-            char *p = line;
-            for (int x = 0; x < labels.cols && x < VGRID_MAX; x++) {
-                char *tab = strchr(p, '\t');
-                if (tab) *tab = 0;
-                snprintf(labels.names[row][x], VGRID_LABEL, "%s", p);
-                if (!tab) break;
-                p = tab + 1;
-            }
-        }
-        row++;
-    }
-    fclose(f);
-    labels.valid = row > 0;
-}
-
-static Uint32 labels_watch(Uint32 every, void *) {
-    if (grid_window && labels_stale()) grid_changed(NULL);
-    return every;
+static void labels_changed(void) {
+    if (grid_window) grid_changed(NULL);
 }
 
 static void grid_redraw(void) {
     SDL_AtomicSet(&grid_pending, 0);
-    publish_grid();
     if (!grid_window || (!vgrid && !grid_mirroring)) return;
     grid_follow_turn();
     SDL_Surface *dst = SDL_GetWindowSurface(grid_window);
@@ -575,28 +485,28 @@ static void grid_redraw(void) {
     }
     cairo_t *cr = cairo_create(grid_canvas);
     vgrid_skin_draw(cr, &grid_geom, dst->w, dst->h, level, intensity, grid_held, grid_size);
-    if (labels_stale()) labels_read();
-    if (labels.valid && !grid_mirroring) {
+    if (grid_labels_version() != labels.version) grid_labels_get(&labels);
+    if (labels.cols > 0 && !grid_mirroring) {
         static char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL];
         memset(names, 0, sizeof names);
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 int x, y;
                 vgrid_turned(grid_turn, vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], c, r, &x, &y);
-                if (x < labels.cols && y < labels.rows) memcpy(names[r][c], labels.names[y][x], VGRID_LABEL);
+                if (x < labels.cols && y < labels.rows) memcpy(names[r][c], labels.key[y][x], VGRID_LABEL);
             }
         }
         // groups through the turn: the display cells whose keys are in the group
         static vgrid_label_group_t groups[VGRID_GROUPS];
         int ngroups = 0;
-        for (int i = 0; i < labels.ngroups; i++) {
-            const vgrid_label_group_t *gr = &labels.groups[i];
+        for (int i = 0; i < labels.group_count; i++) {
+            const grid_labels_group_t *gr = &labels.group[i];
             vgrid_label_group_t d = {cols, rows, -1, -1, {0}};
             for (int r = 0; r < rows; r++) {
                 for (int c = 0; c < cols; c++) {
                     int x, y;
                     vgrid_turned(grid_turn, vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], c, r, &x, &y);
-                    if (x < gr->c1 || x > gr->c2 || y < gr->r1 || y > gr->r2) continue;
+                    if (x < gr->x1 || x > gr->x2 || y < gr->y1 || y > gr->y2) continue;
                     if (c < d.c1) d.c1 = c;
                     if (c > d.c2) d.c2 = c;
                     if (r < d.r1) d.r1 = r;
@@ -604,7 +514,7 @@ static void grid_redraw(void) {
                 }
             }
             if (d.c2 < 0) continue;
-            memcpy(d.name, gr->name, sizeof d.name);
+            snprintf(d.name, sizeof d.name, "%s", gr->name);
             groups[ngroups++] = d;
         }
         vgrid_skin_draw_labels(cr, &grid_geom, names, groups, ngroups, level, intensity, labels.title);
@@ -658,7 +568,6 @@ static void unplug_grid(void) {
     dev_list_remove(DEV_TYPE_MONOME, vgrid_path(vgrid));
     vgrid_close(vgrid);
     vgrid = NULL;
-    remote_grid(0, 0, NULL, 0);
 }
 
 static void plug_grid(int cols, int rows) {
@@ -685,7 +594,7 @@ static void release_grid_keys(void) {
 // else a virtual one of their own
 static void grid_sync(void) {
     int cols = 0, rows = 0;
-    const bool wanted = grid_window || grid_rack || grid_plugin;
+    const bool wanted = grid_window != NULL;
     if (wanted && hw_state() == HW_ON) hw_sim();
     const bool real = wanted && far_read(&cols, &rows, NULL, NULL);
     if (real != grid_mirroring) {
@@ -697,8 +606,7 @@ static void grid_sync(void) {
             grid_own_size = grid_size;
         } else {
             grid_size = grid_own_size;
-            remote_grid(0, 0, NULL, 0);
-        }
+                }
     }
     if (real) {
         // the window takes the real grid's size
@@ -1374,12 +1282,6 @@ static void handle_show(int kind, int n, int value) {
     } else if (kind == REMOTE + 6) { // SN_RESET
         run_lua("_norns.output_reset()");
         return;
-    } else if (kind == REMOTE + 8) { // SN_GRID_KEY
-        const int x = n & 15, y = n >> 4;
-        int cols = grid_cols, rows = grid_rows;
-        if (grid_mirroring) far_read(&cols, &rows, NULL, NULL);
-        if (x < cols && y < rows) grid_device_key(x, y, value != 0);
-        return;
     } else if (kind == REMOTE + 18) { // a mod's controller moved a knob (n 1-16) or X, Y (17, 18)
         if (n < 1 || n > NSHM_FOLLOWS) return;
         const int v = value < 0 ? 0 : value > 16383 ? 16383 : value;
@@ -1407,31 +1309,6 @@ static void handle_show(int kind, int n, int value) {
         if (n < 1 || n > 6) return;
         snprintf(line, sizeof(line), "_norns.xy_amount(%d, %d)", n, value);
         run_lua(line);
-        return;
-    } else if (kind == REMOTE + 9) { // SN_GRID_PLUG
-        if (n == 2) { // the plugin's size switch
-            if (value < 1 || value > 3 || grid_mirroring) return;
-            grid_size = value;
-            if (!grid_window) plug_grid(vgrid_sizes[value][0], vgrid_sizes[value][1]);
-            else return; // the window has its own switch
-        } else if (n == 1) {
-            if (grid_plugin) return; // asked again
-            grid_plugin = true;
-        } else {
-            grid_rack = value != 0;
-        }
-        grid_sync();
-        grid_changed(NULL); // show it straight away
-        return;
-    } else if (kind == REMOTE + 10) { // SN_ARC_ENC
-        vpanes_arc_turn(n, value);
-        return;
-    } else if (kind == REMOTE + 11) { // SN_ARC_KEY
-        vpanes_arc_push(n, value != 0);
-        return;
-    } else if (kind == REMOTE + 12) { // SN_ARC_PLUG
-        if (n == 1) vpanes_arc_plugin();
-        else vpanes_arc_rack(value != 0);
         return;
     } else if (kind == REMOTE + 13) { // SN_DROPPED
         run_lua("_norns.load_dropped()");
@@ -1503,7 +1380,7 @@ void sdl_bridge_init(void) {
     grid_setting(".knobs", &knobs_open, false);
     SDL_InitSubSystem(SDL_INIT_TIMER);
     SDL_AddTimer(300, look_for_names, NULL);
-    SDL_AddTimer(250, labels_watch, NULL); // the grid_labels mod's names
+    grid_labels_listen(labels_changed); // the grid_labels mod's names
     hw_event = create_event + 4;
     hw_listen(hw_changed, hw_screen, hw_list);
     grid_event = create_event + 3;

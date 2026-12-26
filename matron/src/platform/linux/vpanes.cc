@@ -149,8 +149,6 @@ double arc_turns[VARC_RINGS], arc_acc[VARC_RINGS], arc_last;
 sn_arc_dot_t arc_dots[VARC_RINGS];
 uint32_t arc_pad_at; // when the X/Y pad or a CC knob last moved
 int arc_pushed, arc_drag = -1;
-bool arc_rack; // the Rack module wants the arc
-bool arc_plugin; // the DAW plugin's window does
 
 void arc_redraw(void) {
     SDL_AtomicSet(&arc_pending, 0);
@@ -164,7 +162,6 @@ void arc_redraw(void) {
     }
     static_assert(sizeof ring == 256, "the module expects 4 x 64");
     for (int n = 0; n < VARC_RINGS; n++) sn_arc_follow(&arc_dots[n], &arc_turns[n], ring[n], SDL_GetTicks(), arc_pad_at);
-    remote_arc(&ring[0][0], intensity, arc_turns);
     cairo_t *cr = pane_begin(&arc_pane);
     if (!cr) return;
     varc_skin_geom(arc_pane.w, arc_pane.h, VARC_RINGS, &arc_geom);
@@ -201,7 +198,6 @@ void arc_unplug(void) {
     dev_list_remove(DEV_TYPE_MONOME, vgrid_path(arc));
     vgrid_close(arc);
     arc = NULL;
-    remote_arc(NULL, 0, NULL);
 }
 
 void arc_plug(void) {
@@ -216,7 +212,7 @@ void arc_close(void) {
     if (arc) for (int n = 0; n < VARC_RINGS; n++) arc_push(n, 0);
     if (arc_drag >= 0) SDL_CaptureMouse(SDL_FALSE);
     arc_drag = -1;
-    if (!arc_rack && !arc_plugin) arc_unplug();
+    arc_unplug();
     pane_close(&arc_pane);
 }
 
@@ -803,18 +799,6 @@ void vpanes_toggle(int button, SDL_Window *main_window, double scale) {
         if (xy_pane.win) xy_close();
         else xy_open(main_window, scale);
     }
-}
-
-void vpanes_arc_rack(bool wanted) {
-    arc_rack = wanted;
-    if (wanted) arc_plug();
-    else if (!arc_pane.win && !arc_plugin) arc_unplug();
-}
-
-void vpanes_arc_plugin(void) {
-    if (arc_plugin && arc) return; // asked again
-    arc_plugin = true;
-    arc_plug();
 }
 
 void vpanes_arc_turn(int ring, int ticks) {

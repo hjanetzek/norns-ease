@@ -137,19 +137,6 @@ static void test_blocks(void) {
     static nshm_params_t p;
     CHECK(NSHM_READ(&r, params, p) && p.length == strlen(text) && memcmp(p.text, text, p.length) == 0, "the knob list");
 
-    uint8_t level[16][16] = {{0}};
-    level[2][5] = 9;
-    remote_grid(16, 8, &level[0][0], 12);
-    nshm_grid_t g;
-    CHECK(NSHM_READ(&r, grid, g) && g.cols == 16 && g.rows == 8 && g.intensity == 12 && g.level[2][5] == 9, "the grid");
-
-    uint8_t rings[4][64] = {{0}};
-    rings[3][10] = 15;
-    double turns[4] = {0, 0.25, 0.5, 0.75};
-    remote_arc(&rings[0][0], 15, turns);
-    nshm_arc_t a;
-    CHECK(NSHM_READ(&r, arc, a) && a.plugged && a.level[3][10] == 15 && a.turn[2] == 0.5f, "the arc");
-
     remote_follow(16, 8000);
     nshm_follow_t fo;
     CHECK(NSHM_READ(&r, follow, fo) && fo.value[16] == 8000 && fo.seq[16] == 1, "a followed move");

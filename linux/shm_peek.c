@@ -35,11 +35,7 @@ int main(int argc, char **argv) {
     }
     static nshm_home_t home;
     static nshm_params_t params;
-    nshm_grid_t grid;
-    nshm_arc_t arc;
     if (NSHM_READ(&r, home, home)) printf("home: %s\n", home.path);
-    if (NSHM_READ(&r, grid, grid)) printf("grid: %dx%d (frame %u)\n", grid.cols, grid.rows, grid.h.frame);
-    if (NSHM_READ(&r, arc, arc)) printf("arc: %s (frame %u)\n", arc.plugged ? "plugged" : "none", arc.h.frame);
     if (NSHM_READ(&r, params, params)) printf("knob list: %u bytes (frame %u)\n", params.length, params.h.frame);
     if (argc > 1 && strcmp(argv[1], "--params") == 0) {
         static nshm_prmv_t pv;

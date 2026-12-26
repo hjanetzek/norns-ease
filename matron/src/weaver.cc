@@ -55,6 +55,9 @@
 #include "weaver.h"
 #include "platform/linux/remote.h"
 
+#if defined(NOODLES_UI) || defined(NORNS_ENGINE)
+#include "platform/linux/grid_labels.h"
+#endif
 #ifdef NOODLES_UI
 extern "C" void settings_controller_now(const char *name); // platform/linux/settings.cc
 #include "platform/linux/hw_norns.h"
@@ -720,6 +723,10 @@ void w_init(void) {
 #ifdef NOODLES_UI
     lua_register_norns("show_control", &_show_control);
 #endif
+#if defined(NOODLES_UI) || defined(NORNS_ENGINE)
+    // the grid_labels mod's names for the grid's keys (platform/linux/grid_labels.cc)
+    lua_register_norns("grid_labels", &grid_labels_lua);
+#endif
 #ifdef NOODLES_UI
     lua_register_norns("send_script", [](lua_State *l) -> int {
         send_script(luaL_checkstring(l, 1));
@@ -743,7 +750,7 @@ void w_init(void) {
         hw_knob((int)luaL_checkinteger(l, 1), luaL_checkstring(l, 2));
         return 0;
     });
-    // a MIDI controller turning or pushing the virtual arc (100 + SN_ARC_ENC / SN_ARC_KEY)
+    // a MIDI controller turning or pushing the virtual arc (the window's codes 110, 111)
     lua_register_norns("window_arc_turn", [](lua_State *l) -> int {
         sdl_bridge_show_control(110, (int)luaL_checkinteger(l, 1) - 1, (int)luaL_checkinteger(l, 2));
         return 0;

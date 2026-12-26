@@ -50,8 +50,7 @@ extern "C" {
 
 // the blocks (header.features bits, and each block's magic)
 #define NSHM_F_SCREEN (1u << 0)
-#define NSHM_F_GRID (1u << 1)
-#define NSHM_F_ARC (1u << 2)
+// (bits 1 and 2 were the virtual grid and arc: they moved to ease-mpe's surface, easempe_surface.h)
 #define NSHM_F_FOLLOW (1u << 3)
 #define NSHM_F_HOME (1u << 4)
 #define NSHM_F_PARAMS (1u << 5)
@@ -63,8 +62,6 @@ extern "C" {
 // header.ready
 enum { NSHM_STARTING = 0, NSHM_READY = 1, NSHM_FAILED = 2 };
 #define NSHM_SCREEN_MAGIC 0x4e524353u // "SCRN"
-#define NSHM_GRID_MAGIC 0x44495247u   // "GRID"
-#define NSHM_ARC_MAGIC 0x20435241u    // "ARC "
 #define NSHM_FOLLOW_MAGIC 0x4c4c4f46u // "FOLL"
 #define NSHM_HOME_MAGIC 0x454d4f48u   // "HOME"
 #define NSHM_PARAMS_MAGIC 0x4d524150u // "PARM"
@@ -102,23 +99,6 @@ typedef struct {
     uint32_t pixels[64][128]; // 0xXXrrggbb (cairo RGB24 / ARGB32 rows): the top byte means nothing
 } nshm_screen_t;
 
-// the virtual grid's lights, as the device has them (not turned)
-typedef struct {
-    nshm_head_t h;
-    int32_t cols, rows;    // 0: no grid is plugged in
-    int32_t intensity;     // 0-15
-    uint32_t reserved;
-    uint8_t level[16][16]; // [y][x], 0-15
-} nshm_grid_t;
-
-// the virtual arc's rings
-typedef struct {
-    nshm_head_t h;
-    int32_t plugged;      // 0: no arc is plugged in
-    int32_t intensity;    // 0-15
-    uint8_t level[4][64]; // [ring][led], 0-15, led 0 at the top, clockwise
-    float turn[4];        // where each knob's dot is, in turns: the same in every view
-} nshm_arc_t;
 
 // what a mod's controller (the Electra One) has moved, for the knobs and X/Y pads elsewhere to go
 // along. 0-15: CC knobs 1-16, 16 X, 17 Y (values 0-16383), 18-23 the amounts of X/Y slots 1-6 (0-100)
@@ -217,8 +197,7 @@ typedef struct {
 typedef struct {
     nshm_header_t header;
     nshm_screen_t screen;
-    nshm_grid_t grid;
-    nshm_arc_t arc;
+    uint8_t was_grid_arc[288 + 296]; // the grid and arc: ease-mpe's surface now (easempe_surface.h)
     nshm_follow_t follow;
     nshm_home_t home;
     nshm_params_t params;

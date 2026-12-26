@@ -32,9 +32,11 @@ jobs:
           test -n "$sha"
           git clone -q https://github.com/monome/libmonome.git ../deps-linux/libmonome
           git -C ../deps-linux/libmonome checkout -q "$sha"
+      - name: ease-mpe's control surface header
+        run: git clone -q --depth 1 https://github.com/hjanetzek/ease-mpe.git ../ease-mpe
       - name: Build
         run: |
-          CC=clang CXX=clang++ cmake -S linux -B build-linux -G Ninja
+          CC=clang CXX=clang++ cmake -S linux -B build-linux -G Ninja -DEASEMPE_DIR=$PWD/../ease-mpe/native/include
           ninja -C build-linux
       - name: Test
         run: ctest --test-dir build-linux --output-on-failure

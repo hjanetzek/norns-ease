@@ -121,8 +121,6 @@ static int open_file(void) {
     nshm_t *s = (nshm_t *)m;
     memset(s, 0, sizeof *s);
     head(&s->screen.h, NSHM_SCREEN_MAGIC, sizeof s->screen);
-    head(&s->grid.h, NSHM_GRID_MAGIC, sizeof s->grid);
-    head(&s->arc.h, NSHM_ARC_MAGIC, sizeof s->arc);
     head(&s->follow.h, NSHM_FOLLOW_MAGIC, sizeof s->follow);
     head(&s->home.h, NSHM_HOME_MAGIC, sizeof s->home);
     head(&s->params.h, NSHM_PARAMS_MAGIC, sizeof s->params);
@@ -135,7 +133,7 @@ static int open_file(void) {
     s->header.version = NSHM_VERSION;
     s->header.size = sizeof *s;
     s->header.features =
-        NSHM_F_SCREEN | NSHM_F_GRID | NSHM_F_ARC | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV | NSHM_F_SCRIPT | NSHM_F_DLIST | NSHM_F_CROW;
+        NSHM_F_SCREEN | NSHM_F_FOLLOW | NSHM_F_HOME | NSHM_F_PARAMS | NSHM_F_PRMV | NSHM_F_SCRIPT | NSHM_F_DLIST | NSHM_F_CROW;
     s->header.instance = (uint32_t)instance;
     s->header.instance_id = (uint32_t)(nshm_now_ms() * 2654435761u) ^ (uint32_t)getpid();
     s->header.heartbeat_ms = nshm_now_ms();
@@ -246,55 +244,6 @@ void remote_frame(const unsigned char *data, int stride) {
             pixels_pending = 1;
             if (watched(now) || now - pixels_at >= 1000) put_pixels(now);
         }
-    }
-    pthread_mutex_unlock(&lock);
-}
-
-// the grid and arc are published again and again (headless_devices.cc, 4 times a second, and on
-// each change): the block and its frame move only when something changed, so readers don't draw
-// the same picture again
-void remote_grid(int cols, int rows, const unsigned char *level, int intensity) {
-    static const unsigned char none[sizeof shm->grid.level] = {0};
-    pthread_mutex_lock(&lock);
-    if (shm && shm->grid.cols == cols && shm->grid.rows == rows && shm->grid.intensity == intensity &&
-        !memcmp(shm->grid.level, level ? level : none, sizeof shm->grid.level)) {
-        pthread_mutex_unlock(&lock);
-        return;
-    }
-    if (shm) {
-        nshm_write_begin(shm);
-        shm->grid.cols = cols;
-        shm->grid.rows = rows;
-        shm->grid.intensity = intensity;
-        if (level) memcpy(shm->grid.level, level, sizeof shm->grid.level);
-        else memset(shm->grid.level, 0, sizeof shm->grid.level);
-        shm->grid.h.frame++;
-        nshm_write_end(shm);
-    }
-    pthread_mutex_unlock(&lock);
-}
-
-void remote_arc(const unsigned char *level, int intensity, const double *turns) {
-    static const unsigned char none[sizeof shm->arc.level] = {0};
-    pthread_mutex_lock(&lock);
-    if (shm && shm->arc.plugged == (level != NULL) && shm->arc.intensity == intensity &&
-        !memcmp(shm->arc.level, level ? level : none, sizeof shm->arc.level)) {
-        int same = 1;
-        for (int n = 0; turns && n < 4; n++) same = same && shm->arc.turn[n] == (float)turns[n];
-        if (same) {
-            pthread_mutex_unlock(&lock);
-            return;
-        }
-    }
-    if (shm) {
-        nshm_write_begin(shm);
-        shm->arc.plugged = level != NULL;
-        shm->arc.intensity = intensity;
-        if (level) memcpy(shm->arc.level, level, sizeof shm->arc.level);
-        else memset(shm->arc.level, 0, sizeof shm->arc.level);
-        for (int n = 0; turns && n < 4; n++) shm->arc.turn[n] = (float)turns[n];
-        shm->arc.h.frame++;
-        nshm_write_end(shm);
     }
     pthread_mutex_unlock(&lock);
 }

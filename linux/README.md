@@ -21,6 +21,8 @@ Arch / CachyOS (system libraries wherever the distribution has them):
     It is built into Noodles with `matron/src/platform/linux/monome_serial.c` in front of its
     udev lookup, so that the virtual grid and arc (pseudo terminals) open like real ones.
   - lua-cjson is linked into norns (`luaopen_cjson`), so the submodule, not a system module.
+- ease-mpe's control surface header (`easempe_surface.h`): from the installed ease-mpe package,
+  or a checkout of github.com/hjanetzek/ease-mpe next to this one (`-DEASEMPE_DIR=<ease-mpe>/native/include`)
 - maiden (optional; the editor, REPLs and script catalog in the browser): `sudo pacman -S zig npm`,
   then `linux/setup-maiden.sh`. It builds github.com/monome/maiden at a fixed commit in
   `../deps-linux/maiden`: the server with zig, the web app with the yarn it pins (from npm, into
@@ -88,14 +90,20 @@ maiden out.
   init has run, running, error). `norns-shm-peek` prints both
 - the controls: norns' OSC on UDP 10111 (`/remote/key n z`, `/remote/enc n delta`, `/param/<id>
   value`), or lua on matron's websocket (ws://127.0.0.1:5555)
-- the virtual grid, arc and crow and the X/Y pad, for a host that shows them
-  (`matron/src/platform/linux/headless_devices.cc`): `sn_control_t` (`plugin/remote_protocol.h`)
-  by UDP to 10204 + 10 * instance. `SN_GRID_PLUG`, `SN_ARC_PLUG`, `SN_CROW_PLUG` n 1 value 1
-  plugs the device in and keeps it plugged while it is said again; value 0, or 3 s without it,
-  unplugs. The grid's size: `SN_GRID_PLUG` n 2, 1-3 = 8x8, 16x8, 16x16. Then `SN_GRID_KEY` (n = x
-  + 16 y), `SN_ARC_ENC` (ticks, 1024 a turn), `SN_ARC_KEY`, `SN_CROW_IN` (input 1-2, millivolts),
-  `SN_XY` (1 X, 2 Y, 0-10000), `SN_XY_MAP`, `SN_XY_DEPTH`. What they show is in the GRID, ARC and
-  CROW blocks; the pad's slots in PARAMS (`X`, `A` lines; `SN_PARAMS` asks for them again)
+- the virtual grid and arc, for a host that shows them: an ease-mpe control surface
+  (ease-mpe's `easempe_surface.h` and `doc/CONTROL_SURFACE_PLAN.md`;
+  `matron/src/platform/linux/headless_devices.cc`)
+  - norns makes `$XDG_RUNTIME_DIR/ease-mpe/surface-norns-<instance>.shm` and writes the lights, the
+    grid_labels mod's names, groups and title, and a heartbeat
+  - a host (`ease-mpe --mode grid`) claims the file, shows the grid and arc, and writes key and ring
+    events into its ring; norns' reader sleeps on the ring's futex (key to LED: under 1 ms)
+  - the grid and arc are plugged in while the host is alive and offers them, at the size it asks
+    for (8x8, 16x8, 16x16); 2 s without its heartbeat unplugs them
+- the crow and the X/Y pad: `sn_control_t` (`plugin/remote_protocol.h`) by UDP to 10204 + 10 *
+  instance. `SN_CROW_PLUG` n 1 value 1 plugs the crow in and keeps it plugged while it is said
+  again (value 0, or 3 s without it, unplugs); `SN_CROW_IN` (input 1-2, millivolts), `SN_XY` (1 X,
+  2 Y, 0-10000), `SN_XY_MAP`, `SN_XY_DEPTH`. The crow's state is in the CROW block, the pad's slots
+  in PARAMS (`X`, `A` lines; `SN_PARAMS` asks for them again)
 - the screen as drawing commands, for a host that draws it at its own size: the DLIST block
   ([display-list.md](display-list.md)); `share/norns/python/norns_display.py` replays it on any
   QPainter
