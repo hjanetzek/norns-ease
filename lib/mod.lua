@@ -28,7 +28,9 @@ local provider = nil  -- {key = function(x, y, cols, rows), title = function()}
 local source = nil    -- "script" or "overlay"
 local pending = false
 local last = nil      -- the text last written
-local ticker = nil
+local last_at = 0     -- when the labels were last looked at
+local ticker = nil    -- a metro: what changed within the last 0.1 s goes out too
+local INTERVAL = 0.1
 
 local function clean(s, max)
   if s == nil then return "" end
@@ -143,8 +145,17 @@ local function wrap_refresh()
     local vp = grid.vports[i]
     local refresh = vp.refresh
     vp.refresh = function(...)
-      pending = true
-      return refresh(...)
+      local r = refresh(...)
+      -- at most every INTERVAL; a refresh between gets out with the metro
+      local now = util.time()
+      if provider and now - last_at >= INTERVAL then
+        last_at = now
+        pending = false
+        update()
+      else
+        pending = true
+      end
+      return r
     end
   end
 end
@@ -157,20 +168,20 @@ mod.hook.register("script_post_init", "grid_labels", function()
   last = nil
   if not provider then return end
   print("grid_labels: from the " .. source .. " (" .. FILE .. ")")
-  pending = true
-  ticker = clock.run(function()
-    while true do
-      clock.sleep(0.1)
-      if pending then
-        pending = false
-        update()
-      end
+  update()
+  -- a metro, not a clock: scripts cancel clock ids they kept, and ids are reused
+  ticker = metro.init(function()
+    if pending and util.time() - last_at >= INTERVAL then
+      last_at = util.time()
+      pending = false
+      update()
     end
-  end)
+  end, INTERVAL)
+  if ticker then ticker:start() end
 end)
 
 mod.hook.register("script_post_cleanup", "grid_labels", function()
-  if ticker then clock.cancel(ticker) end
+  if ticker then metro.free(ticker.id) end
   ticker = nil
   provider = nil
   last = nil
