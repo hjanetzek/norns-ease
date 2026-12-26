@@ -250,8 +250,17 @@ void remote_frame(const unsigned char *data, int stride) {
     pthread_mutex_unlock(&lock);
 }
 
+// the grid and arc are published again and again (headless_devices.cc, 4 times a second, and on
+// each change): the block and its frame move only when something changed, so readers don't draw
+// the same picture again
 void remote_grid(int cols, int rows, const unsigned char *level, int intensity) {
+    static const unsigned char none[sizeof shm->grid.level] = {0};
     pthread_mutex_lock(&lock);
+    if (shm && shm->grid.cols == cols && shm->grid.rows == rows && shm->grid.intensity == intensity &&
+        !memcmp(shm->grid.level, level ? level : none, sizeof shm->grid.level)) {
+        pthread_mutex_unlock(&lock);
+        return;
+    }
     if (shm) {
         nshm_write_begin(shm);
         shm->grid.cols = cols;
@@ -266,7 +275,17 @@ void remote_grid(int cols, int rows, const unsigned char *level, int intensity) 
 }
 
 void remote_arc(const unsigned char *level, int intensity, const double *turns) {
+    static const unsigned char none[sizeof shm->arc.level] = {0};
     pthread_mutex_lock(&lock);
+    if (shm && shm->arc.plugged == (level != NULL) && shm->arc.intensity == intensity &&
+        !memcmp(shm->arc.level, level ? level : none, sizeof shm->arc.level)) {
+        int same = 1;
+        for (int n = 0; turns && n < 4; n++) same = same && shm->arc.turn[n] == (float)turns[n];
+        if (same) {
+            pthread_mutex_unlock(&lock);
+            return;
+        }
+    }
     if (shm) {
         nshm_write_begin(shm);
         shm->arc.plugged = level != NULL;
