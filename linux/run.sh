@@ -205,8 +205,10 @@ stop_maiden() {
 }
 # the shared server: sclang (with scsynth) and its REPL on 5556
 start_server() {
-    # sclang is built with Qt; norns needs none of its windows, and with no display Qt would abort
-    QT_QPA_PLATFORM=offscreen "$BUILD/ws-wrapper" "ws://$HOST:5556" sclang -l "$NORNS_HOME/sclang_conf.yaml" -i maiden >sclang.log 2>&1 &
+    # sclang is built with Qt; norns needs none of its windows, and with no display Qt would abort.
+    # no display at all: scsynth's UI UGens (MouseX...) open $DISPLAY, and Xlib ends scsynth when
+    # that display goes away (zynthian's UI restarting), which left norns without sound
+    env -u DISPLAY -u WAYLAND_DISPLAY QT_QPA_PLATFORM=offscreen "$BUILD/ws-wrapper" "ws://$HOST:5556" sclang -l "$NORNS_HOME/sclang_conf.yaml" -i maiden >sclang.log 2>&1 &
     server=$!
     pids+=("$server")
 }

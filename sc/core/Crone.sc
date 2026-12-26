@@ -99,6 +99,14 @@ Crone {
 
 		CroneDefs.sendDefs(server);
 		server.sync;
+		// scsynth gone (a crash, killed): sclang goes too, so that whoever runs the server
+		// (norns-run --server) sees it, instead of norns that answer and make no sound
+		ServerQuit.add({ arg srv;
+			if(srv == server, {
+				postln("crone: scsynth exited: sclang quits");
+				0.exit;
+			});
+		});
 		// each norns its own port; then instance 0's audio context (boilerplate routing and
 		// analysis) straight away, as ever. the others' when their matron first asks (/ready)
 		instances.do({ arg inst; inst.listen });

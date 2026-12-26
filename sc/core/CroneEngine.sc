@@ -24,6 +24,8 @@ CroneEngine {
 		context.postln;
 		fork {
 			this.alloc;
+			// what alloc sent (SynthDefs, buffers) is on the server before the script plays
+			Crone.server.sync;
 			doneCallback.value(this);
 		};
 	}
