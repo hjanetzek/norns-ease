@@ -15,8 +15,10 @@ A script that wants to can say what each key does *right now*:
 
 ```lua
 grid_labels = {
-  key = function(x, y, cols, rows) return "rec" end,   -- 7 characters or fewer, "" for nothing
-  title = function(cols, rows) return "REC  track 3  ALT" end,
+  layout = function(cols, rows)
+    return {title = "REC  track 3  ALT", keys = {[y] = {[x] = "rec"}},
+            groups = {{9, 2, 15, 7, "speed"}}}     -- frames with a name; keys inside say "-3".."+3"
+  end,
 }
 ```
 
@@ -50,8 +52,8 @@ their simulators:
 - **Name the action, not the state:** a toggle says what a press does ("mute", "lfo on").
 - **Short names plus a title,** with longer text on demand. Seven characters, verb + object
   abbreviations ("rec", "spd +1", "clr buf", "ptn 3"), and the page and held modifiers in the title.
-- **Collapse repeats:** a row of 16 "cut n" keys reads better as one row description. A later
-  version of the format could add optional row or area descriptions and long texts.
+- **Collapse repeats:** keys that belong together are framed as a group with one name, and the
+  keys inside show only what differs (done: `groups`). Long texts on demand could come later.
 
 ## The published file (version 1)
 
@@ -63,6 +65,7 @@ grid_labels 1 <cols> <rows>
 script\t<script name>\t<script|overlay>
 title\t<title>
 <rows lines of cols tab-separated names>
+group\t<x1>\t<y1>\t<x2>\t<y2>\t<name>
 ```
 
 Possible additions, kept compatible:

@@ -5,8 +5,9 @@
 -- and writes them where a host reads them.
 --
 -- the names come from, in order:
---   1. the script: a global `grid_labels` table (see README.md)
+--   1. the script: a global `grid_labels` table with layout(cols, rows) (see README.md)
 --   2. an overlay: grid_labels/overlays/<script name>.lua, returning the same table
+-- layout returns {title = "...", keys = {[y] = {[x] = "name"}}, groups = {{x1, y1, x2, y2, name}}}
 --
 -- they go to $XDG_RUNTIME_DIR/noodles/<NORNS_INSTANCE>.labels (next to norns-ease's shared
 -- memory), a text file (README.md), replaced atomically, at most 10 times a second and only when
@@ -24,7 +25,7 @@ local OVERLAYS = _path.code .. "grid_labels/overlays/"
 local LABEL_MAX = 7 -- characters per key
 local TITLE_MAX = 40
 
-local provider = nil  -- {key = function(x, y, cols, rows), title = function()}
+local provider = nil  -- {layout = function(cols, rows)}
 local source = nil    -- "script" or "overlay"
 local pending = false
 local last = nil      -- the text last written
@@ -48,19 +49,24 @@ local function grid_size()
   return 16, 8
 end
 
--- the labels as text: a header, then one line per row of tab-separated names
+-- the labels as text: a header, one line per row of tab-separated names, then the groups
 local function render()
   local cols, rows = grid_size()
+  local t = provider.layout(cols, rows) or {}
+  local keys, groups = t.keys or {}, t.groups or {}
   local out = {}
   out[#out + 1] = "grid_labels 1 " .. cols .. " " .. rows
   out[#out + 1] = "script\t" .. clean(norns.state.name, 64) .. "\t" .. source
-  out[#out + 1] = "title\t" .. clean(provider.title and provider.title(cols, rows), TITLE_MAX)
+  out[#out + 1] = "title\t" .. clean(t.title, TITLE_MAX)
   for y = 1, rows do
     local line = {}
     for x = 1, cols do
-      line[x] = clean(provider.key(x, y, cols, rows), LABEL_MAX)
+      line[x] = clean(keys[y] and keys[y][x], LABEL_MAX)
     end
     out[#out + 1] = table.concat(line, "\t")
+  end
+  for _, g in ipairs(groups) do
+    out[#out + 1] = string.format("group\t%d\t%d\t%d\t%d\t%s", g[1], g[2], g[3], g[4], clean(g[5], TITLE_MAX))
   end
   return table.concat(out, "\n") .. "\n"
 end
@@ -90,32 +96,31 @@ local function update()
   end
 end
 
---- the labels as a table, for the REPL and tests: rows of names, and the title
+--- the layout as the script gives it, for the REPL and tests
 function M.current()
   if not provider then return nil end
   local cols, rows = grid_size()
-  local t = {title = provider.title and provider.title(cols, rows) or ""}
-  for y = 1, rows do
-    t[y] = {}
-    for x = 1, cols do t[y][x] = provider.key(x, y, cols, rows) or "" end
-  end
-  return t
+  return provider.layout(cols, rows)
 end
 
 --- print the labels (REPL: grid_labels_mod.dump())
 function M.dump()
   local t = M.current()
   if not t then print("grid_labels: none for " .. tostring(norns.state.name)) return end
+  local cols, rows = grid_size()
   print("grid_labels: " .. tostring(t.title))
-  for y = 1, #t do
+  for y = 1, rows do
     local row = {}
-    for x = 1, #t[y] do row[x] = string.format("%-7s", t[y][x]) end
+    for x = 1, cols do row[x] = string.format("%-7s", (t.keys[y] or {})[x] or "") end
     print(string.format("%2d ", y) .. table.concat(row, "|"))
+  end
+  for _, g in ipairs(t.groups or {}) do
+    print(string.format("   group %d,%d-%d,%d %s", g[1], g[2], g[3], g[4], g[5]))
   end
 end
 
 local function find_provider()
-  if type(grid_labels) == "table" and type(grid_labels.key) == "function" then
+  if type(grid_labels) == "table" and type(grid_labels.layout) == "function" then
     return grid_labels, "script"
   end
   local name = norns.state.name
@@ -125,8 +130,8 @@ local function find_provider()
       local chunk, err = loadfile(path)
       if chunk then
         local ok, t = pcall(chunk)
-        if ok and type(t) == "table" and type(t.key) == "function" then return t, "overlay" end
-        print("grid_labels: overlay " .. path .. ": " .. tostring(ok and "no key function" or t))
+        if ok and type(t) == "table" and type(t.layout) == "function" then return t, "overlay" end
+        print("grid_labels: overlay " .. path .. ": " .. tostring(ok and "no layout function" or t))
       else
         print("grid_labels: overlay " .. path .. ": " .. tostring(err))
       end
