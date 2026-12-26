@@ -72,7 +72,17 @@ HOST="${NORNS_MAIDEN_HOST:-127.0.0.1}"
 NORNS_BIN="$BUILD/norns"
 [ "$MODE" = instance ] && NORNS_BIN="$BUILD/norns-engine"
 for f in $([ "$MODE" = server ] || echo "$NORNS_BIN") "$BUILD/ws-wrapper"; do
-    [ -x "$f" ] || { echo "missing $f: build first (linux/README.md)"; exit 1; }
+    [ -x "$f" ] && continue
+    if [ -z "${REPO:-}" ] && [ "$f" = "$BUILD/norns" ]; then
+        # packaged: the desktop build is a package of its own
+        echo "the desktop build of norns is not installed (the norns-desktop package)."
+        echo "norns-run --server and norns-run --instance N run without it."
+    elif [ -z "${REPO:-}" ]; then
+        echo "missing $f: the norns package is incomplete"
+    else
+        echo "missing $f: build first (linux/README.md)"
+    fi
+    exit 1
 done
 command -v sclang >/dev/null || { echo "sclang not found: install supercollider"; exit 1; }
 
