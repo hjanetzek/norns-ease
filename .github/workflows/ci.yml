@@ -23,7 +23,7 @@ jobs:
             sdl2-compat liblo libsndfile curl systemd-libs libevdev glib2 avahi nng \
             concurrentqueue jack2 python
       - name: Checkout source and submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: libmonome (the commit in linux/README.md)
@@ -41,7 +41,9 @@ jobs:
 
   packages:
     needs: build-test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # a push to main, or a run started by hand on main (GitHub runs no push workflows on a fork
+    # until its Actions are enabled once in the web page)
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - name: Dispatch norns-release to arch-builds and nura-builds
