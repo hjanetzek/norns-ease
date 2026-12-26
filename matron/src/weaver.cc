@@ -12,6 +12,7 @@
 
 // linux / posix
 #include <glob.h>
+#include <string>
 #include <pthread.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -3656,17 +3657,59 @@ int _system_action(lua_State *l) {
     return 1;
 }
 
+#ifndef GLOB_BRACE
+// musl has no GLOB_BRACE: expand the first {a,b,...} of pattern (nested ones in turn) and glob each
+// result, appending (GLOB_APPEND); without braces, one glob. 0, or glob's error with nothing found
+static int glob_braces(const char *pattern, int flags, glob_t *g, int *globbed) {
+    const char *open = strchr(pattern, '{');
+    const char *close = NULL;
+    if (open) {
+        int depth = 0;
+        for (const char *p = open; *p; p++) {
+            if (*p == '{') depth++;
+            else if (*p == '}' && --depth == 0) { close = p; break; }
+        }
+    }
+    if (!open || !close) {
+        int st = glob(pattern, flags | (*globbed ? GLOB_APPEND : 0), NULL, g);
+        if (st == 0 || st == GLOB_NOMATCH) *globbed = 1;
+        return st;
+    }
+    std::string head(pattern, open - pattern), tail(close + 1);
+    int result = GLOB_NOMATCH, depth = 0;
+    const char *from = open + 1;
+    for (const char *p = open + 1; p <= close; p++) {
+        if (*p == '{') depth++;
+        else if (*p == '}' && depth > 0) depth--;
+        else if ((*p == ',' && depth == 0) || p == close) {
+            std::string one = head + std::string(from, p - from) + tail;
+            int st = glob_braces(one.c_str(), flags, g, globbed);
+            if (st == 0) result = 0;
+            else if (st != GLOB_NOMATCH && result != 0) result = st;
+            from = p + 1;
+        }
+    }
+    return result;
+}
+#endif
+
 int _system_glob(lua_State *l) {
     lua_check_num_args(1);
     const char *pattern = luaL_checkstring(l, 1);
 
     int glob_status = 0;
-    int glob_flags = GLOB_MARK | GLOB_TILDE | GLOB_BRACE;
     glob_t g;
+    memset(&g, 0, sizeof g);
 
     unsigned int i;
 
-    glob_status = glob(pattern, glob_flags, NULL, &g);
+#ifdef GLOB_BRACE
+    glob_status = glob(pattern, GLOB_MARK | GLOB_TILDE | GLOB_BRACE, NULL, &g);
+#else
+    int globbed = 0;
+    glob_status = glob_braces(pattern, GLOB_MARK | GLOB_TILDE, &g, &globbed);
+    if (glob_status != 0 && globbed) globfree(&g);
+#endif
 
     if (glob_status != 0) {
         lua_pushnil(l);

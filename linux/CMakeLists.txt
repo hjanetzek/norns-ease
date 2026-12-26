@@ -19,8 +19,12 @@ set(T ${R}/third-party)
 
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
-pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET
-  lua53 cairo cairo-ft sdl2 liblo sndfile jack libcurl libudev libevdev glib-2.0 avahi-compat-libdns_sd)
+# lua 5.3's pkg-config name differs: lua53 (Arch), lua5.3 (Alpine, Debian), lua-5.3
+pkg_search_module(LUA REQUIRED IMPORTED_TARGET lua53 lua5.3 lua-5.3)
+pkg_check_modules(SYSDEPS REQUIRED IMPORTED_TARGET
+  cairo cairo-ft sdl2 liblo sndfile jack libcurl libudev libevdev glib-2.0 avahi-compat-libdns_sd)
+add_library(norns-deps INTERFACE)
+target_link_libraries(norns-deps INTERFACE PkgConfig::LUA PkgConfig::SYSDEPS)
 find_package(nng REQUIRED) # no .pc file, a CMake package
 
 foreach(sub crone/softcut/softcut-lib/src third-party/link/include third-party/lua-cjson)
@@ -60,7 +64,7 @@ target_link_libraries(link-c PUBLIC Threads::Threads)
 # lua-cjson is linked into matron (luaopen_cjson), so not the system's module
 add_library(cjson STATIC ${T}/lua-cjson/lua_cjson.c ${T}/lua-cjson/strbuf.c ${T}/lua-cjson/fpconv.c)
 target_compile_definitions(cjson PRIVATE NDEBUG)
-target_link_libraries(cjson PRIVATE PkgConfig::DEPS)
+target_link_libraries(cjson PRIVATE norns-deps)
 
 # libmonome (grid, arc), built from source (no distribution packages it) at the commit
 # linux/README.md names: monome_serial.c goes in front of its udev lookup
@@ -78,7 +82,7 @@ set_source_files_properties(${LM}/platform/linux_libudev.c PROPERTIES
   COMPILE_DEFINITIONS monome_platform_get_dev_serial=monome_udev_get_dev_serial)
 target_include_directories(monome PUBLIC ${LIBMONOME_DIR}/public PRIVATE ${LM} ${LM}/private ${LM}/proto)
 target_compile_definitions(monome PRIVATE EMBED_PROTOS)
-target_link_libraries(monome PUBLIC PkgConfig::DEPS Threads::Threads)
+target_link_libraries(monome PUBLIC norns-deps Threads::Threads)
 
 execute_process(COMMAND git -C ${R} rev-parse HEAD OUTPUT_VARIABLE GIT_HASH OUTPUT_STRIP_TRAILING_WHITESPACE)
 
@@ -121,7 +125,7 @@ target_compile_definitions(norns PRIVATE
   NORNS_DESKTOP HAVE_ABLETON_LINK=1 HAVE_LUA_CJSON=1 _GNU_SOURCE
   VERSION_MAJOR=0 VERSION_MINOR=0 VERSION_PATCH=0 VERSION_HASH="${GIT_HASH}")
 target_compile_options(norns PRIVATE -O3 -Wall -include ${L}/compat.h)
-target_link_libraries(norns PRIVATE link-c cjson monome nng::nng PkgConfig::DEPS Threads::Threads atomic m)
+target_link_libraries(norns PRIVATE link-c cjson monome nng::nng norns-deps Threads::Threads atomic m)
 # lua C modules resolve against the executable
 set_target_properties(norns PROPERTIES ENABLE_EXPORTS ON)
 
@@ -138,7 +142,7 @@ target_link_libraries(bridge-core-test PRIVATE Threads::Threads m)
 # puts them after the system's on PATH, so installed ones win
 foreach(tool jack_connect jack_disconnect jack_lsp)
   add_executable(${tool} ${R}/linux/jack_tools.c)
-  target_link_libraries(${tool} PRIVATE PkgConfig::DEPS)
+  target_link_libraries(${tool} PRIVATE norns-deps)
   set_target_properties(${tool} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 endforeach()
 
@@ -146,13 +150,13 @@ endforeach()
 add_executable(norns-shm-peek ${R}/linux/shm_peek.c)
 target_include_directories(norns-shm-peek PRIVATE ${R}/plugin)
 target_compile_definitions(norns-shm-peek PRIVATE _GNU_SOURCE)
-target_link_libraries(norns-shm-peek PRIVATE PkgConfig::DEPS)
+target_link_libraries(norns-shm-peek PRIVATE norns-deps)
 
 # the DAW plugin's partner: a jack client next to norns (plugin/daw_bridge.c)
 add_executable(daw-bridge ${R}/plugin/daw_bridge.c ${R}/plugin/bridge_core.c)
 target_include_directories(daw-bridge PRIVATE ${R}/plugin ${M}/clocks)
 target_compile_definitions(daw-bridge PRIVATE _GNU_SOURCE)
-target_link_libraries(daw-bridge PRIVATE PkgConfig::DEPS Threads::Threads m)
+target_link_libraries(daw-bridge PRIVATE norns-deps Threads::Threads m)
 
 # tests (ctest --test-dir build-linux): the bridge's timing, the skins, the virtual devices
 enable_testing()
@@ -164,7 +168,7 @@ add_executable(vcrow-test ${R}/linux/tests/vcrow_test.c ${L}/vcrow_sim.c ${L}/vc
 add_executable(window-keys-test ${R}/linux/tests/window_keys_test.c ${L}/window_keys.c)
 foreach(t device-skin vgrid vcrow window-keys)
   target_include_directories(${t}-test PRIVATE ${L})
-  target_link_libraries(${t}-test PRIVATE PkgConfig::DEPS monome Threads::Threads m util)
+  target_link_libraries(${t}-test PRIVATE norns-deps monome Threads::Threads m util)
 endforeach()
 add_executable(shm-test ${R}/linux/tests/shm_test.c ${L}/remote.c)
 target_include_directories(shm-test PRIVATE ${L} ${R}/plugin)
@@ -197,7 +201,8 @@ endif()
 #   lib/norns/             norns, ws-wrapper, daw-bridge; bin/ the jack tools
 #   share/norns/           lua, sc, resources, update/version.txt (a norns home links it as "norns")
 include(GNUInstallDirs)
-set(NORNS_LIBEXEC ${CMAKE_INSTALL_FULL_LIBDIR}/norns)
+# lib/norns, also where GNUInstallDirs' LIBDIR is lib64 (Alpine): programs, not libraries
+set(NORNS_LIBEXEC ${CMAKE_INSTALL_PREFIX}/lib/norns)
 set(NORNS_SHARE ${CMAKE_INSTALL_FULL_DATADIR}/norns)
 install(TARGETS norns ws-wrapper daw-bridge RUNTIME DESTINATION ${NORNS_LIBEXEC})
 install(TARGETS jack_connect jack_disconnect jack_lsp RUNTIME DESTINATION ${NORNS_LIBEXEC}/bin)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cairo.h>
+#include <pthread.h>
 #include <lualib.h>
 #include <sys/queue.h>
 
