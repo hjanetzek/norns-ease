@@ -80,6 +80,9 @@ maiden out.
 - `NORNS_AUTOCONNECT=0`: crone's inputs and outputs 1-2 stay unconnected (the engine routes them);
   crone to softcut and SuperCollider stays
 - `NORNS_SCRIPT=<path>`: the script to start with (instead of the one of last time)
+- `NORNS_AUDIO_LINKS=name=path[:name=path...]`: folders the scripts' file pickers should see, linked
+  as `dust/audio/<name>` (zynthian: its `capture` and `files`). A link pointing elsewhere is moved;
+  a real folder of that name is left alone
 - in the shared memory: `header.ready` (0 starting, 1 ready, 2 failed: load scripts only once it
   is 1) and the SCRIPT block (the running script's paths, and its state: none, loading until its
   init has run, running, error). `norns-shm-peek` prints both

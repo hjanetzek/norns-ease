@@ -21,6 +21,9 @@
 #   NORNS_INSTANCE     which norns (0): its ports, JACK names, shared memory, log
 #   NORNS_INSTANCES    --server: how many norns it serves (4; 1 without --server). scsynth has
 #                      a stereo pair in and out for each; more means starting the server again
+#   NORNS_AUDIO_LINKS  folders for scripts' samples: name=path[:name=path...], each linked as
+#                      dust/audio/<name> (a link pointing elsewhere is moved; a real folder of
+#                      that name is left alone). zynthian: capture=<my-data>/capture:...
 #   NORNS_MAIDEN=0     no maiden (it starts if it is built: linux/setup-maiden.sh)
 #   NORNS_MAIDEN_HOST  where maiden (port 5000) and the REPLs it uses (5555 matron, 5556 sclang)
 #                      listen: 127.0.0.1, this computer only. 0.0.0.0 opens them to the network,
@@ -95,6 +98,22 @@ if [ "$(readlink "$NORNS_HOME/norns")" != "$SHARE" ]; then
 fi
 # the norns release this is: scripts check it, and take a missing file for 000000
 cp "$SHARE/update/version.txt" "$NORNS_HOME/version.txt"
+# NORNS_AUDIO_LINKS: other folders, as dust/audio/<name>, for the scripts' file pickers
+if [ -n "${NORNS_AUDIO_LINKS:-}" ]; then
+    mkdir -p "$NORNS_HOME/dust/audio"
+    IFS=: read -ra audio_links <<<"$NORNS_AUDIO_LINKS"
+    for pair in "${audio_links[@]}"; do
+        name=${pair%%=*} target=${pair#*=}
+        case "$name" in "" | */* | . | ..) echo "NORNS_AUDIO_LINKS: no name in '$pair'"; continue ;; esac
+        [ "$name" = "$pair" ] && { echo "NORNS_AUDIO_LINKS: no path in '$pair'"; continue; }
+        link="$NORNS_HOME/dust/audio/$name"
+        if [ -e "$link" ] && [ ! -L "$link" ]; then
+            echo "NORNS_AUDIO_LINKS: dust/audio/$name is a folder of its own, left as it is"
+        elif [ "$(readlink "$link")" != "$target" ]; then
+            ln -sfn "$target" "$link"
+        fi
+    done
+fi
 # the mods that come with norns-ease (mods/: grid_labels), linked into dust/code unless something
 # of that name is there; SYSTEM > MODS turns them on
 for m in "$SHARE"/mods/*/; do
