@@ -9,10 +9,10 @@ if os.getenv("NORNS_PLATFORM") ~= nil then
   m.list = {"DEVICES > ", "AUDIO >", "MODS >", "SETTINGS >", "RESTART"}
   m.pages = {"DEVICES", "AUDIO", "MODS", "SETTINGS", "RESTART"}
 end
--- norns-engine (zynthian): the host routes the audio
+-- norns-engine (zynthian): the host routes the audio and the devices
 if os.getenv("NORNS_ENGINE") ~= nil then
-  m.list = {"DEVICES > ", "MODS >", "SETTINGS >", "RESTART"}
-  m.pages = {"DEVICES", "MODS", "SETTINGS", "RESTART"}
+  m.list = {"MODS >", "SETTINGS >", "RESTART"}
+  m.pages = {"MODS", "SETTINGS", "RESTART"}
 end
 
 m.key = function(n,z)

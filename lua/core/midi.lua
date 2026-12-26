@@ -84,8 +84,9 @@ function Midi.new(id, name, dev)
   end
   if not tab.contains(connected, name) then
     for i=1,16 do
-      -- assign device unless device is specialized virtual interface
-      if Midi.vports[i].name == "none" and d.name ~= "virtual" then
+      -- assign device unless device is specialized virtual interface (with NORNS_MIDI=virtual it's
+      -- the only one: core/state.lua gives it port 1)
+      if Midi.vports[i].name == "none" and (d.name ~= "virtual" or os.getenv("NORNS_MIDI") == "virtual") then
         Midi.vports[i].name = d.name
         break
       end

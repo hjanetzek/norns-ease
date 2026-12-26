@@ -2,8 +2,9 @@ local m = {
   pos = 1,
   list = {"SELECT", "SYSTEM", "SLEEP"}
 }
--- norns-engine (zynthian): the host starts and stops it
-if os.getenv("NORNS_ENGINE") ~= nil then m.list = {"SELECT", "SYSTEM"} end
+-- norns-engine (zynthian): the host picks the script (its presets), starts and stops norns
+local engine_build = os.getenv("NORNS_ENGINE") ~= nil
+if engine_build then m.list = {"SYSTEM"} end
 
 m.init = function()
   _menu.timer.time = 1
@@ -23,7 +24,7 @@ m.key = function(n,z)
   elseif n == 3 and z == 1 then
     if _menu.alt == false then
       _menu.set_page(m.list[m.pos])
-    else
+    elseif not engine_build then -- K1+K3: CLEAR the script (not where the host picks it)
       norns.script.clear()
       _menu.m["PARAMS"].reset()
       _menu.locked = true
@@ -119,7 +120,7 @@ m.redraw = function()
     draw_stats()
   end
   
-  if _menu.alt==true and m.pos==1 then
+  if _menu.alt==true and m.pos==1 and not engine_build then
     screen.clear()
     screen.move(64,40)
     screen.level(15)
