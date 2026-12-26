@@ -34,6 +34,8 @@
 #include "skin_theme.h"
 #include "../../../../plugin/knob_strip.h"
 #include "../../../../plugin/remote_protocol.h"
+#include "../../../../plugin/noodles_shm.h"
+#include <sys/stat.h>
 #include "vgrid_device.h"
 #include "vgrid_turn.h"
 #include "vpanes.h"
@@ -460,6 +462,73 @@ static void grid_follow_turn(void) {
     }
 }
 
+// the grid_labels mod's names for the running script's keys: <shm dir>/<instance>.labels
+// (plugin/noodles_shm.h's directory). read when the file changed; a timer looks for changes
+static struct {
+    struct timespec mtime;
+    off_t size;
+    bool valid;
+    int cols, rows;
+    char title[64];
+    char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL]; // [y][x] as the script sees the grid
+} labels;
+
+static bool labels_path(char *out, size_t size) {
+    char dir[512];
+    if (!nshm_dir(dir, sizeof dir, 0)) return false;
+    return snprintf(out, size, "%s/%d.labels", dir, nshm_instance()) < (int)size;
+}
+
+// true when the file is not what was read last (gone, new, changed)
+static bool labels_stale(void) {
+    char path[600];
+    struct stat st;
+    if (!labels_path(path, sizeof path)) return false;
+    if (stat(path, &st) != 0) return labels.valid;
+    return !labels.valid || st.st_size != labels.size || st.st_mtim.tv_sec != labels.mtime.tv_sec ||
+           st.st_mtim.tv_nsec != labels.mtime.tv_nsec;
+}
+
+static void labels_read(void) {
+    char path[600];
+    struct stat st;
+    labels.valid = false;
+    if (!labels_path(path, sizeof path) || stat(path, &st) != 0) return;
+    FILE *f = fopen(path, "r");
+    if (!f) return;
+    labels.mtime = st.st_mtim;
+    labels.size = st.st_size;
+    memset(labels.names, 0, sizeof labels.names);
+    labels.title[0] = 0;
+    char line[2048];
+    int row = -3; // the header, the script, the title, then the rows
+    while (fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (row == -3) {
+            if (sscanf(line, "grid_labels 1 %d %d", &labels.cols, &labels.rows) != 2) break;
+        } else if (row == -1 && !strncmp(line, "title\t", 6)) {
+            snprintf(labels.title, sizeof labels.title, "%s", line + 6);
+        } else if (row >= 0 && row < VGRID_MAX && row < labels.rows) {
+            char *p = line;
+            for (int x = 0; x < labels.cols && x < VGRID_MAX; x++) {
+                char *tab = strchr(p, '\t');
+                if (tab) *tab = 0;
+                snprintf(labels.names[row][x], VGRID_LABEL, "%s", p);
+                if (!tab) break;
+                p = tab + 1;
+            }
+        }
+        row++;
+    }
+    fclose(f);
+    labels.valid = row > 0;
+}
+
+static Uint32 labels_watch(Uint32 every, void *) {
+    if (grid_window && labels_stale()) grid_changed(NULL);
+    return every;
+}
+
 static void grid_redraw(void) {
     SDL_AtomicSet(&grid_pending, 0);
     publish_grid();
@@ -494,6 +563,19 @@ static void grid_redraw(void) {
     }
     cairo_t *cr = cairo_create(grid_canvas);
     vgrid_skin_draw(cr, &grid_geom, dst->w, dst->h, level, intensity, grid_held, grid_size);
+    if (labels_stale()) labels_read();
+    if (labels.valid && !grid_mirroring) {
+        static char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL];
+        memset(names, 0, sizeof names);
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                int x, y;
+                vgrid_turned(grid_turn, vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], c, r, &x, &y);
+                if (x < labels.cols && y < labels.rows) memcpy(names[r][c], labels.names[y][x], VGRID_LABEL);
+            }
+        }
+        vgrid_skin_draw_labels(cr, &grid_geom, names, level, intensity, labels.title);
+    }
     // TURN, at the right end of the size switch's row
     int uw, uh;
     vgrid_skin_units(cols, rows, &uw, &uh);
@@ -1388,6 +1470,7 @@ void sdl_bridge_init(void) {
     grid_setting(".knobs", &knobs_open, false);
     SDL_InitSubSystem(SDL_INIT_TIMER);
     SDL_AddTimer(300, look_for_names, NULL);
+    SDL_AddTimer(250, labels_watch, NULL); // the grid_labels mod's names
     hw_event = create_event + 4;
     hw_listen(hw_changed, hw_screen, hw_list);
     grid_event = create_event + 3;

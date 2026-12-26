@@ -300,3 +300,46 @@ void vgrid_skin_draw(cairo_t *cr, const vgrid_geom_t *g, int w, int h,
     draw_switch(cr, g, size);
     cairo_restore(cr);
 }
+
+void vgrid_skin_draw_labels(cairo_t *cr, const vgrid_geom_t *g,
+                            const char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL],
+                            const uint8_t level[VGRID_MAX][VGRID_MAX], int intensity, const char *title) {
+    double scale = (intensity < 0 ? 15 : intensity) / 15.0;
+    cairo_save(cr);
+    cairo_translate(cr, g->ox, g->oy);
+    cairo_scale(cr, g->s, g->s);
+    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+    for (int r = 0; r < g->rows; r++) {
+        for (int c = 0; c < g->cols; c++) {
+            const char *name = names[r][c];
+            if (!name[0]) continue;
+            // as wide as the key allows: 7 characters at 6.5, fewer larger
+            double size = 9.5;
+            cairo_text_extents_t e;
+            cairo_set_font_size(cr, size);
+            cairo_text_extents(cr, name, &e);
+            if (e.width > KEY - 3) {
+                size *= (KEY - 3) / e.width;
+                cairo_set_font_size(cr, size);
+                cairo_text_extents(cr, name, &e);
+            }
+            double l = level[r][c] / 15.0 * scale;
+            // dark on a lit key and on the light skin's keys; light on the flat skin's dark ones
+            if (l > 0.45) cairo_set_source_rgba(cr, 0.08, 0.06, 0.02, 0.9);
+            else if (FLAT) flat_rgb(cr, FLAT_SOFT, 0.95);
+            else cairo_set_source_rgba(cr, 0.22, 0.22, 0.24, 0.9);
+            cairo_move_to(cr, key_x(c) + (KEY - e.width) / 2 - e.x_bearing,
+                          key_y(r) + (KEY - e.height) / 2 - e.y_bearing);
+            cairo_show_text(cr, name);
+        }
+    }
+    if (title && title[0]) {
+        cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+        cairo_set_font_size(cr, 12);
+        if (FLAT) flat_rgb(cr, FLAT_TEXT, 0.95);
+        else cairo_set_source_rgba(cr, 0.25, 0.25, 0.27, 0.95);
+        cairo_move_to(cr, key_x(0), MARGIN + EDGE * 0.62);
+        cairo_show_text(cr, title);
+    }
+    cairo_restore(cr);
+}

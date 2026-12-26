@@ -40,6 +40,13 @@ extern int vgrid_skin_hit(const vgrid_geom_t *g, double x, double y, int *col, i
 // the size button under x/y: 1-3, 0 if none
 extern int vgrid_skin_hit_size(const vgrid_geom_t *g, double x, double y);
 
+// what each key does now (the grid_labels mod), drawn over the keys vgrid_skin_draw drew: names in
+// display order [row][col] (up to 7 characters, "" for none), and a title on the plate's top edge
+#define VGRID_LABEL 8
+extern void vgrid_skin_draw_labels(cairo_t *cr, const vgrid_geom_t *g,
+                                   const char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL],
+                                   const uint8_t level[VGRID_MAX][VGRID_MAX], int intensity, const char *title);
+
 extern void vgrid_skin_draw(cairo_t *cr, const vgrid_geom_t *g, int w, int h,
                             const uint8_t level[VGRID_MAX][VGRID_MAX], int intensity,
                             const uint8_t held[VGRID_MAX][VGRID_MAX], int size);
