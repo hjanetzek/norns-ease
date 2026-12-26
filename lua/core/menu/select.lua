@@ -57,8 +57,9 @@ m.init = function()
     m.favorites = {}
     tabutil.save(m.favorites, paths.favorites)
   end
-  -- weird command, but it is fast, recursive, skips hidden dirs, and sorts
-  norns.system_cmd('find ~/dust/code/ -mindepth 2 ' ..
+  -- weird command, but it is fast, recursive, skips hidden dirs, and sorts. -L: a script folder
+  -- may be a link (a repository linked into dust/code while working on it)
+  norns.system_cmd('find -L ~/dust/code/ -mindepth 2 ' ..
                    '-name .git -prune -o -type f -name "*.lua" -printf "%P\n" | ' ..
                    'grep -Ev "/(lib|data|crow|test|docs)/" | ' ..
                    'sort',
