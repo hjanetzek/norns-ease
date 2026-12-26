@@ -36,12 +36,12 @@ if(NORNS_BUILD_DESKTOP)
   pkg_check_modules(DESKTOPDEPS REQUIRED IMPORTED_TARGET sdl2 libcurl avahi-compat-libdns_sd)
 endif()
 find_package(nng REQUIRED) # no .pc file, a CMake package
-# ease-mpe's control surface (the grid and arc a host shows): its header, installed with ease-mpe
-# (/usr/include) or from a checkout next to this one
-find_path(EASEMPE_INCLUDE_DIR easempe_surface.h
-  HINTS ${EASEMPE_DIR} ${R}/../../ease-mpe/native/include ${R}/../ease-mpe/native/include)
+# ease-mpe's control surface (the grid and arc a host shows): its header, from the submodule
+# third-party/ease-mpe (pinned: the package builds take that commit), or -DEASEMPE_DIR
+find_path(EASEMPE_INCLUDE_DIR easempe_surface.h NO_DEFAULT_PATH
+  HINTS ${EASEMPE_DIR} ${T}/ease-mpe/native/include)
 if(NOT EASEMPE_INCLUDE_DIR)
-  message(FATAL_ERROR "easempe_surface.h not found: install ease-mpe, or -DEASEMPE_DIR=<ease-mpe>/native/include")
+  message(FATAL_ERROR "easempe_surface.h not found: git submodule update --init third-party/ease-mpe")
 endif()
 message(STATUS "ease-mpe surface: ${EASEMPE_INCLUDE_DIR}")
 

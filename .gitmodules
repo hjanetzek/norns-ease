@@ -19,3 +19,6 @@
 [submodule "third-party/concurrentqueue"]
 	path = third-party/concurrentqueue
 	url = https://github.com/cameron314/concurrentqueue.git
+[submodule "third-party/ease-mpe"]
+	path = third-party/ease-mpe
+	url = https://github.com/hjanetzek/ease-mpe.git

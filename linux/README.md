@@ -10,7 +10,8 @@ Arch / CachyOS (system libraries wherever the distribution has them):
 - JACK: PipeWire's JACK (`pipewire-jack`) or `jack2`. `jack_connect`/`jack_lsp` come from
   `jack-example-tools` if installed, otherwise the build makes its own (`build-linux/bin`).
 - Not packaged, from source:
-  - submodules: `git submodule update --init crone/softcut third-party/link third-party/lua-cjson third-party/readerwriterqueue`
+  - submodules: `git submodule update --init crone/softcut third-party/link third-party/lua-cjson third-party/readerwriterqueue third-party/ease-mpe`
+    (ease-mpe for its control surface header, `easempe_surface.h`: the grid and arc a host shows)
     and `git -C third-party/link submodule update --init modules/asio-standalone`. Ableton Link 3.0.5
     needs its own asio: the system's asio 1.40 no longer has calls Link uses.
   - libmonome, in `../deps-linux/libmonome` (or `-DLIBMONOME_DIR=`), at this commit:
@@ -21,8 +22,6 @@ Arch / CachyOS (system libraries wherever the distribution has them):
     It is built into Noodles with `matron/src/platform/linux/monome_serial.c` in front of its
     udev lookup, so that the virtual grid and arc (pseudo terminals) open like real ones.
   - lua-cjson is linked into norns (`luaopen_cjson`), so the submodule, not a system module.
-- ease-mpe's control surface header (`easempe_surface.h`): from the installed ease-mpe package,
-  or a checkout of github.com/hjanetzek/ease-mpe next to this one (`-DEASEMPE_DIR=<ease-mpe>/native/include`)
 - maiden (optional; the editor, REPLs and script catalog in the browser): `sudo pacman -S zig npm`,
   then `linux/setup-maiden.sh`. It builds github.com/monome/maiden at a fixed commit in
   `../deps-linux/maiden`: the server with zig, the web app with the yarn it pins (from npm, into
