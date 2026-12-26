@@ -3065,8 +3065,8 @@ void w_handle_system_cmd_done(bool ok, char *err, const int cb_ref) {
 }
 
 void w_handle_screen_refresh() {
-#ifdef NOODLES_UI
-    extern void screen_refresh_done(void); // platform/linux/main.cc
+#if defined(NOODLES_UI) || defined(NORNS_ENGINE)
+    extern void screen_refresh_done(void); // platform/linux/noodles_main.cc
     screen_refresh_done();
 #endif
     lua_getglobal(lvm, "refresh");

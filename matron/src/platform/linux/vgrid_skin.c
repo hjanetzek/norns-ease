@@ -11,7 +11,7 @@
 
 #define FLAT (skin_style() == SKIN_STYLE_FLAT)
 
-const int vgrid_sizes[4][2] = {{0, 0}, {8, 8}, {16, 8}, {16, 16}};
+// vgrid_sizes: vgrid_device.c
 
 #define PITCH 44.0
 #define KEY 31.0

@@ -11,7 +11,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <dns_sd.h>
+#ifndef NORNS_ENGINE
+#include <dns_sd.h> // a norns announces its OSC port; the engine build doesn't (its host knows it)
+#endif
 #include <lo/lo.h>
 
 #include "args.h"
@@ -24,7 +26,9 @@
 static lo_address crone_addr;
 
 static lo_server_thread st;
+#ifndef NORNS_ENGINE
 static DNSServiceRef dnssd_ref;
+#endif
 
 static int osc_receive(const char *path, const char *types, lo_arg **argv, int argc, lo_message msg, void *user_data);
 static void lo_error_handler(int num, const char *m, const char *path);
@@ -35,14 +39,18 @@ void osc_init(void) {
     lo_server_thread_add_method(st, NULL, NULL, osc_receive, NULL);
     lo_server_thread_start(st);
 
+#ifndef NORNS_ENGINE
     DNSServiceRegister(&dnssd_ref, 0, 0, "norns", "_osc._udp", NULL, NULL, htons(lo_server_thread_get_port(st)), 0,
                        NULL, NULL, NULL);
+#endif
 
     crone_addr = lo_address_new(OSC_CRONE_HOST, args_ext_port()); // sclang: OSC_CRONE_PORT + 10 * instance
 }
 
 void osc_deinit(void) {
+#ifndef NORNS_ENGINE
     DNSServiceRefDeallocate(dnssd_ref);
+#endif
     lo_server_thread_free(st);
     lo_address_free(crone_addr);
 }

@@ -22,9 +22,19 @@ find_package(Threads REQUIRED)
 # lua 5.3's pkg-config name differs: lua53 (Arch), lua5.3 (Alpine, Debian), lua-5.3
 pkg_search_module(LUA REQUIRED IMPORTED_TARGET lua53 lua5.3 lua-5.3)
 pkg_check_modules(SYSDEPS REQUIRED IMPORTED_TARGET
-  cairo cairo-ft sdl2 liblo sndfile jack libcurl libudev libevdev glib-2.0 avahi-compat-libdns_sd)
+  cairo cairo-ft liblo sndfile jack libudev libevdev glib-2.0)
 add_library(norns-deps INTERFACE)
 target_link_libraries(norns-deps INTERFACE PkgConfig::LUA PkgConfig::SYSDEPS)
+
+# two builds of norns, both by default:
+#   norns         the desktop: the Noodles window (SDL), its menus, SETUP, HARD; zeroconf
+#   norns-engine  norns as an engine (zynthian): no window, no SDL, curl or avahi; the screen,
+#                 the virtual devices and the controls through the shared memory and UDP only
+option(NORNS_BUILD_DESKTOP "norns, the desktop build with its window" ON)
+option(NORNS_BUILD_ENGINE "norns-engine, the build for zynthian" ON)
+if(NORNS_BUILD_DESKTOP)
+  pkg_check_modules(DESKTOPDEPS REQUIRED IMPORTED_TARGET sdl2 libcurl avahi-compat-libdns_sd)
+endif()
 find_package(nng REQUIRED) # no .pc file, a CMake package
 
 foreach(sub crone/softcut/softcut-lib/src third-party/link/include third-party/lua-cjson)
@@ -91,41 +101,52 @@ file(GLOB CORE CONFIGURE_DEPENDS ${M}/*.cc ${M}/*.cpp ${M}/clocks/*.cc ${R}/cron
   ${R}/crone/softcut/softcut-lib/src/*.cpp ${R}/norns/*.cpp)
 list(FILTER CORE EXCLUDE REGEX "/crone/src/(cos_win|convert)")
 
-# the Noodles window: its skin, the panes (grid, arc, keys, crow, X/Y), the virtual devices.
-# OFF: upstream's plain SDL window
-option(NOODLES_WINDOW "the Noodles window" ON)
-if(NOODLES_WINDOW)
-  list(FILTER CORE EXCLUDE REGEX "/norns/main\\.cpp$") # noodles_main.cc instead
-  set(WINDOW_SOURCES ${L}/noodles_main.cc ${L}/sdl_window.cc ${L}/vpanes.cc ${L}/norns_files.cc
-    ${L}/window_menu.cc ${L}/settings.cc ${L}/hw_norns.cc ${L}/headless_devices.cc ${R}/plugin/menu.c
-    ${L}/device_skin.c ${L}/skin_theme.c ${L}/window_keys.c
-    ${L}/vgrid_proto.c ${L}/vgrid_skin.c ${L}/vgrid_device.c ${L}/vgrid_turn.c ${L}/varc_skin.c
-    ${L}/vkeys_skin.c ${L}/vcrow_skin.c ${L}/vcrow_sim.c ${L}/vcrow_device.c)
-endif()
+list(FILTER CORE EXCLUDE REGEX "/norns/main\\.cpp$") # noodles_main.cc instead
 
-add_executable(norns
-  ${CORE}
+# what both builds have: matron's devices and screen, the shared memory and the UDP controls
+# (plugin/noodles_shm.h, remote_protocol.h), the virtual grid, arc and crow behind them
+set(COMMON_SOURCES ${CORE}
   ${M}/device/device.cc ${M}/device/device_list.cc ${M}/device/device_midi.cc ${M}/device/device_monome.cc
   ${M}/device/device_hid.cc ${M}/device/device_serial.cc ${M}/device/device_crow.cc ${M}/device/device_monitor.cc
   ${M}/hardware/input.cc ${M}/hardware/io.cc ${M}/hardware/platform.cc ${M}/hardware/screen.cc
-  ${M}/hardware/stat.cc ${M}/hardware/screen/sdl.cc ${M}/hardware/screen/shm.cc ${M}/hardware/screen_dlist.cc ${M}/hardware/input/sdl.cc
+  ${M}/hardware/stat.cc ${M}/hardware/screen/shm.cc ${M}/hardware/screen_dlist.cc
   # no pi hardware on a PC: battery, i2c and the oled do nothing
   ${L}/hardware_null.cc
-  # what the DAW plugin sees of norns (plugin/noodles_shm.h)
-  ${L}/remote.c
-  ${WINDOW_SOURCES})
-if(NOODLES_WINDOW)
-  target_compile_definitions(norns PRIVATE NOODLES_UI)
+  ${L}/remote.c ${L}/noodles_main.cc ${L}/headless_devices.cc
+  ${L}/vgrid_proto.c ${L}/vgrid_device.c ${L}/vcrow_sim.c ${L}/vcrow_device.c)
+# the desktop's: the SDL screen and window, its panes, skins and menus, SETUP, HARD
+set(DESKTOP_SOURCES
+  ${M}/hardware/screen/sdl.cc ${M}/hardware/input/sdl.cc
+  ${L}/sdl_window.cc ${L}/vpanes.cc ${L}/norns_files.cc ${L}/window_menu.cc ${L}/settings.cc
+  ${L}/hw_norns.cc ${R}/plugin/menu.c ${L}/device_skin.c ${L}/skin_theme.c ${L}/window_keys.c
+  ${L}/vgrid_skin.c ${L}/vgrid_turn.c ${L}/varc_skin.c ${L}/vkeys_skin.c ${L}/vcrow_skin.c)
+
+function(norns_program name)
+  target_include_directories(${name} PRIVATE
+    ${L}/include ${M} ${M}/device ${M}/hardware ${R}/norns ${L} ${R}/plugin
+    ${CONCURRENTQUEUE_DIR} ${T}/readerwriterqueue ${R}/crone ${R}/crone/src ${R}/crone/faust
+    ${R}/crone/softcut/softcut-lib/include)
+  target_compile_definitions(${name} PRIVATE
+    NORNS_DESKTOP HAVE_ABLETON_LINK=1 HAVE_LUA_CJSON=1 _GNU_SOURCE
+    VERSION_MAJOR=0 VERSION_MINOR=0 VERSION_PATCH=0 VERSION_HASH="${GIT_HASH}")
+  target_compile_options(${name} PRIVATE -O3 -Wall -include ${L}/compat.h)
+  target_link_libraries(${name} PRIVATE link-c cjson monome nng::nng norns-deps Threads::Threads atomic m)
+endfunction()
+
+set(NORNS_PROGRAMS)
+if(NORNS_BUILD_DESKTOP)
+  add_executable(norns ${COMMON_SOURCES} ${DESKTOP_SOURCES})
+  norns_program(norns)
+  target_compile_definitions(norns PRIVATE NOODLES_UI NORNS_SDL)
+  target_link_libraries(norns PRIVATE PkgConfig::DESKTOPDEPS)
+  list(APPEND NORNS_PROGRAMS norns)
 endif()
-target_include_directories(norns PRIVATE
-  ${L}/include ${M} ${M}/device ${M}/hardware ${R}/norns ${L} ${R}/plugin
-  ${CONCURRENTQUEUE_DIR} ${T}/readerwriterqueue ${R}/crone ${R}/crone/src ${R}/crone/faust
-  ${R}/crone/softcut/softcut-lib/include)
-target_compile_definitions(norns PRIVATE
-  NORNS_DESKTOP HAVE_ABLETON_LINK=1 HAVE_LUA_CJSON=1 _GNU_SOURCE
-  VERSION_MAJOR=0 VERSION_MINOR=0 VERSION_PATCH=0 VERSION_HASH="${GIT_HASH}")
-target_compile_options(norns PRIVATE -O3 -Wall -include ${L}/compat.h)
-target_link_libraries(norns PRIVATE link-c cjson monome nng::nng norns-deps Threads::Threads atomic m)
+if(NORNS_BUILD_ENGINE)
+  add_executable(norns-engine ${COMMON_SOURCES})
+  norns_program(norns-engine)
+  target_compile_definitions(norns-engine PRIVATE NORNS_ENGINE)
+  list(APPEND NORNS_PROGRAMS norns-engine)
+endif()
 # lua C modules resolve against the executable
 set_target_properties(norns PROPERTIES ENABLE_EXPORTS ON)
 
@@ -204,7 +225,7 @@ include(GNUInstallDirs)
 # lib/norns, also where GNUInstallDirs' LIBDIR is lib64 (Alpine): programs, not libraries
 set(NORNS_LIBEXEC ${CMAKE_INSTALL_PREFIX}/lib/norns)
 set(NORNS_SHARE ${CMAKE_INSTALL_FULL_DATADIR}/norns)
-install(TARGETS norns ws-wrapper daw-bridge RUNTIME DESTINATION ${NORNS_LIBEXEC})
+install(TARGETS ${NORNS_PROGRAMS} ws-wrapper daw-bridge RUNTIME DESTINATION ${NORNS_LIBEXEC})
 install(TARGETS jack_connect jack_disconnect jack_lsp RUNTIME DESTINATION ${NORNS_LIBEXEC}/bin)
 install(TARGETS norns-shm-peek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY ${R}/lua ${R}/sc ${R}/resources DESTINATION ${NORNS_SHARE})

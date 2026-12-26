@@ -32,6 +32,20 @@ Arch / CachyOS (system libraries wherever the distribution has them):
 
 clang, not gcc: the sources use designated initializers that g++ rejects.
 
+Two builds of norns, both by default:
+- `norns`, the desktop: the window (SDL), its panes and menus, SETUP, HARD, zeroconf. It needs
+  `sdl2-compat curl avahi` on top of the rest.
+- `norns-engine`, for zynthian:
+  - no window, and no SDL, curl or avahi
+  - always headless; the screen, the virtual grid, arc and crow and the controls go through the
+    shared memory and UDP only
+  - its menus leave out SYSTEM > AUDIO (the host routes the audio) and SLEEP (the host starts and
+    stops it)
+  - `norns-run --instance` runs it
+
+`-DNORNS_BUILD_DESKTOP=OFF` or `-DNORNS_BUILD_ENGINE=OFF` leaves one out: a zynthian package
+needs only the engine.
+
 ## Run
 
     linux/run.sh

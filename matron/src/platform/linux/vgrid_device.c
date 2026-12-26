@@ -1,6 +1,9 @@
 /*
  * vgrid_device.c: see vgrid_device.h
  */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE // posix_openpt, ptsname (musl and the tests' build need it as glibc does)
+#endif
 
 #include <errno.h>
 #include <fcntl.h>
@@ -13,6 +16,8 @@
 #include <unistd.h>
 
 #include "vgrid_device.h"
+
+const int vgrid_sizes[4][2] = {{0, 0}, {8, 8}, {16, 8}, {16, 16}}; // [size] = {cols, rows}
 
 struct vgrid_device {
     int linked;

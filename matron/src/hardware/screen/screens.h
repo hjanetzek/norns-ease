@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-#ifdef NORNS_DESKTOP
+#ifdef NORNS_SDL
 extern screen_ops_t screen_sdl_ops;
 #endif
 extern screen_ops_t screen_shm_ops; // no window: the shared memory only (screen/shm.cc)

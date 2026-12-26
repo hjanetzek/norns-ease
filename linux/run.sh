@@ -68,7 +68,10 @@ else
 fi
 HOST="${NORNS_MAIDEN_HOST:-127.0.0.1}"
 
-for f in "$BUILD/norns" "$BUILD/ws-wrapper"; do
+# norns-engine (no window) for a norns on a shared server, norns (the desktop build) for both
+NORNS_BIN="$BUILD/norns"
+[ "$MODE" = instance ] && NORNS_BIN="$BUILD/norns-engine"
+for f in $([ "$MODE" = server ] || echo "$NORNS_BIN") "$BUILD/ws-wrapper"; do
     [ -x "$f" ] || { echo "missing $f: build first (linux/README.md)"; exit 1; }
 done
 command -v sclang >/dev/null || { echo "sclang not found: install supercollider"; exit 1; }
@@ -224,7 +227,7 @@ fi
 LOG="norns$SUFFIX.log"
 while :; do
     rm -f ".norns-restart$SUFFIX" ".norns-shutdown$SUFFIX"
-    "$BUILD/ws-wrapper" "ws://$HOST:$((5555 + 10 * INSTANCE))" stdbuf -oL -eL "$BUILD/norns" >"$LOG" 2>&1 &
+    "$BUILD/ws-wrapper" "ws://$HOST:$((5555 + 10 * INSTANCE))" stdbuf -oL -eL "$NORNS_BIN" >"$LOG" 2>&1 &
     norns=$!
     pids+=("$norns")
     # sclang wires scsynth into crone's ports, so wait for crone

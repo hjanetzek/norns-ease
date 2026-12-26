@@ -20,7 +20,9 @@
 #include "event_types.h"
 #include "events.h"
 #include "matron_main.h"
+#ifndef NORNS_ENGINE
 #include "sdl_bridge.h"
+#endif
 #include "sidecar.h"
 
 static int norns_argc;
@@ -76,6 +78,11 @@ void screen_refresh_done(void) {
 }
 
 int main(int argc, char **argv) {
+#ifdef NORNS_ENGINE
+    // lua and matronrc see it: the shared memory's screen, the menus without the computer's
+    setenv("NORNS_HEADLESS", "1", 1);
+    setenv("NORNS_ENGINE", "1", 1);
+#endif
     // norns.log is a pipe or a file: keep it current
     setvbuf(stdout, NULL, _IOLBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
@@ -105,6 +112,11 @@ int main(int argc, char **argv) {
 
     norns_argc = argc;
     norns_argv = argv;
+#ifdef NORNS_ENGINE
+    // the engine build (norns-engine, for zynthian): no window, ever
+    norns_thread(NULL); // ends with exit()
+    return 0;
+#else
     // NORNS_HEADLESS=1: no window at all (matronrc picks screen:shm); norns on this thread
     const char *headless = getenv("NORNS_HEADLESS");
     if (headless && strcmp(headless, "0") != 0) {
@@ -116,4 +128,5 @@ int main(int argc, char **argv) {
     pthread_create(&tid, NULL, norns_thread, NULL);
     sdl_bridge_run(); // until the window is closed
     exit(0);
+#endif
 }

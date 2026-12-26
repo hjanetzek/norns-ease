@@ -26,7 +26,7 @@
 #include "remote.h"
 #include "vcrow_device.h"
 #include "vgrid_device.h"
-#include "vgrid_skin.h"
+#include "vgrid_device.h"
 
 #define PLUG_LAPSE_MS 3000
 #define ARC_TICKS_PER_TURN 1024.0
@@ -248,8 +248,10 @@ static void *lapse(void *) {
 }
 
 extern "C" void headless_devices_start(void) {
+#ifndef NORNS_ENGINE
     const char *headless = getenv("NORNS_HEADLESS");
     if (!headless || !strcmp(headless, "0")) return; // the window has its own
+#endif
     remote_init(control);
     pthread_t t;
     pthread_create(&t, NULL, lapse, NULL);

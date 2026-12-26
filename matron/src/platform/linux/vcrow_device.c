@@ -1,7 +1,9 @@
 /*
  * vcrow_device.c: see vcrow_device.h
  */
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE // pthread_setname_np (musl needs it as glibc does)
+#endif
 
 #include <errno.h>
 #include <fcntl.h>

@@ -2,6 +2,8 @@ local m = {
   pos = 1,
   list = {"SELECT", "SYSTEM", "SLEEP"}
 }
+-- norns-engine (zynthian): the host starts and stops it
+if os.getenv("NORNS_ENGINE") ~= nil then m.list = {"SELECT", "SYSTEM"} end
 
 m.init = function()
   _menu.timer.time = 1
@@ -86,7 +88,7 @@ end
 m.redraw = function()
   screen.clear()
   _menu.draw_panel()
-  for i=1,3 do
+  for i=1,#m.list do
     screen.move(0,25+10*i)
     if(i==m.pos) then
       screen.level(15)

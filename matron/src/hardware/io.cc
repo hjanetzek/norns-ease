@@ -8,7 +8,7 @@
 #include "hardware/screen/screens.h"
 
 io_ops_t *io_types[] = {
-#ifdef NORNS_DESKTOP
+#ifdef NORNS_SDL
     (io_ops_t *)&screen_sdl_ops,
     (io_ops_t *)&input_sdl_ops,
 #endif
