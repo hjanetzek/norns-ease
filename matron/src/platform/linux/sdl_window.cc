@@ -471,6 +471,8 @@ static struct {
     int cols, rows;
     char title[64];
     char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL]; // [y][x] as the script sees the grid
+    vgrid_label_group_t groups[VGRID_GROUPS];         // x, y as the script sees the grid, from 0
+    int ngroups;
 } labels;
 
 static bool labels_path(char *out, size_t size) {
@@ -500,6 +502,7 @@ static void labels_read(void) {
     labels.size = st.st_size;
     memset(labels.names, 0, sizeof labels.names);
     labels.title[0] = 0;
+    labels.ngroups = 0;
     char line[2048];
     int row = -3; // the header, the script, the title, then the rows
     while (fgets(line, sizeof line, f)) {
@@ -508,6 +511,15 @@ static void labels_read(void) {
             if (sscanf(line, "grid_labels 1 %d %d", &labels.cols, &labels.rows) != 2) break;
         } else if (row == -1 && !strncmp(line, "title\t", 6)) {
             snprintf(labels.title, sizeof labels.title, "%s", line + 6);
+        } else if (row >= labels.rows && !strncmp(line, "group\t", 6)) {
+            vgrid_label_group_t gr = {};
+            int n = 0;
+            if (labels.ngroups < VGRID_GROUPS &&
+                sscanf(line + 6, "%d\t%d\t%d\t%d\t%n", &gr.c1, &gr.r1, &gr.c2, &gr.r2, &n) == 4) {
+                snprintf(gr.name, sizeof gr.name, "%s", line + 6 + n);
+                gr.c1--, gr.r1--, gr.c2--, gr.r2--; // the file counts from 1
+                labels.groups[labels.ngroups++] = gr;
+            }
         } else if (row >= 0 && row < VGRID_MAX && row < labels.rows) {
             char *p = line;
             for (int x = 0; x < labels.cols && x < VGRID_MAX; x++) {
@@ -574,7 +586,28 @@ static void grid_redraw(void) {
                 if (x < labels.cols && y < labels.rows) memcpy(names[r][c], labels.names[y][x], VGRID_LABEL);
             }
         }
-        vgrid_skin_draw_labels(cr, &grid_geom, names, level, intensity, labels.title);
+        // groups through the turn: the display cells whose keys are in the group
+        static vgrid_label_group_t groups[VGRID_GROUPS];
+        int ngroups = 0;
+        for (int i = 0; i < labels.ngroups; i++) {
+            const vgrid_label_group_t *gr = &labels.groups[i];
+            vgrid_label_group_t d = {cols, rows, -1, -1, {0}};
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    int x, y;
+                    vgrid_turned(grid_turn, vgrid_sizes[grid_size][0], vgrid_sizes[grid_size][1], c, r, &x, &y);
+                    if (x < gr->c1 || x > gr->c2 || y < gr->r1 || y > gr->r2) continue;
+                    if (c < d.c1) d.c1 = c;
+                    if (c > d.c2) d.c2 = c;
+                    if (r < d.r1) d.r1 = r;
+                    if (r > d.r2) d.r2 = r;
+                }
+            }
+            if (d.c2 < 0) continue;
+            memcpy(d.name, gr->name, sizeof d.name);
+            groups[ngroups++] = d;
+        }
+        vgrid_skin_draw_labels(cr, &grid_geom, names, groups, ngroups, level, intensity, labels.title);
     }
     // TURN, at the right end of the size switch's row
     int uw, uh;

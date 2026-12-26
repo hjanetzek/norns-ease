@@ -41,10 +41,17 @@ extern int vgrid_skin_hit(const vgrid_geom_t *g, double x, double y, int *col, i
 extern int vgrid_skin_hit_size(const vgrid_geom_t *g, double x, double y);
 
 // what each key does now (the grid_labels mod), drawn over the keys vgrid_skin_draw drew: names in
-// display order [row][col] (up to 7 characters, "" for none), and a title on the plate's top edge
+// display order [row][col] (up to 7 characters, "" for none), groups of keys (a frame around them,
+// their name in the bottom edge), and a title on the plate's top edge
 #define VGRID_LABEL 8
+#define VGRID_GROUPS 64
+typedef struct {
+    int c1, r1, c2, r2; // display columns and rows, inclusive
+    char name[41];
+} vgrid_label_group_t;
 extern void vgrid_skin_draw_labels(cairo_t *cr, const vgrid_geom_t *g,
                                    const char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL],
+                                   const vgrid_label_group_t *groups, int ngroups,
                                    const uint8_t level[VGRID_MAX][VGRID_MAX], int intensity, const char *title);
 
 extern void vgrid_skin_draw(cairo_t *cr, const vgrid_geom_t *g, int w, int h,

@@ -301,13 +301,56 @@ void vgrid_skin_draw(cairo_t *cr, const vgrid_geom_t *g, int w, int h,
     cairo_restore(cr);
 }
 
+// the plate's own colour at y (units), behind a group's name in its frame
+static void plate_source(cairo_t *cr, int rows) {
+    if (FLAT) {
+        flat_rgb(cr, FLAT_BODY, 1);
+        return;
+    }
+    cairo_pattern_t *p = cairo_pattern_create_linear(0, MARGIN, 0, MARGIN + plate_h(rows));
+    cairo_pattern_add_color_stop_rgb(p, 0, 0.905, 0.910, 0.918);
+    cairo_pattern_add_color_stop_rgb(p, 1, 0.835, 0.840, 0.850);
+    cairo_set_source(cr, p);
+    cairo_pattern_destroy(p);
+}
+
+static void draw_groups(cairo_t *cr, const vgrid_geom_t *g, const vgrid_label_group_t *groups, int n) {
+    const double pad = 4.5; // the frame, between the keys (13 units apart)
+    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+    cairo_set_font_size(cr, 7.5);
+    for (int i = 0; i < n; i++) {
+        const vgrid_label_group_t *gr = &groups[i];
+        double x1 = key_x(gr->c1) - pad, y1 = key_y(gr->r1) - pad;
+        double x2 = key_x(gr->c2) + KEY + pad, y2 = key_y(gr->r2) + KEY + pad;
+        rounded_rect(cr, x1, y1, x2 - x1, y2 - y1, 6);
+        cairo_set_line_width(cr, 1.2);
+        if (FLAT) flat_rgb(cr, FLAT_DIM, 0.9);
+        else cairo_set_source_rgba(cr, 0.35, 0.36, 0.40, 0.75);
+        cairo_stroke(cr);
+        if (!gr->name[0]) continue;
+        // the name in a break of the bottom edge
+        cairo_text_extents_t e;
+        cairo_text_extents(cr, gr->name, &e);
+        double tx = (x1 + x2) / 2 - e.width / 2 - e.x_bearing, ty = y2 - e.height / 2 - e.y_bearing;
+        cairo_rectangle(cr, (x1 + x2) / 2 - e.width / 2 - 3, y2 - 2, e.width + 6, 4);
+        plate_source(cr, g->rows);
+        cairo_fill(cr);
+        if (FLAT) flat_rgb(cr, FLAT_SOFT, 1);
+        else cairo_set_source_rgba(cr, 0.22, 0.23, 0.26, 0.95);
+        cairo_move_to(cr, tx, ty);
+        cairo_show_text(cr, gr->name);
+    }
+}
+
 void vgrid_skin_draw_labels(cairo_t *cr, const vgrid_geom_t *g,
                             const char names[VGRID_MAX][VGRID_MAX][VGRID_LABEL],
+                            const vgrid_label_group_t *groups, int ngroups,
                             const uint8_t level[VGRID_MAX][VGRID_MAX], int intensity, const char *title) {
     double scale = (intensity < 0 ? 15 : intensity) / 15.0;
     cairo_save(cr);
     cairo_translate(cr, g->ox, g->oy);
     cairo_scale(cr, g->s, g->s);
+    draw_groups(cr, g, groups, ngroups);
     cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
     for (int r = 0; r < g->rows; r++) {
         for (int c = 0; c < g->cols; c++) {
