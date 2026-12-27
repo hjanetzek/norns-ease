@@ -429,9 +429,12 @@ void headless_surface_display(const void *data, size_t length) {
     if (surf) easempe_surface_display_publish(surf, data, (uint32_t)length);
 }
 
-// norns' startup is over: before its menu is set up a key would only raise errors in menu.lua
+// norns' startup is over: READY tells the host (which shows K1-K3, E1-E3 as usable from then on);
+// before its menu is set up a key would only raise errors in menu.lua, so they're dropped until then
 void headless_surface_ready(int ready) {
     controls_on.store(ready != 0, std::memory_order_release);
+    if (surf && ready)
+        easempe_surface_store(&surf->header.client_state, EASEMPE_SURFACE_READY);
 }
 
 // the grid_labels mod changed the names (matron's thread): the surface thread wakes to publish them
@@ -480,7 +483,7 @@ static void surface_start(void) {
     char resources[600];
     snprintf(resources, sizeof resources, "%s/norns/resources", home ? home : ".");
     easempe_surface_set_display(surf, EASEMPE_SURFACE_DISPLAY_NORNS_ND, 128, 64, resources);
-    easempe_surface_store(&h->client_state, EASEMPE_SURFACE_READY);
+    // client_state stays STARTING (the file's) until norns' startup is over: headless_surface_ready
     atexit(surface_end);
     grid_labels_listen(labels_wake);
     fprintf(stderr, "easempe surface: %s\n", surf_path);
