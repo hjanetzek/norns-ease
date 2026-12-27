@@ -188,9 +188,11 @@ void *watch_loop(void *p) {
                 if (dev) {
                     const char *action = udev_device_get_action(dev);
                     if (action != NULL) {
+                        // "change", "bind", "unbind", ... (udev rules reloaded, e.g. by a package
+                        // update) are about devices norns has already: only "add" adds one
                         if (strcmp(action, "remove") == 0) {
                             rm_dev(dev, fidx);
-                        } else {
+                        } else if (strcmp(action, "add") == 0) {
                             add_dev(dev, fidx);
                         }
                     } else {
@@ -314,7 +316,18 @@ char *get_device_name(struct udev_device *dev) {
         }
     }
 
-    return strdup(current_name);
+    // no "product" up the chain (a built-in or virtual device): the device's own name (an input
+    // device's parent has "name"), else its sysname ("event7")
+    if (current_name == NULL) {
+        for (current_dev = dev; current_dev != NULL && current_name == NULL;
+             current_dev = udev_device_get_parent(current_dev)) {
+            current_name = (char *)udev_device_get_sysattr_value(current_dev, "name");
+        }
+    }
+    if (current_name == NULL) {
+        current_name = (char *)udev_device_get_sysname(dev);
+    }
+    return strdup(current_name != NULL ? current_name : "");
 }
 
 int is_dev_monome_grid(struct udev_device *dev) {
