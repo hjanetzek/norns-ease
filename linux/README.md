@@ -137,6 +137,11 @@ for norns 0 alone. Norns N:
 - in sclang a `CroneInstance` (`sc/core/Crone.sc`): its own audio context, engine, commands and
   polls, on its own port. Engines write to `context.out_b` and play in `context.xg`, as norns'
   do; one that writes to output 0 itself is heard in norns 0
+- an engine that answers its script at a fixed `NetAddr("127.0.0.1", 10111)` (amenbreak,
+  dronecaster, Timber in gridstep, ...) reaches norns 0's matron, whichever norns it serves:
+  such a script works in norns 0 only. sclang is shared, so this can't be redirected per norns;
+  the engine has to ask its context: `10111 + (10 * context.instance.index)` (`context.instance`
+  exists only here: on a norns keep 10111, e.g. `if(context.respondsTo(\instance), ...)`)
 - the grids, arcs, crow and HID devices plugged in are norns 0's; the others have virtual ones
 - shared: the norns home (scripts installed once; `system.state` is the last one's: start each
   with `NORNS_SCRIPT`), the sclang REPL (5556) and maiden (norns 0's REPL), and sclang itself: an
