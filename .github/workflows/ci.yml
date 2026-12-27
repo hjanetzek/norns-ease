@@ -21,7 +21,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed git clang cmake ninja pkgconf lua53 cairo freetype2 \
             sdl2-compat liblo libsndfile curl systemd-libs libevdev glib2 avahi nng \
-            concurrentqueue jack2 python
+            concurrentqueue jack2 python python-pytest
       - name: Checkout source and submodules
         uses: actions/checkout@v7
         with:
