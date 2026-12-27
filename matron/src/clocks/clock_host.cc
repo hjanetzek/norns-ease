@@ -1,12 +1,6 @@
-#include <arpa/inet.h>
 #include <math.h>
-#include <netinet/in.h>
 #include <pthread.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
-#include <sys/time.h>
 #include <unistd.h>
 
 #include "clock.h"
@@ -15,8 +9,6 @@
 
 // a jump of the host's beat (a locate, a loop) bigger than this reschedules the syncs
 #define JUMP_BEATS 0.01
-// no message for this long: the plugin is gone
-#define TIMEOUT_S 1.0
 // how far back a host start still catches a sync boundary
 #define START_GRACE_S 0.05
 
@@ -71,37 +63,21 @@ void clock_host_handle(const clock_host_msg_t *m, uint32_t now_frame) {
     pthread_mutex_unlock(&clock_host_lock);
 }
 
+// reads JACK transport every CLOCK_HOST_POLL_MS (jack_transport_query is fine off the audio
+// thread). a reading without a timebase master is applied once, as "gone"
 static void *clock_host_run(void *p) {
     (void)p;
-    int port = getenv("NORNS_HOST_CLOCK_PORT") ? atoi(getenv("NORNS_HOST_CLOCK_PORT")) : CLOCK_HOST_PORT;
-    int sock = socket(AF_INET, SOCK_DGRAM, 0);
-    struct sockaddr_in addr;
-    memset(&addr, 0, sizeof(addr));
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(port);
-    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    if (sock < 0 || bind(sock, (struct sockaddr *)&addr, sizeof(addr)) != 0) {
-        fprintf(stderr, "clock_host: cannot listen on 127.0.0.1:%d, no host clock\n", port);
-        if (sock >= 0) {
-            close(sock);
-        }
-        return NULL;
-    }
-    struct timeval tv = {0, 250000};
-    setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
-    double last = 0;
     for (;;) {
         clock_host_msg_t m;
-        ssize_t n = recv(sock, (char *)&m, sizeof(m), 0);
-        double now = clock_get_system_time();
-        if (n == (ssize_t)sizeof(m) && m.magic == CLOCK_HOST_MAGIC) {
-            last = now;
-            clock_host_handle(&m, jack_client_get_frame_time());
-        } else if (clock_host_state != 0 && now - last > TIMEOUT_S) {
-            clock_host_msg_t gone;
-            memset(&gone, 0, sizeof(gone));
-            clock_host_handle(&gone, jack_client_get_frame_time());
+        memset(&m, 0, sizeof(m));
+        int rolling = 0;
+        if (jack_client_get_transport(&m.beat, &m.tempo, &m.jack_frame, &rolling)) {
+            m.flags = CLOCK_HOST_CONNECTED | (rolling ? CLOCK_HOST_PLAYING : 0u);
         }
+        if (m.flags != 0 || clock_host_get_state() != 0) {
+            clock_host_handle(&m, jack_client_get_frame_time());
+        }
+        usleep(CLOCK_HOST_POLL_MS * 1000);
     }
     return NULL;
 }

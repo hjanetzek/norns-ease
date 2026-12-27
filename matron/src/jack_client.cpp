@@ -63,6 +63,27 @@ uint32_t jack_client_get_frame_time() {
     return (uint32_t)jack_frame_time(jack_client);
 }
 
+int jack_client_get_transport(double *beat, double *tempo, uint32_t *frame, int *rolling) {
+    if (jack_client == NULL) {
+        return 0;
+    }
+    jack_position_t pos;
+    jack_transport_state_t state = jack_transport_query(jack_client, &pos);
+    if (!(pos.valid & JackPositionBBT) || pos.beats_per_bar <= 0 || pos.ticks_per_beat <= 0 ||
+        pos.bar < 1 || pos.beat < 1) {
+        return 0;
+    }
+    // the bars before this one at its meter (a meter change moves the count: rare, and only
+    // what clock.sync lines up with)
+    *beat = (pos.bar - 1) * (double)pos.beats_per_bar + (pos.beat - 1) + pos.tick / pos.ticks_per_beat;
+    *tempo = pos.beats_per_minute;
+    *frame = (uint32_t)jack_time_to_frames(jack_client, pos.usecs);
+    // Starting: JACK passes through it on a start and on every locate or reposition while
+    // rolling (a loop): that is no stop, the beat just moves
+    *rolling = state == JackTransportRolling || state == JackTransportStarting;
+    return 1;
+}
+
 double jack_client_get_current_time() {
     uint32_t current_frames = (uint32_t)jack_frame_time(jack_client);
 

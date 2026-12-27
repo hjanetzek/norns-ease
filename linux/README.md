@@ -137,6 +137,10 @@ for norns 0 alone. Norns N:
 - in sclang a `CroneInstance` (`sc/core/Crone.sc`): its own audio context, engine, commands and
   polls, on its own port. Engines write to `context.out_b` and play in `context.xg`, as norns'
   do; one that writes to output 0 itself is heard in norns 0
+- the clock source "host" (PARAMETERS > CLOCK > source) follows JACK transport, as its timebase
+  master gives it (zynthian's sequencer): its tempo, its position (beats from bar 1 beat 1) and
+  start/stop, which run a script's `clock.transport.start` / `.stop`; a locate or a loop only
+  moves the beat (and `clock.sync` with it). Stopped, norns' clock runs on at that tempo
 - an engine that answers its script at a fixed `NetAddr("127.0.0.1", 10111)` (amenbreak,
   dronecaster, Timber in gridstep, ...) reaches norns 0's matron, whichever norns it serves:
   such a script works in norns 0 only. sclang is shared, so this can't be redirected per norns;

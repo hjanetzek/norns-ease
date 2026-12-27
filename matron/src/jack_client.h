@@ -29,6 +29,11 @@ extern double jack_client_get_current_time();
 // jack's current frame time (jack_frame_time), 32 bits, wraps
 extern uint32_t jack_client_get_frame_time();
 
+// JACK transport, when a timebase master gives bar|beat|tick (zynthian's sequencer): the
+// position as beats from 1|1, the tempo (bpm), the frame time that position belongs to and
+// whether the transport rolls. returns 0 without one (no BBT)
+extern int jack_client_get_transport(double *beat, double *tempo, uint32_t *frame, int *rolling);
+
 extern const char **jack_client_get_input_ports();
 extern const char **jack_client_get_output_ports();
 extern const char **jack_client_get_port_connections(const char *port_name);

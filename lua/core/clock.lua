@@ -99,8 +99,8 @@ clock.cleanup = function()
 end
 
 --- select the sync source.
--- @tparam string source "internal", "midi", "link", "crow", or "host" (the DAW around the
--- Verdandi AUv3: its tempo, beat and transport)
+-- @tparam string source "internal", "midi", "link", "crow", or "host" (JACK transport: the
+-- tempo, position and start/stop of its timebase master, e.g. zynthian's sequencer)
 clock.set_source = function(source)
   if type(source) == "number" then
     _norns.clock_set_source(util.clamp(source-1,0,4)) -- lua list is 1-indexed

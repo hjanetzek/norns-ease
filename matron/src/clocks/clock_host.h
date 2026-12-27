@@ -1,26 +1,24 @@
 #pragma once
 
-// the "host" clock source: the tempo and beat of the DAW that runs the Verdandi AUv3.
-// auv3_bridge (macos/auv3) sends one message every few ms while the plugin renders: the
-// host's beat at a jack frame, measured on the DAW input norns is hearing at that frame. so
-// whatever norns plays on a beat comes back into the DAW on that beat once the host has
-// compensated the plugin's latency.
+// the "host" clock source: JACK transport, as its timebase master gives it (zynthian's
+// sequencer): its tempo, its position as beats from bar 1 beat 1, and whether it rolls. a thread
+// reads it every CLOCK_HOST_POLL_MS; the transport starting runs the script's
+// clock.transport.start, stopping .stop, a locate or a loop lines clock.sync up with the new
+// position. while it is stopped, or without a timebase master, norns' clock runs on at the
+// last tempo.
 
 #include <stdint.h>
 
-#define CLOCK_HOST_MAGIC 0x4e524843u // 'NRHC'
-#define CLOCK_HOST_PORT 10202        // UDP on 127.0.0.1 (env NORNS_HOST_CLOCK_PORT)
+#define CLOCK_HOST_POLL_MS 5
 
-#define CLOCK_HOST_CONNECTED 1u // a plugin is rendering
-#define CLOCK_HOST_PLAYING 2u   // the host's transport runs
+#define CLOCK_HOST_CONNECTED 1u // a timebase master gives bar|beat|tick
+#define CLOCK_HOST_PLAYING 2u   // the transport rolls
 
 typedef struct {
-    uint32_t magic;
     uint32_t jack_frame; // jack_frame_time the beat belongs to
     double beat;
     double tempo;   // bpm
     uint32_t flags; // CLOCK_HOST_*
-    uint32_t reserved;
 } clock_host_msg_t;
 
 #ifdef __cplusplus
@@ -31,9 +29,9 @@ void clock_host_init(void);
 void clock_host_start(void);
 double clock_host_get_beat(void);
 double clock_host_get_tempo(void);
-// for the lua side: 1 while a plugin is rendering, 2 while its host also plays
+// for the lua side: CLOCK_HOST_* (1: a timebase master, 3: and the transport rolls)
 int clock_host_get_state(void);
-// apply one message (the receiving thread calls this; tests call it directly)
+// apply one reading (the polling thread calls this; tests call it directly)
 void clock_host_handle(const clock_host_msg_t *m, uint32_t now_frame);
 
 #ifdef __cplusplus

@@ -13,7 +13,7 @@ typedef enum {
     CLOCK_SOURCE_MIDI = 1,
     CLOCK_SOURCE_LINK = 2,
     CLOCK_SOURCE_CROW = 3,
-    CLOCK_SOURCE_HOST = 4, // the DAW around the AUv3 (clocks/clock_host.h)
+    CLOCK_SOURCE_HOST = 4, // JACK transport (clocks/clock_host.h)
 } clock_source_t;
 
 typedef struct {

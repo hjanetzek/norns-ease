@@ -4,7 +4,8 @@
  * the norns side of the DAW plugin: a jack client ("daw") that receives the DAW's audio from
  * the plugin over UDP (127.0.0.1, see bridge_protocol.h), crosses from the DAW clock to the
  * jack clock with a fixed, known latency (bridge_core.c), and answers each block with norns'
- * output. the host's tempo and beat go on to matron's "host" clock source (clock_host.h).
+ * output. (the host's tempo and beat no longer reach norns: matron's "host" clock source is
+ * JACK transport now, clock_host.h.)
  * while a plugin is rendering, crone's inputs come from the DAW instead of the audio interface
  * and crone's main output goes to the DAW instead of the speakers; when it stops (bye or 1 s of
  * silence) the original connections come back. the DAW's MIDI goes out of "daw:midi_out" into
@@ -37,7 +38,6 @@
 
 #include "bridge_core.h"
 #include "bridge_protocol.h"
-#include "clock_host.h"
 
 #define IDLE_TIMEOUT_MS 1000
 #define MAX_LINKS 16
@@ -261,40 +261,6 @@ static void deactivate(const char *why) {
     fprintf(stderr, "daw_bridge: plugin gone (%s), norns audio back on the audio interface\n", why);
 }
 
-// the host clock for matron (clock_host.cc), at most every few ms
-static int clock_sock = -1;
-static struct sockaddr_in clock_addr;
-static double clock_last_ms = 0;
-static uint32_t clock_last_frame = 0;
-
-static void clock_send(const bc_clock_t *c, uint32_t flags) {
-    if (clock_sock < 0) {
-        return;
-    }
-    clock_host_msg_t m = {CLOCK_HOST_MAGIC, 0, 0, 0, 0, 0};
-    if (c != NULL) {
-        m.jack_frame = c->jack_frame;
-        m.beat = c->beat;
-        m.tempo = c->tempo;
-    }
-    m.flags = flags;
-    sendto(clock_sock, (const void *)&m, sizeof(m), 0, (struct sockaddr *)&clock_addr, sizeof(clock_addr));
-}
-
-static void clock_forward(bc_t *a) {
-    bc_clock_t c;
-    double t = now_ms();
-    if (a == NULL || t - clock_last_ms < 4 || !bc_clock(a, &c) || c.jack_frame == clock_last_frame) {
-        return;
-    }
-    clock_last_ms = t;
-    clock_last_frame = c.jack_frame;
-    uint32_t flags = CLOCK_HOST_CONNECTED;
-    if (c.flags & NB_HOST_PLAYING) {
-        flags |= CLOCK_HOST_PLAYING;
-    }
-    clock_send(&c, flags);
-}
 
 // the length of the MIDI message that starts with status (a sysex runs to its 0xf7)
 static int midi_len(uint8_t status) {
@@ -432,12 +398,6 @@ int main(void) {
     pthread_detach(midi_thread);
     make_realtime(jack_get_buffer_size(client) / (double)jack_get_sample_rate(client));
 
-    clock_sock = socket(AF_INET, SOCK_DGRAM, 0);
-    clock_addr.sin_family = AF_INET;
-    clock_addr.sin_port =
-        htons(getenv("NORNS_HOST_CLOCK_PORT") ? atoi(getenv("NORNS_HOST_CLOCK_PORT")) : CLOCK_HOST_PORT);
-    clock_addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-
     uint8_t pkt[NB_MAX_PACKET];
     float in[NB_CHANNELS][NB_BLOCK], out[NB_CHANNELS][NB_BLOCK];
     float *inp[NB_CHANNELS], *outp[NB_CHANNELS];
@@ -460,7 +420,6 @@ int main(void) {
         if (n < (ssize_t)sizeof(nb_header_t)) {
             if (atomic_load(&adapter) != NULL && now_ms() - last > IDLE_TIMEOUT_MS) {
                 deactivate("silent for 1 s");
-                clock_send(NULL, 0);
                 rate = 0;
             }
             continue;
@@ -480,7 +439,6 @@ int main(void) {
         if (h.type == NB_BYE) {
             atomic_store(&plugin_port, 0);
             deactivate("it said bye");
-            clock_send(NULL, 0);
             rate = 0;
             continue;
         }
@@ -530,7 +488,6 @@ int main(void) {
             memcpy(pkt + sizeof(h) + c * NB_BLOCK * sizeof(float), out[c], NB_BLOCK * sizeof(float));
         }
         sendto(sock, (const void *)pkt, sizeof(h) + NB_AUDIO_BYTES(NB_BLOCK), 0, (struct sockaddr *)&from, flen);
-        clock_forward(a);
         if (debug && a != NULL && now_ms() - debug_ms > 1000) {
             debug_ms = now_ms();
             uint32_t cap, ans;
