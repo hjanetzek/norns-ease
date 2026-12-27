@@ -56,7 +56,7 @@ needs only the engine.
     cmake --install build-linux --prefix /usr/local    # or DESTDIR=... for a package
 
 gives `bin/norns-run` (the launcher: `linux/run.sh` with the installed paths), `bin/norns-shm-peek`,
-`lib/norns/` (norns, ws-wrapper, daw-bridge, `bin/` the jack tools) and `share/norns/` (lua, sc,
+`lib/norns/` (norns, ws-wrapper, `bin/` the jack tools) and `share/norns/` (lua, sc,
 resources). `norns-run` keeps its home in `${XDG_DATA_HOME:-~/.local/share}/norns` unless
 `NORNS_HOME` says otherwise, runs in the foreground, and SIGTERM stops all of it.
 
@@ -114,7 +114,7 @@ maiden out.
 
 The norns home is `../norns-home` (`NORNS_HOME=` to put it elsewhere), with the layout of
 `/home/we` on a norns: `norns` links to this repository, scripts go in `dust/code`. Logs are
-`norns-N.log` (N: the instance, 0 here), `sclang.log` and `daw-bridge.log` there. Keys: 1 2 3 = K1-K3, Q/W A/S Z/X = E1-E3.
+`norns-N.log` (N: the instance, 0 here) and `sclang.log` there. Keys: 1 2 3 = K1-K3, Q/W A/S Z/X = E1-E3.
 SYSTEM > SLEEP stops Noodles (it does not power off the PC), RESTART starts it again.
 
 ## Several norns
@@ -168,7 +168,7 @@ port pair in the JACK graph is a norns MIDI device: the JACK client `matron-midi
 and an output port for it and connects them, and devices come and go with the ports. PipeWire
 shows every ALSA MIDI port this way; with jackd, start `a2jmidid -e` (or `jackd -X seq`) for the
 hardware. norns' `virtual` device is `matron-midi-N:virtual in` / `virtual out`, connected to
-nothing: other programs connect to it, and so does the DAW bridge (`daw:midi_out`, `daw:midi_in`).
+nothing: other programs connect to it.
 
 ## CI and packages
 
@@ -182,7 +182,7 @@ libmonome's commit from the `libmonome checkout <sha>` line above: keep that lin
 
     ninja -C build-linux tests && ctest --test-dir build-linux
 
-The shared memory between two processes (no torn frames), the DAW bridge's timing, the virtual grid and arc through libmonome, the virtual crow, the
+The shared memory between two processes (no torn frames), the virtual grid and arc through libmonome, the virtual crow, the
 window's keys, and the lua core's scenarios. `linux/tests/device_skin_test.c` still checks the
 Mac layout of the buttons and is not run.
 
@@ -192,4 +192,4 @@ Mac layout of the buttons and is not run.
 |---|---|
 | `linux/` | this build, `run.sh`, the jack tools, the tests, the script builder's installer |
 | `matron/src/platform/linux/` | the desktop parts of norns: the Noodles window (`sdl_window.cc`), its panes (`vpanes.cc`), the skins, the virtual grid, arc, keys and crow, the menus (`window_menu.cc`), SETUP (`settings.cc`), HARD (`hw_norns.cc`), scripts to and from a hardware norns through its maiden (`norns_files.cc`), MIDI through JACK (`device_midi_jack.inc`), the shared memory for the plugin (`remote.c`) |
-| `plugin/` | the DAW bridge (`daw_bridge.c`, `bridge_core.c`, `bridge_protocol.h`) and the plugin's side of it (`bridge_client.h`, `remote_protocol.h`, the knob strip and panels) |
+| `plugin/` | what the desktop window and a host share: the shared memory (`noodles_shm.h`), the remote controls (`remote_protocol.h`), the instance numbering (`norns_instance.h`), the knob strip and panels |

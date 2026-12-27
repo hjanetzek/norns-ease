@@ -6,7 +6,7 @@
  * one JACK client, "matron-midi". every physical MIDI port pair in the JACK graph (PipeWire shows
  * each ALSA MIDI port as one, "Midi-Bridge:Scarlett 18i20 USB: MIDI 1 (capture)") is a norns MIDI
  * device: matron registers an input and an output port for it and connects them. "virtual" is a
- * pair connected to nothing: other programs (the DAW bridge) connect to it.
+ * pair connected to nothing: other programs connect to it.
  *
  * the process callback only copies: incoming events go into a ring per device and wake the
  * device's thread (dev_midi_start), which parses them as norns always has; dev_midi_send puts

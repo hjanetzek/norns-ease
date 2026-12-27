@@ -29,7 +29,7 @@
 #                      listen: 127.0.0.1, this computer only. 0.0.0.0 opens them to the network,
 #                      as on a norns: maiden and the REPLs run any code and change any file there
 #
-# logs: <norns home>/norns-N.log, sclang.log and daw-bridge.log. SYSTEM > SLEEP stops
+# logs: <norns home>/norns-N.log and sclang.log. SYSTEM > SLEEP stops
 # it, RESTART starts it again (--instance: that norns only). exit status 1: it could not start
 # (the message says why).
 set -u
@@ -58,7 +58,7 @@ fi
 LIBEXEC_INSTALLED="@NORNS_LIBEXEC@"
 SHARE_INSTALLED="@NORNS_SHARE@"
 if [ "${LIBEXEC_INSTALLED#@}" = "$LIBEXEC_INSTALLED" ]; then
-    BUILD="$LIBEXEC_INSTALLED" # norns, ws-wrapper, daw-bridge, maiden; bin/ the jack tools
+    BUILD="$LIBEXEC_INSTALLED" # norns, ws-wrapper, maiden; bin/ the jack tools
     SHARE="$SHARE_INSTALLED"   # lua, sc, resources, update, doc, maiden
     MAIDEN="$BUILD/maiden" MAIDEN_APP="$SHARE/maiden/app" MAIDEN_SOURCES="$SHARE/maiden/sources"
     NORNS_HOME="${NORNS_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/norns}"
@@ -284,12 +284,6 @@ while :; do
         exit 1
     fi
     if [ "$MODE" = all ]; then
-        # the DAW plugin's partner. wait for it: two programs joining JACK at once can fail
-        if [ -x "$BUILD/daw-bridge" ]; then
-            "$BUILD/daw-bridge" >daw-bridge.log 2>&1 &
-            pids+=("$!")
-            wait_for_port daw:out_1 10 || echo "the plugin bridge did not start, see $NORNS_HOME/daw-bridge.log"
-        fi
         start_server
     fi
     echo "norns $INSTANCE running. logs in $NORNS_HOME"

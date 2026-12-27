@@ -3,7 +3,7 @@
 # clang, not gcc: the sources use designated initializers that g++ rejects.
 # see linux/README.md for the packages. step 1 of the Linux port: the norns core with the Linux
 # device layer upstream norns already has (ALSA MIDI, udev, HID, serial) and a plain SDL window.
-# the Noodles window, panes and the DAW bridge's Linux side come next.
+# the Noodles window and panes came next.
 cmake_minimum_required(VERSION 3.16)
 project(noodles C CXX)
 set(CMAKE_CXX_STANDARD 17)
@@ -161,11 +161,6 @@ set_target_properties(norns PROPERTIES ENABLE_EXPORTS ON)
 add_executable(ws-wrapper ${R}/ws-wrapper/src/main.c)
 target_link_libraries(ws-wrapper PRIVATE nng::nng Threads::Threads)
 
-# the DAW bridge's timing core, with simulated clocks
-add_executable(bridge-core-test ${R}/linux/tests/bridge_core_test.c ${R}/plugin/bridge_core.c)
-target_include_directories(bridge-core-test PRIVATE ${R}/plugin)
-target_link_libraries(bridge-core-test PRIVATE Threads::Threads m)
-
 # jack_connect, jack_disconnect and jack_lsp (Crone.sc and scripts call them): PipeWire's JACK
 # has none, and jack-example-tools is not always installed. one source, argv[0] selects; run.sh
 # puts them after the system's on PATH, so installed ones win
@@ -181,15 +176,8 @@ target_include_directories(norns-shm-peek PRIVATE ${R}/plugin)
 target_compile_definitions(norns-shm-peek PRIVATE _GNU_SOURCE)
 target_link_libraries(norns-shm-peek PRIVATE norns-deps)
 
-# the DAW plugin's partner: a jack client next to norns (plugin/daw_bridge.c)
-add_executable(daw-bridge ${R}/plugin/daw_bridge.c ${R}/plugin/bridge_core.c)
-target_include_directories(daw-bridge PRIVATE ${R}/plugin ${M}/clocks)
-target_compile_definitions(daw-bridge PRIVATE _GNU_SOURCE)
-target_link_libraries(daw-bridge PRIVATE norns-deps Threads::Threads m)
-
-# tests (ctest --test-dir build-linux): the bridge's timing, the skins, the virtual devices
+# tests (ctest --test-dir build-linux): the skins, the virtual devices
 enable_testing()
-add_test(NAME bridge-core COMMAND bridge-core-test)
 add_executable(device-skin-test EXCLUDE_FROM_ALL ${R}/linux/tests/device_skin_test.c ${L}/device_skin.c
   ${L}/vgrid_skin.c ${L}/varc_skin.c ${L}/vkeys_skin.c ${L}/vcrow_skin.c ${L}/skin_theme.c)
 add_executable(vgrid-test ${R}/linux/tests/vgrid_test.c ${L}/vgrid_proto.c ${L}/vgrid_device.c)
@@ -204,7 +192,7 @@ target_include_directories(shm-test PRIVATE ${L} ${R}/plugin)
 target_compile_definitions(shm-test PRIVATE _GNU_SOURCE)
 target_link_libraries(shm-test PRIVATE Threads::Threads)
 add_test(NAME shm COMMAND shm-test)
-add_custom_target(tests DEPENDS shm-test bridge-core-test device-skin-test vgrid-test vcrow-test window-keys-test)
+add_custom_target(tests DEPENDS shm-test device-skin-test vgrid-test vcrow-test window-keys-test)
 # device-skin-test checks the Mac layout of the buttons, not Noodles': it needs updating first
 add_test(NAME vgrid COMMAND vgrid-test)
 add_test(NAME vcrow COMMAND vcrow-test WORKING_DIRECTORY ${R})
@@ -233,13 +221,13 @@ endif()
 
 # installing: cmake --install build-linux [--prefix /usr]
 #   bin/norns-run          the launcher (linux/run.sh, with the paths below)
-#   lib/norns/             norns, ws-wrapper, daw-bridge; bin/ the jack tools
+#   lib/norns/             norns, ws-wrapper; bin/ the jack tools
 #   share/norns/           lua, sc, resources, update/version.txt (a norns home links it as "norns")
 include(GNUInstallDirs)
 # lib/norns, also where GNUInstallDirs' LIBDIR is lib64 (Alpine): programs, not libraries
 set(NORNS_LIBEXEC ${CMAKE_INSTALL_PREFIX}/lib/norns)
 set(NORNS_SHARE ${CMAKE_INSTALL_FULL_DATADIR}/norns)
-install(TARGETS ${NORNS_PROGRAMS} ws-wrapper daw-bridge RUNTIME DESTINATION ${NORNS_LIBEXEC})
+install(TARGETS ${NORNS_PROGRAMS} ws-wrapper RUNTIME DESTINATION ${NORNS_LIBEXEC})
 install(TARGETS jack_connect jack_disconnect jack_lsp RUNTIME DESTINATION ${NORNS_LIBEXEC}/bin)
 install(TARGETS norns-shm-peek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY ${R}/lua ${R}/sc ${R}/resources DESTINATION ${NORNS_SHARE})
