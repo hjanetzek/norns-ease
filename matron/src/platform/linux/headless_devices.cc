@@ -36,6 +36,7 @@
 #include "event_types.h"
 #include "events.h"
 #include "grid_labels.h"
+#include "headless_devices.h"
 #include "remote.h"
 #include "vcrow_device.h"
 #include "vgrid_device.h"
@@ -53,6 +54,7 @@ static double arc_turns[VARC_RINGS];
 static int arc_pushed;
 static uint32_t labels_shown;             // grid_labels' version in the surface
 static uint32_t buttons_down;             // K1-K3 down (bit n: K(n+1)), as norns has them
+static std::atomic<bool> controls_on;     // norns is ready: K1-K3, E1-E3 before it are ignored
 static std::atomic<int> grid_dirty, arc_dirty;
 static vcrow_device_t *crow;
 static uint64_t crow_until[2];
@@ -303,7 +305,7 @@ static void ring_key(int n, bool down) {
 
 // (under lock) norns' key n+1 (K1-K3) down or up, as the device's keys come
 static void button(int n, bool down) {
-    if (n < 0 || n >= 3) return;
+    if (n < 0 || n >= 3 || (down && !controls_on.load(std::memory_order_acquire))) return;
     const uint32_t bit = 1u << n;
     if (!!(buttons_down & bit) == down) return;
     buttons_down ^= bit;
@@ -315,7 +317,7 @@ static void button(int n, bool down) {
 
 // norns' encoder n+1 (E1-E3) turned: a step at a time in signed bytes
 static void knob(int n, int steps) {
-    if (n < 0 || n >= 3) return;
+    if (n < 0 || n >= 3 || !controls_on.load(std::memory_order_acquire)) return;
     while (steps != 0) {
         const int d = steps < -127 ? -127 : (steps > 127 ? 127 : steps);
         union event_data *ev = event_data_new(EVENT_ENC);
@@ -422,10 +424,14 @@ static void *surface_run(void *) {
     return NULL;
 }
 
-// matron's screen.update(): the frame's display list (screen_dlist.cc), on matron's thread only (the
-// display's one writer). published also while no host shows it: one that comes has the last frame
-extern "C" void headless_surface_display(const void *data, size_t length) {
+// published also while no host shows it: one that comes has the last frame
+void headless_surface_display(const void *data, size_t length) {
     if (surf) easempe_surface_display_publish(surf, data, (uint32_t)length);
+}
+
+// norns' startup is over: before its menu is set up a key would only raise errors in menu.lua
+void headless_surface_ready(int ready) {
+    controls_on.store(ready != 0, std::memory_order_release);
 }
 
 // the grid_labels mod changed the names (matron's thread): the surface thread wakes to publish them
@@ -463,9 +469,9 @@ static void surface_start(void) {
     c = surf->controls;
     c.button_count = 3;
     c.knob_count = 3;
-    for (int n = 0; n < 3; n++) {
-        snprintf(c.button[n], sizeof c.button[n], "K%d", n + 1);
-        snprintf(c.knob[n], sizeof c.knob[n], "E%d", n + 1);
+    for (int i = 0; i < 3; i++) {
+        snprintf(c.button[i], sizeof c.button[i], "K%d", i + 1);
+        snprintf(c.knob[i], sizeof c.knob[i], "E%d", i + 1);
     }
     c.button_flags[0] = EASEMPE_SURFACE_BUTTON_MODIFIER;
     easempe_surface_set_controls(surf, &c);

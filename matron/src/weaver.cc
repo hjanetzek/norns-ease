@@ -57,6 +57,7 @@
 
 #if defined(NOODLES_UI) || defined(NORNS_ENGINE)
 #include "platform/linux/grid_labels.h"
+#include "platform/linux/headless_devices.h"
 #endif
 #ifdef NOODLES_UI
 extern "C" void settings_controller_now(const char *name); // platform/linux/settings.cc
@@ -690,7 +691,9 @@ void w_init(void) {
     lua_register_norns("platform_shield", &_platform_shield);
     // norns has started, the script it runs (lua/core/shm_state.lua, plugin/noodles_shm.h)
     lua_register_norns("publish_ready", [](lua_State *l) -> int {
-        remote_ready((int)luaL_checkinteger(l, 1));
+        const int ready = (int)luaL_checkinteger(l, 1);
+        remote_ready(ready);
+        headless_surface_ready(ready); // the surface's K1-K3, E1-E3
         lua_settop(l, 0);
         return 0;
     });

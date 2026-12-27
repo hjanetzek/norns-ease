@@ -1,6 +1,7 @@
 /*
  * screen_dlist.cc: see screen_dlist.h and linux/display-list.md
  */
+#include "platform/linux/headless_devices.h" // the surface's display: the same frame
 #include "hardware/screen_dlist.h"
 
 #include <math.h>
@@ -211,9 +212,6 @@ static void header(std::vector<uint8_t> &b, uint32_t ops, uint16_t flags) {
     memcpy(&b[12], &flags, 2);
     b[14] = b[15] = 0;
 }
-
-// the ease-mpe surface's display (platform/linux/headless_devices.cc): the same frame
-extern "C" void headless_surface_display(const void *data, size_t length);
 
 void dl_publish(cairo_surface_t *canvas) {
     if (valid) {
