@@ -212,10 +212,14 @@ static void header(std::vector<uint8_t> &b, uint32_t ops, uint16_t flags) {
     b[14] = b[15] = 0;
 }
 
+// the ease-mpe surface's display (platform/linux/headless_devices.cc): the same frame
+extern "C" void headless_surface_display(const void *data, size_t length);
+
 void dl_publish(cairo_surface_t *canvas) {
     if (valid) {
         header(list, count, 0);
         remote_dlist(list.data(), list.size());
+        headless_surface_display(list.data(), list.size());
         return;
     }
     // the canvas, as one bitmap
@@ -231,6 +235,7 @@ void dl_publish(cairo_surface_t *canvas) {
     dl_pixels(canvas, 0, 0, 128, 64);
     header(list, 1, 1);
     remote_dlist(list.data(), list.size());
+    headless_surface_display(list.data(), list.size());
     valid = was;
     list.swap(frame);
     keep.swap(list);

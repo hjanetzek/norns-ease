@@ -3,12 +3,14 @@
  * window (NORNS_HEADLESS, norns-engine), for a host that shows them itself. The Noodles window has
  * its own (sdl_window.cc, vpanes.cc), with its panes, the hardware norns and a real grid's mirror.
  *
- * The grid and arc: an ease-mpe surface (easempe_surface.h, ease-mpe's doc/CONTROL_SURFACE_PLAN.md).
- * norns makes the file (surface-norns-<instance>.shm) and is its client: it writes the lights, the
- * grid_labels mod's names (grid_labels.cc) and its heartbeat; a host (ease-mpe) claims the file,
- * shows the grid and arc, and writes key and ring events into the file's ring, which a thread here
- * waits on (a futex: no polling). The virtual devices are plugged while the host is alive and
- * offers them (GRID_PLUGGED, ARC_PLUGGED), at the size it asks for.
+ * The grid, arc, K1-K3, E1-E3 and the screen: an ease-mpe surface (easempe_surface.h 1.1, ease-mpe's
+ * doc/CONTROL_SURFACE_PLAN.md). norns makes the file (surface-norns-<instance>.shm) and is its
+ * client: it writes the lights, the grid_labels mod's names (grid_labels.cc), the screen as its
+ * display list (screen_dlist.cc calls headless_surface_display) and its heartbeat; a host (ease-mpe)
+ * claims the file, shows them, and writes key, ring, button and knob events into the file's ring,
+ * which a thread here waits on (a futex: no polling). The virtual devices are plugged while the host
+ * is alive and offers them (GRID_PLUGGED, ARC_PLUGGED), at the size it asks for; buttons and knobs
+ * go to norns' keys and encoders.
  *
  * The crow, the X/Y pad and the parameters: the remote protocol (plugin/remote_protocol.h, UDP),
  * the crow's state in the shared memory's CROW block (remote.c), the pad's slots in PARAMS. A host
@@ -50,6 +52,7 @@ static uint32_t held[VGRID_MAX];          // the grid keys down (bit x of row y)
 static double arc_turns[VARC_RINGS];
 static int arc_pushed;
 static uint32_t labels_shown;             // grid_labels' version in the surface
+static uint32_t buttons_down;             // K1-K3 down (bit n: K(n+1)), as norns has them
 static std::atomic<int> grid_dirty, arc_dirty;
 static vcrow_device_t *crow;
 static uint64_t crow_until[2];
@@ -298,6 +301,35 @@ static void ring_key(int n, bool down) {
     vgrid_enc_key(arc, n, down);
 }
 
+// (under lock) norns' key n+1 (K1-K3) down or up, as the device's keys come
+static void button(int n, bool down) {
+    if (n < 0 || n >= 3) return;
+    const uint32_t bit = 1u << n;
+    if (!!(buttons_down & bit) == down) return;
+    buttons_down ^= bit;
+    union event_data *ev = event_data_new(EVENT_KEY);
+    ev->key.n = (uint8_t)(n + 1);
+    ev->key.val = down ? 1 : 0;
+    event_post(ev);
+}
+
+// norns' encoder n+1 (E1-E3) turned: a step at a time in signed bytes
+static void knob(int n, int steps) {
+    if (n < 0 || n >= 3) return;
+    while (steps != 0) {
+        const int d = steps < -127 ? -127 : (steps > 127 ? 127 : steps);
+        union event_data *ev = event_data_new(EVENT_ENC);
+        ev->enc.n = (uint8_t)(n + 1);
+        ev->enc.delta = (int8_t)d;
+        event_post(ev);
+        steps -= d;
+    }
+}
+
+static void buttons_up(void) {
+    for (int n = 0; n < 3; n++) button(n, false);
+}
+
 // (under lock) the host's held keys after events were lost (the ring was full): norns' keys follow
 static void resync_held(void) {
     easempe_surface_held h;
@@ -305,6 +337,9 @@ static void resync_held(void) {
     for (int y = 0; y < VGRID_MAX; y++)
         for (int x = 0; x < VGRID_MAX; x++) grid_key(x, y, (h.key[y] >> x) & 1u);
     for (int n = 0; n < VARC_RINGS; n++) ring_key(n, (h.ring_keys >> n) & 1u);
+    uint32_t mask;
+    if (easempe_surface_read_buttons_held(surf, &mask))
+        for (int n = 0; n < 3; n++) button(n, (mask >> n) & 1u);
 }
 
 static void surface_event(const easempe_surface_event *e) {
@@ -322,7 +357,14 @@ static void surface_event(const easempe_surface_event *e) {
     case EASEMPE_EV_ENC_KEY:
         ring_key(e->x, e->value != 0);
         break;
+    case EASEMPE_EV_BUTTON:
+        button(e->x, e->value != 0);
+        break;
+    case EASEMPE_EV_KNOB:
+        knob(e->x, e->value);
+        break;
     case EASEMPE_EV_RESET: // every key up
+        buttons_up();
         for (int y = 0; y < VGRID_MAX; y++)
             for (int x = 0; x < VGRID_MAX; x++) grid_key(x, y, false);
         for (int n = 0; n < VARC_RINGS; n++) ring_key(n, false);
@@ -349,6 +391,7 @@ static void follow_host(uint64_t now) {
     easempe_surface_store(&h->grid_wanted_rows, (uint32_t)vgrid_sizes[grid_size][1]);
     grid_plug(flags & EASEMPE_SURFACE_GRID_PLUGGED);
     arc_plug(flags & EASEMPE_SURFACE_ARC_PLUGGED);
+    if (!alive) buttons_up(); // a host that went away lets go
 }
 
 // waits for the host's events (no polling); at least every heartbeat: the heartbeat, the host's
@@ -379,6 +422,12 @@ static void *surface_run(void *) {
     return NULL;
 }
 
+// matron's screen.update(): the frame's display list (screen_dlist.cc), on matron's thread only (the
+// display's one writer). published also while no host shows it: one that comes has the last frame
+extern "C" void headless_surface_display(const void *data, size_t length) {
+    if (surf) easempe_surface_display_publish(surf, data, (uint32_t)length);
+}
+
 // the grid_labels mod changed the names (matron's thread): the surface thread wakes to publish them
 static void labels_wake(void) {
     if (surf) easempe_surface_wake(surf);
@@ -398,7 +447,8 @@ static void surface_start(void) {
         return;
     }
     surf = easempe_surface_create(surf_path, "norns", (unsigned)instance,
-                                  EASEMPE_SURFACE_F_GRID | EASEMPE_SURFACE_F_ARC | EASEMPE_SURFACE_F_LABELS);
+                                  EASEMPE_SURFACE_F_GRID | EASEMPE_SURFACE_F_ARC | EASEMPE_SURFACE_F_LABELS |
+                                      EASEMPE_SURFACE_F_BUTTONS | EASEMPE_SURFACE_F_KNOBS | EASEMPE_SURFACE_F_DISPLAY);
     if (!surf) {
         perror("easempe surface");
         return;
@@ -408,6 +458,22 @@ static void surface_start(void) {
     h->grid_wanted_cols = (uint32_t)vgrid_sizes[grid_size][0];
     h->grid_wanted_rows = (uint32_t)vgrid_sizes[grid_size][1];
     h->arc_wanted_rings = VARC_RINGS;
+    // K1-K3 (K1 a modifier, held with the others) and E1-E3
+    static easempe_surface_controls c;
+    c = surf->controls;
+    c.button_count = 3;
+    c.knob_count = 3;
+    for (int n = 0; n < 3; n++) {
+        snprintf(c.button[n], sizeof c.button[n], "K%d", n + 1);
+        snprintf(c.knob[n], sizeof c.knob[n], "E%d", n + 1);
+    }
+    c.button_flags[0] = EASEMPE_SURFACE_BUTTON_MODIFIER;
+    easempe_surface_set_controls(surf, &c);
+    // the screen: norns' display list, its fonts in the norns home's resources (run.sh's HOME)
+    const char *home = getenv("HOME");
+    char resources[600];
+    snprintf(resources, sizeof resources, "%s/norns/resources", home ? home : ".");
+    easempe_surface_set_display(surf, EASEMPE_SURFACE_DISPLAY_NORNS_ND, 128, 64, resources);
     easempe_surface_store(&h->client_state, EASEMPE_SURFACE_READY);
     atexit(surface_end);
     grid_labels_listen(labels_wake);
