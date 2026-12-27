@@ -104,8 +104,13 @@ maiden out.
   2 Y, 0-10000), `SN_XY_MAP`, `SN_XY_DEPTH`. The crow's state is in the CROW block, the pad's slots
   in PARAMS (`X`, `A` lines; `SN_PARAMS` asks for them again)
 - the screen as drawing commands, for a host that draws it at its own size: the DLIST block
-  ([display-list.md](display-list.md)); `share/norns/python/norns_display.py` replays it on any
+  ([display-list.md](display-list.md)); `share/norns/python/norns_host/display.py` replays it on any
   QPainter
+- a host's Python side, `share/norns/python/norns_host` (`linux/python/norns_host`, standard
+  library only, no threads): the processes (`NornsHost.start()`: a shared `--server`, a norns per
+  `--instance`, restarts, pid files), the shared memory reader, a script's load over the REPL
+  websocket, the parameters (PRMV) as a model, keys / encoders / crow / X/Y, ports and JACK names
+  (`names`), and fakes of a norns for a host's tests (`norns_host.testing`)
 
 The norns home is `../norns-home` (`NORNS_HOME=` to put it elsewhere), with the layout of
 `/home/we` on a norns: `norns` links to this repository, scripts go in `dust/code`. Logs are

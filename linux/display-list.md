@@ -4,7 +4,7 @@ norns' screen as drawing commands instead of pixels, so that a host (zynthian's 
 plugin) can draw it at any size: what matron's screen draws between `screen.clear()` and
 `screen.update()`, recorded as it is drawn (`matron/src/hardware/screen_dlist.cc`) and published
 in the shared memory's DLIST block (`plugin/noodles_shm.h`). The Python replayer is
-`linux/python/norns_display.py` (`decode`, `to_json`, `paint`, `render`, `read_frame`). The layout
+`linux/python/norns_host/display.py` (`decode`, `to_json`, `paint`, `render`, `read_frame`). The layout
 follows anton-ctrl's display list (`docs/display-list.md` there): a header, then ops that each
 carry their length, so a replayer skips what it does not know.
 

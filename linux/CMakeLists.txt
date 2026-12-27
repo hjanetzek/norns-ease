@@ -213,6 +213,15 @@ add_test(NAME window-keys COMMAND window-keys-test)
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
   add_test(NAME display-list COMMAND ${Python3_EXECUTABLE} linux/tests/display_list_test.py WORKING_DIRECTORY ${R})
+  # norns_host (linux/python/norns_host: what a host of norns needs) against its fakes, with pytest
+  execute_process(COMMAND ${Python3_EXECUTABLE} -c "import pytest" RESULT_VARIABLE NORNS_NO_PYTEST OUTPUT_QUIET ERROR_QUIET)
+  if(NORNS_NO_PYTEST EQUAL 0)
+    add_test(NAME norns-host COMMAND ${Python3_EXECUTABLE} -m pytest -q -p no:cacheprovider linux/python/tests
+      WORKING_DIRECTORY ${R})
+    set_tests_properties(norns-host PROPERTIES ENVIRONMENT "NORNS_SHM_PEEK=$<TARGET_FILE:norns-shm-peek>")
+  else()
+    message(STATUS "norns_host's tests: no pytest")
+  endif()
 endif()
 # the lua core's scenarios, with the system's lua 5.3
 find_program(LUA53 NAMES lua5.3 lua53)
@@ -238,7 +247,7 @@ install(TARGETS jack_connect jack_disconnect jack_lsp RUNTIME DESTINATION ${NORN
 install(TARGETS norns-shm-peek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY ${R}/lua ${R}/sc ${R}/resources DESTINATION ${NORNS_SHARE})
 install(FILES ${R}/update/version.txt DESTINATION ${NORNS_SHARE}/update)
-install(FILES ${R}/linux/python/norns_display.py DESTINATION ${NORNS_SHARE}/python)
+install(DIRECTORY ${R}/linux/python/norns_host DESTINATION ${NORNS_SHARE}/python PATTERN __pycache__ EXCLUDE)
 install(DIRECTORY ${R}/doc DESTINATION ${NORNS_SHARE}) # the lua docs maiden serves at /doc
 install(DIRECTORY ${R}/mods DESTINATION ${NORNS_SHARE}) # mods norns-run links into dust/code
 # maiden, if linux/setup-maiden.sh built it: the server in lib/norns, its web app and the script

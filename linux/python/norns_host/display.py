@@ -519,7 +519,7 @@ def _replay(QtCore, QtGui, p, dl, scale, levels, antialias, fonts_dir):
 
 
 if __name__ == "__main__":
-	# norns_display.py [frame.png [width height]]: the newest frame as JSON, or drawn into a PNG
+	# python3 -m norns_host.display [frame.png [width height]]: the newest frame as JSON, or drawn into a PNG
 	import sys
 	data, gen = read_frame()
 	if not data:
@@ -527,7 +527,7 @@ if __name__ == "__main__":
 	if len(sys.argv) > 1:
 		w, h = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (512, 256)
 		from PySide6 import QtGui as _g  # noqa: F401 (a QGuiApplication for the fonts)
-		app = _g.QGuiApplication.instance() or _g.QGuiApplication(["norns_display"])
+		app = _g.QGuiApplication.instance() or _g.QGuiApplication(["norns_host.display"])
 		render(data, w, h).save(sys.argv[1])
 		print("frame %d -> %s" % (gen, sys.argv[1]))
 	else:

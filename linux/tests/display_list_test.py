@@ -8,7 +8,7 @@ import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(here, "..", "python"))
-import norns_display as nd  # noqa: E402
+from norns_host import display as nd  # noqa: E402
 
 failures = 0
 
