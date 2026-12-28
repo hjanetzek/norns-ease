@@ -26,6 +26,12 @@ EXTRA_MODS = [
 ]
 # ours, or packaged on their own
 SKIP = {"amenbreak", "grid_labels", "portedplugins"}
+# their SuperCollider classes break sclang's class library, and with it every norns (sclang compiles
+# all of dust): found by compiling all bundled .sc files together with norns' own and the plugins'
+BREAKS_SCLANG = {
+    "lissadron": "an unclosed comment in lib/Engine_Lissadron.sc",
+    "fixed-filter-banking-crisis": "its class needs FxBase from the fx mod, which isn't bundled",
+}
 LICENSE_FILE = re.compile(r"^(licen[cs]e|copying)(\.(md|txt|rst))?$|^licen[cs]e[-_.]", re.I)
 WANTED = {"MIT", "GPL-3.0", "GPL-2.0"}
 SPDX = {"MIT": "MIT", "GPL-3.0": "GPL-3.0-or-later", "GPL-2.0": "GPL-2.0-or-later"}
@@ -124,6 +130,8 @@ def main():
         if name in SKIP or not os.path.isdir(os.path.join(d, ".git")):
             continue
         license, why, strip = examine(d)
+        if name in BREAKS_SCLANG:
+            why = why + ["breaks sclang: " + BREAKS_SCLANG[name]]
         kind = "mods" if os.path.exists(os.path.join(d, "lib", "mod.lua")) else "scripts"
         entry = {"folder": name, "url": url, "commit": git(d, "rev-parse", "HEAD"), "license": SPDX.get(license, license),
                  "license_files": sorted(f for f in os.listdir(d) if LICENSE_FILE.match(f)), "description": desc}

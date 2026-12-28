@@ -596,16 +596,6 @@
    "description": "doppler, tremolo, and the slow spin-up"
   },
   {
-   "folder": "lissadron",
-   "url": "https://github.com/tai-studio/lissadron",
-   "commit": "0d65009f76c275b8969fa8780c8bf0db48b0de98",
-   "license": "GPL-3.0-or-later",
-   "license_files": [
-    "LICENSE"
-   ],
-   "description": "seeding fields forever"
-  },
-  {
    "folder": "loom",
    "url": "https://github.com/markwheeler/loom",
    "commit": "25a6459995c3f180cfd12fa75353033a97952115",
@@ -1337,16 +1327,6 @@
    "description": "a drum sequencer based on Mutable Instruments Grids"
   },
   {
-   "folder": "fixed-filter-banking-crisis",
-   "url": "https://github.com/xmacex/fixed-filter-banking-crisis",
-   "commit": "986171262c141533aaa624f385fb5181e4ef3064",
-   "license": "GPL-3.0-or-later",
-   "license_files": [
-    "LICENSE"
-   ],
-   "description": "a fixed filter bank"
-  },
-  {
    "folder": "midigrid",
    "url": "https://github.com/jaggednz/midigrid",
    "commit": "beb75e82ce6421c2fd60398e14a26c5bcf5a33b7",
@@ -1502,6 +1482,13 @@
    ]
   },
   {
+   "folder": "fixed-filter-banking-crisis",
+   "kind": "mods",
+   "why": [
+    "breaks sclang: its class needs FxBase from the fx mod, which isn't bundled"
+   ]
+  },
+  {
    "folder": "flora",
    "kind": "scripts",
    "why": [
@@ -1520,6 +1507,13 @@
    "kind": "mods",
    "why": [
     "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "lissadron",
+   "kind": "scripts",
+   "why": [
+    "breaks sclang: an unclosed comment in lib/Engine_Lissadron.sc"
    ]
   },
   {
