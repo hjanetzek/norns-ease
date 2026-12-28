@@ -1,0 +1,8214 @@
+{
+ "catalog": "/tmp/claude-norns-community/community.json",
+ "fixes": {
+  "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
+  "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/', and in the script's osc.event where it compares the path exactly",
+  "home_we_sh": "a shell script uses /home/we, norns' home on a norns: patch to $HOME (norns-run's HOME is the norns home)",
+  "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */"
+ },
+ "projects": [
+  {
+   "folder": "32-harmony",
+   "url": "https://github.com/rehresman/32-harmony",
+   "description": "a 32-voice harmony generator",
+   "author": "rehresman",
+   "tags": [
+    "sequencer",
+    "synth",
+    "generative",
+    "noise"
+   ],
+   "discussion": "https://llllllll.co/t/74435",
+   "commit": "7f088b4797e4075adcd414c25b371740e5c65a31",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "3d",
+   "url": "https://github.com/p3r7/3d",
+   "description": "pure Lua 3d lib for norns",
+   "author": "eigen",
+   "tags": [
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/39622",
+   "commit": "b8b9dc8a10b48d15ada9a9926b04e1bdf4ef516f",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "4-big-knobs",
+   "url": "https://github.com/21echoes/4-big-knobs",
+   "description": "send control voltages out of crow",
+   "author": "21echoes",
+   "tags": [
+    "utility",
+    "arc",
+    "crow",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/42190",
+   "commit": "e6b41f7248bff4d16bde8a9ef64e1f2bac8a8164",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "4CCFader",
+   "url": "https://github.com/hanjo-synth/4CCFader",
+   "description": " a four channel CC MIDI fader controller for Norns",
+   "author": "Hanjo",
+   "tags": [
+    "midi",
+    "controller",
+    "utility",
+    "performance"
+   ],
+   "discussion": "https://llllllll.co/t/4ccfader/71810",
+   "commit": "9f60877d3d22cf920916bad6a86195da08bfff3e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "abacus",
+   "url": "https://github.com/schollz/abacus",
+   "description": "sequence rows of beats with samples",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/abacus/37871",
+   "commit": "f4e5eb93886b45c7de30bee61ad086c1c121ec6e",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "acid-test",
+   "url": "https://github.com/schollz/acid-test",
+   "description": "generative acid basslines.",
+   "author": "infinitedigits",
+   "tags": [
+    "generative",
+    "midi",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/acid-test/52201",
+   "commit": "ad3e2f9ef5202c52cb262d11620c240bb7a89a92",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "ack",
+   "url": "https://github.com/antonhornquist/ack",
+   "description": "sample player engine",
+   "author": "jah",
+   "tags": [],
+   "discussion": "",
+   "commit": "db44d479f00e897a6687654b75f3a8f6d3952141",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "acrostic",
+   "url": "https://github.com/schollz/acrostic",
+   "description": "chord sequencer and sampler",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "sampler",
+    "crow",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/acrostic/53027",
+   "commit": "d3aee8c0937e566df41146835ccb58d0f0cea721",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "optional": [
+     "midigrid"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "amen",
+   "url": "https://github.com/schollz/amen",
+   "description": "sampler and mangler of loops",
+   "author": "infinitedigits",
+   "tags": [
+    "drum",
+    "sampler",
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/amen/43746",
+   "commit": "630bf8c0a275236353e64a3b106d6d56ffdb77b3",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins",
+     "wget"
+    ],
+    "optional": [
+     "midigrid"
+    ],
+    "data": [
+     "https://raw.githubusercontent.com/schollz/LuaFormat/master/lua-format.py"
+    ]
+   }
+  },
+  {
+   "folder": "amenbreak",
+   "url": "https://github.com/schollz/amenbreak",
+   "description": "this is a dedicated amen break script with 2 knobs - amen and break.",
+   "author": "infinitedigits",
+   "tags": [
+    "drum",
+    "sampler"
+   ],
+   "discussion": "https://llllllll.co/t/amenbreak/60185",
+   "commit": "5f75f5ef65fb0b58e7856ae80a3b21bce6777d8f",
+   "license": "MIT",
+   "kind": "script",
+   "fixes": [
+    "home_we_sh"
+   ],
+   "needs": {
+    "packages": [
+     "audiowaveform",
+     "flac",
+     "sc3-plugins",
+     "sox",
+     "supercollider-portedplugins",
+     "wget"
+    ],
+    "optional": [
+     "midigrid"
+    ],
+    "build": [
+     "go"
+    ],
+    "data": [
+     "https://github.com/schollz/amenbreak/releases/download/audio2/amenbreak.tar",
+     "https://github.com/schollz/amenbreak/releases/download/audio2/amenbreak_data.tar.gz",
+     "https://github.com/schollz/tapedeck/releases/download/PortedPlugins/PortedPlugins.tar.gz"
+    ]
+   }
+  },
+  {
+   "folder": "animator",
+   "url": "https://github.com/crimclark/animator",
+   "description": "2D Polyphonic step sequencer for grids",
+   "author": "crim",
+   "tags": [
+    "sequencer",
+    "crow",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/animator/28242",
+   "commit": "2a33fa8eabe010f73ed36f3b86c9d00b6a5917dd",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ],
+    "hardware": [
+     "ER-301",
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "arcify",
+   "url": "https://github.com/mimetaur/arcify",
+   "description": "map arc encoders to up to four parameters (eight with a shift key)",
+   "author": "mimetaur",
+   "tags": [
+    "lib"
+   ],
+   "discussion": "https://llllllll.co/t/arcify/22133",
+   "commit": "d6b6c98f358735bd048bfc88dcc7064e1c80ea7a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "arcologies",
+   "url": "https://github.com/northern-information/arcologies",
+   "description": "an interactive environment for designing 2d sound arcologies with norns and grid",
+   "author": "tyleretters",
+   "tags": [
+    "generative",
+    "sampler",
+    "sequencer",
+    "jf",
+    "grid",
+    "midi",
+    "arc",
+    "crow"
+   ],
+   "discussion": "https://l.llllllll.co/arcologies",
+   "commit": "06960f3c415bd845f18c38488ee3617fe9058c83",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "arp_index",
+   "url": "https://github.com/markwheeler/arp_index",
+   "description": "check stocks and make music",
+   "author": "markeats",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/the-arp-index/25182",
+   "commit": "5bd7bddc4067769bae16504954c06ecc86b42855",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ]
+   }
+  },
+  {
+   "folder": "ash",
+   "url": "https://github.com/tehn/ash",
+   "description": "a small collection",
+   "author": "tehn",
+   "tags": [
+    "arc",
+    "grid",
+    "looper",
+    "drum",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/ash-a-small-collection/21349",
+   "commit": "89493c7719cf7e3abadc979e52cf0d3e11150690",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "ack"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "ashsynth",
+   "url": "https://github.com/nunosmash/ashsynth",
+   "description": "Norns monophonic synthesizer: dual oscillators, FM, split envelopes, clock-synced delay & reverb",
+   "author": "Ash",
+   "tags": [
+    "synth",
+    "engine",
+    "midi",
+    "grid"
+   ],
+   "discussion": "",
+   "commit": "de6f8edb2809568bd3156576d5b719bdc93bde33",
+   "license": "other",
+   "kind": "script",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "asterion",
+   "url": "https://github.com/cachilders/asterion",
+   "description": "adventure game as drone sequencer",
+   "author": "notester",
+   "tags": [
+    "drone",
+    "engine",
+    "hid",
+    "sequencer",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/asterion/66602",
+   "commit": "e9fb465469aa17e4254009a43585d0e9f0cd66b0",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "automs70",
+   "url": "https://github.com/pangrus/automs70",
+   "description": "automate MS-70 CDR parameters",
+   "author": "pangrus",
+   "tags": [
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/automs70/39686",
+   "commit": "8fecaed28a75346ce7049b8f2c77c696eca26e51",
+   "license": "other",
+   "kind": "script",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "avonlea",
+   "url": "https://github.com/kurogedelic/avonlea",
+   "description": "the Lake of Shining Waters at night",
+   "author": "kurogedelic",
+   "tags": [
+    "norns",
+    "generative",
+    "art",
+    "drone"
+   ],
+   "discussion": "https://llllllll.co/t/avonlea/71994",
+   "commit": "41a726bf829d8d62faa584d6c4c6d63577d457c9",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "awake",
+   "url": "https://github.com/tehn/awake",
+   "description": "time changes",
+   "author": "tehn",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/awake/21022",
+   "commit": "19c68fef950e2d54bee5add49cd5612074a9a99e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "ER-301",
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "awake-ashsynth",
+   "url": "https://github.com/nunosmash/awake-ashsynth",
+   "description": "Awake dual sequencer with AshSynth \u2014 TIE legato, glide, grid",
+   "author": "Ash",
+   "tags": [
+    "sequencer",
+    "grid",
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/awake/21022",
+   "commit": "3149ede10d4096b7be90d9f2134219fff3a39bba",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "awake-passersby",
+   "url": "https://github.com/nattog/awake-passersby",
+   "description": "time drifting",
+   "author": "nattog",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/awake/21022/139",
+   "commit": "ea721d8fd3683b3dd6d082389b713bf92b22c58e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "passersby"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "awake-rings",
+   "url": "https://github.com/GoneCaving/awake-rings",
+   "description": "chimes past",
+   "author": "GoneCaving",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/awake/21022/38",
+   "commit": "d5df0b6a92d215da28e5b94df2f8cc2193c8cfa9",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "awed",
+   "url": "https://github.com/melocoi/_awed",
+   "description": "harmonic series aggregator",
+   "author": "ululo",
+   "tags": [
+    "drone",
+    "harmonics",
+    "engine",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/awed/72603",
+   "commit": "5ad85d90cca4422c25c1449b0a1692d9a8a09ecd",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "b-b-b-b-beat",
+   "url": "https://github.com/frederickk/b-b-b-b-beat",
+   "description": "Beat repeater with some glitch",
+   "author": "frederickk",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/35047",
+   "commit": "1684c80c4c6068bcb475644965137f1a7fbda38a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "bakeneko",
+   "url": "https://github.com/northern-information/bakeneko",
+   "description": "a haunted drummer companion",
+   "author": "tyleretters",
+   "tags": [
+    "drum",
+    "sequencer",
+    "eduscript"
+   ],
+   "discussion": "https://l.llllllll.co/bakeneko",
+   "commit": "c06b368a0aaf6abffbbe52a290f45c86d195774f",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "barcode",
+   "url": "https://github.com/schollz/barcode",
+   "description": "loops sounds into six lfo-modulated voices",
+   "author": "infinitedigits",
+   "tags": [
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/barcode/35297",
+   "commit": "8287bfec137f1bdb7b06090d0ef0b1b6c2245fa7",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "optional": [
+     "norns.online"
+    ]
+   }
+  },
+  {
+   "folder": "barycenter",
+   "url": "https://github.com/echophon/barycenter",
+   "description": "orbital motion sequencing",
+   "author": "echophon",
+   "tags": [
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/barycenter/35980",
+   "commit": "6b0a126a58a4d077689f3b24c308f1a7b148f6d6",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "beacon",
+   "url": "https://github.com/tomwaters/beacon",
+   "description": "keyboard based softcut sample mangler",
+   "author": "tomw",
+   "tags": [
+    "sampler",
+    "keyboard"
+   ],
+   "discussion": "https://llllllll.co/t/beacon/",
+   "commit": "6b9c171ea36f8106313442dc88674a9bf3b80dd8",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "beets",
+   "url": "https://github.com/mattb/beets",
+   "description": "drum loop re-sequencer",
+   "author": "mattbiddulph",
+   "tags": [
+    "sequencer",
+    "drum",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/beets/30069",
+   "commit": "226c2b892658bf7418555677a6a5aeab6fb3cfc6",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   },
+   "writes_code": true
+  },
+  {
+   "folder": "benjolis",
+   "url": "https://github.com/scazan/benjolis",
+   "description": "chaotic synth",
+   "author": "scaxan",
+   "tags": [
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/benjolis/28061",
+   "commit": "9e1e0d24b7303104bec8b98fcbfa7e60addd64e2",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "bistro",
+   "url": "https://github.com/cfdrake/bistro",
+   "description": "a presscafe remake for Norns",
+   "author": "cfd90",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/bistro/45349",
+   "commit": "6a7cd9058f2856521737e158c57820620b3705de",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "awake-rings"
+    ]
+   }
+  },
+  {
+   "folder": "bitebeet",
+   "url": "https://github.com/midouest/bitebeet",
+   "description": "low-rez live coding",
+   "author": "midouest",
+   "tags": [
+    "synth",
+    "keyboard"
+   ],
+   "discussion": "https://llllllll.co/t/bitebeet/",
+   "commit": "6ff322e760b45ab3651b35606fc9eeafdf7befec",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "bitters",
+   "url": "https://github.com/ryleelyman/bitters",
+   "description": "lo-fi FM capable mono/poly",
+   "author": "alanza",
+   "tags": [
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/bitters-norns",
+   "commit": "e94dca0217429177fff3b9959f0f304578df26a2",
+   "license": "MIT",
+   "kind": "script",
+   "not_bundled": [
+    "binary ignore/PulsePTR_scsynth.so",
+    "binary ignore/TrianglePTR_scsynth.so"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "bline",
+   "url": "https://github.com/toneburst/bline",
+   "description": "Bline is a parametric acid-style bassline explorer.",
+   "author": "toneburst",
+   "tags": [
+    "sequencer",
+    "generative",
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/bline",
+   "commit": "3482894d88a84962c8a8f39a881ec82db43360de",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "optional": [
+     "midigrid"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "blippoo",
+   "url": "https://github.com/cfdrake/blippoo",
+   "description": "blippoo box clone",
+   "author": "cfd90",
+   "tags": [
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/41107",
+   "commit": "c6e5cab61d79401e4a988d1614d5a4c1d748c180",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "blndr",
+   "url": "https://github.com/schollz/blndr",
+   "description": "a quantized delay with time bending effects",
+   "author": "infinitedigits",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/blndr/35106",
+   "commit": "4fc7c01fe78e0face3a314225a14e76831e26c9f",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "bloom",
+   "url": "https://github.com/schollz/bloom",
+   "description": "recreation of Eno and Chilvers' 'bloom' app",
+   "author": "infinitedigits",
+   "tags": [
+    "generative",
+    "midi",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/bloom/65627",
+   "commit": "7dae4dccfbc8c4efe58d11976b53ad9a041d6deb",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "hardware": [
+     "ER-301",
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "blue",
+   "url": "https://github.com/tehn/blue",
+   "description": "endless waves",
+   "author": "tehn",
+   "tags": [
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/blue/64208",
+   "commit": "0fd246bbe0281ead5f38b06d878225c62f27c218",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "boingg",
+   "url": "https://github.com/justmat/boingg",
+   "description": "a bouncing ball sequencer",
+   "author": "justmat",
+   "tags": [
+    "sequencer",
+    "midi",
+    "jf",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/boingg/26536",
+   "commit": "4ca58fc0469e25b5fc9ac323e505fb5b523ece0f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "bounds",
+   "url": "https://github.com/justmat/bounds",
+   "description": "stereo delay/looper",
+   "author": "justmat",
+   "tags": [
+    "looper",
+    "delay"
+   ],
+   "discussion": "https://llllllll.co/t/23336",
+   "commit": "51b79505cffa657c8880bee139971866321ccec3",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "bowering",
+   "url": "https://github.com/whimsicalraps/bowering",
+   "description": "crow script loader with dynamic UI generation",
+   "author": "trentgill",
+   "tags": [
+    "utility",
+    "crow"
+   ],
+   "discussion": "https://github.com/whimsicalraps/bowering/issues",
+   "commit": "6205750e1a27f1ec76ff5e465da52ba0c30215c7",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "breakthrough",
+   "url": "https://github.com/tomwaters/breakthrough",
+   "description": "sequencer / game",
+   "author": "tomw",
+   "tags": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/breakthrough/39196",
+   "commit": "d1e022d7345004993fa4e1389d8f5d56a14e2e05",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "buoys",
+   "url": "https://github.com/lylepmills/buoys",
+   "description": "tidal influencer/activator/lightshow",
+   "author": "lylem",
+   "tags": [
+    "generative",
+    "sampler",
+    "sequencer",
+    "art",
+    "arc",
+    "midi",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/37639",
+   "commit": "c2450a0a28ea5d7d7c0c81ecce8ac2543234212a",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "caliper",
+   "url": "https://github.com/synthetiv/caliper",
+   "description": "v/oct calibration assistant",
+   "author": "synthetiv",
+   "tags": [
+    "utility",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/caliper/31353",
+   "commit": "cb3039717c0105552f66e10d0ac209d37390d44e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "carters_delay",
+   "url": "https://github.com/williamthazard/carters-delay-norns",
+   "description": "a simple multi-tap delay for the young and young at heart",
+   "author": "WilliamHazard",
+   "tags": [
+    "delay",
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/carters-delay-norns/68307",
+   "commit": "10aeb5105366c1e432927474df468001854fe78e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "cc-canvas",
+   "url": "https://github.com/monome/cc-canvas",
+   "description": "fifteen midi cc sliders with slewing and recall",
+   "author": "monome",
+   "tags": [
+    "midi",
+    "utility",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/66147",
+   "commit": "b49cd7500cd3139833111989749367d7229aff53",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "cccccccc",
+   "url": "https://github.com/ypxk/cccccccc",
+   "description": "ccs for arc dials",
+   "author": "ypxkap",
+   "tags": [
+    "utility",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/cccccccc/22271",
+   "commit": "c0f88e9c615fb40eb5e2057972299a2f30a39ef1",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "changes",
+   "url": "https://github.com/markwheeler/changes",
+   "description": "generate eight connected sine wave lfos and output them over midi",
+   "author": "markeats",
+   "tags": [
+    "sequencer",
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/changes/33799",
+   "commit": "3b6fe7611904dc9e7629187d2fefaee409676279",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "cheat_codes_2",
+   "url": "https://github.com/dndrks/cheat_codes_2",
+   "description": "a sample playground",
+   "author": "dani_derks",
+   "tags": [
+    "sampler",
+    "delay",
+    "looper",
+    "sequencer",
+    "midi",
+    "arc",
+    "grid",
+    "jf"
+   ],
+   "discussion": "https://l.llllllll.co/cheat-codes-2",
+   "commit": "7134bd5b275ffc650210742715d277b6d8f3b927",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "optional": [
+     "midigrid",
+     "mx.samples",
+     "norns.online",
+     "passthrough",
+     "zxcvbn"
+    ],
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "choukanzu",
+   "url": "https://github.com/ryleelyman/choukanzu",
+   "description": "take a bird's-eye view of norns script params",
+   "author": "alanza",
+   "tags": [
+    "mod"
+   ],
+   "discussion": "https://llllllll.co/t/choukanzu/58844",
+   "commit": "7da0e9a0de8f3be3567c22c03557a04eeeeec2ce",
+   "license": "none",
+   "kind": "mod",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "circles",
+   "url": "https://github.com/JakeCarter/circles",
+   "description": "move cursor. place circles. make music",
+   "author": "jakecarter",
+   "tags": [
+    "sequencer",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/22951",
+   "commit": "a711dcd1c19df844fed145f7a0d03b6867d12082",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "clarck",
+   "url": "https://github.com/okyeron/clarck",
+   "description": "a clock for arc4 on norns",
+   "author": "okyeron",
+   "tags": [
+    "utility",
+    "arc",
+    "clock"
+   ],
+   "discussion": "https://llllllll.co/t/clarck/21251",
+   "commit": "efaab38c244ed14434e8c0012538a3548cc6b952",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "clcks",
+   "url": "https://github.com/schollz/clcks",
+   "description": "punch-in tempo-locked repeating",
+   "author": "infinitedigits",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/clcks/35732",
+   "commit": "a8081414b2500cc1c47693a5b760cf6e08f927f5",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "clipper",
+   "url": "https://github.com/jaseknighter/clipper",
+   "description": "slice and save samples",
+   "author": "jaseknighter",
+   "tags": [
+    "sampler"
+   ],
+   "discussion": "https://llllllll.co/t/47147",
+   "commit": "b5c5a8a17b06d64b967f421ef776c1d360ecb9a8",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "clockabout",
+   "url": "https://github.com/niksilver/clockabout",
+   "description": "A non-linear MIDI clock",
+   "author": "niksilver",
+   "tags": [
+    "midi",
+    "utilities",
+    "clock",
+    "mod"
+   ],
+   "discussion": "https://llllllll.co/t/clockabout/70820",
+   "commit": "420d18a24c15ebe4351761e0af1cac659bc47e55",
+   "license": "none",
+   "kind": "mod",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "build": [
+     "make"
+    ]
+   }
+  },
+  {
+   "folder": "colorwheel",
+   "url": "https://github.com/yams7457/colorwheel",
+   "description": "harmonic performance sequencer",
+   "author": "yams",
+   "tags": [
+    "sequencer",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/50231",
+   "commit": "cc287d8a06b9a85db99e808d7defcbcb771a187c",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "flora"
+    ],
+    "hardware": [
+     "Ansible",
+     "Disting EX",
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "combiner",
+   "url": "https://github.com/dstroud/combiner",
+   "description": "mod to combine multiple Grids to operate as a single device",
+   "author": "modularbeat",
+   "tags": [
+    "mod",
+    "utility",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/65187",
+   "commit": "3cbfb8aee132d80de42ff895683a91f3d1384af6",
+   "license": "GPL-3.0-or-later",
+   "kind": "mod",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "combos",
+   "url": "https://github.com/justmat/combos",
+   "description": "combo scripts",
+   "author": "justmat",
+   "tags": [],
+   "discussion": "https://llllllll.co/t/27020",
+   "commit": "8853fcd9a698f5f7a99f62438758922d5ae873fb",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "otis"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "compass",
+   "url": "https://github.com/oliviercreurer/compass",
+   "description": "asynchronous looper built around the concept of a command sequencer",
+   "author": "Olivier",
+   "tags": [
+    "sequencer",
+    "looper",
+    "grid",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/compass/25192",
+   "commit": "944f9019b1f76ee46d3a3937c95a6295438f1b59",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "concrete",
+   "url": "https://github.com/sonocircuit/concrete",
+   "description": "virtual tape lab",
+   "author": "sonoCircuit",
+   "tags": [
+    "sampler",
+    "delay",
+    "looper",
+    "grid",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/concrete/63575",
+   "commit": "6160647a6b8c83d06e0240a20c978ad0e5cf5218",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "constellations",
+   "url": "https://github.com/timothy-taylor/constellations",
+   "description": "scan the stars; make music! an interactive sequencer for Norns, Crow, JF, and midi.",
+   "author": "toomanatees",
+   "tags": [
+    "generative",
+    "sequencer",
+    "midi",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/constellations/52225",
+   "commit": "6643aa3c84ff4b4576a44aa8fcd3da918360380a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "corners",
+   "url": "https://github.com/Quixotic7/corners",
+   "description": "a grid controlled physics instrument. ported from tehn's m4l script",
+   "author": "Quixotic7",
+   "tags": [
+    "synth",
+    "generative",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/46227",
+   "commit": "3cdef327e83bc8dfd4413b54b3367f2e18c22885",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ]
+   }
+  },
+  {
+   "folder": "coverts",
+   "url": "https://github.com/rync/coverts",
+   "description": "cheap polyphonic clone of Mutable Instruments Shruthi",
+   "author": "rync",
+   "tags": [
+    "synthesizer",
+    "wavetable",
+    "polysynth"
+   ],
+   "discussion": "",
+   "commit": "d79583a73671a6070210c084b7321fe71057a527",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "cranes",
+   "url": "https://github.com/dndrks/cranes",
+   "description": "stereo varispeed looper / delay / timeline-smoosher",
+   "author": "dani_derks",
+   "tags": [
+    "delay",
+    "looper",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/21207",
+   "commit": "c2f8d475eb3eb3c7b17f02d6a7e44ad06f27a6d1",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "crow_talk",
+   "url": "https://github.com/justmat/crow_talk",
+   "description": "talk to crow with norns",
+   "author": "justmat",
+   "tags": [
+    "utility",
+    "keyboard",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/41560",
+   "commit": "5fd2fb92d5625e0ee1ac47779853e89c0d58c06e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "cryptkeeper",
+   "url": "https://github.com/joelwalden/cryptkeeper",
+   "description": "Create and edit crypts for arcologies",
+   "author": "wardores",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/cryptkeeper/39781",
+   "commit": "58c02bae7caa4eae0f70e36f1741ab35d5daf792",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "cybermidi",
+   "url": "https://github.com/dstroud/cybermidi",
+   "description": "mod to send MIDI notes between Norns over IP",
+   "author": "modularbeat",
+   "tags": [
+    "mod",
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/65000",
+   "commit": "5d8bc681e65d0849bc5e69e2894c5435eece7892",
+   "license": "GPL-3.0-or-later",
+   "kind": "mod",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "cyrene",
+   "url": "https://github.com/21echoes/cyrene",
+   "description": "a drum sequencer based on Mutable Instruments Grids",
+   "author": "21echoes",
+   "tags": [
+    "sequencer",
+    "drum",
+    "midi",
+    "arc",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/31648",
+   "commit": "cc99a6d5f0a7f678375e1b0ec30d2cf1c1121f81",
+   "license": "GPL-3.0-or-later",
+   "kind": "mod",
+   "bundle": "norns-community-mods",
+   "needs": {
+    "projects": [
+     "ack"
+    ]
+   }
+  },
+  {
+   "folder": "d",
+   "url": "https://github.com/justmat/d",
+   "description": "distort, destroy, downsample and disintegrate",
+   "author": "justmat",
+   "tags": [
+    "audio_fx",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/dd/56504",
+   "commit": "23d010c0ddb74ac546f99d0ef9a70f8b3261f321",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "delar",
+   "url": "https://github.com/filipforsstrom/delar",
+   "description": "always looping sample player",
+   "author": "ljudvagg",
+   "tags": [
+    "sampler",
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/delar/63767",
+   "commit": "bec747eca501198618cbf073c10e8473d95eb8b6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "delayyyyyyyy",
+   "url": "https://github.com/cfdrake/delayyyyyyyy",
+   "description": "warm delay with modulation and stereo separation",
+   "author": "cfd90",
+   "tags": [
+    "delay"
+   ],
+   "discussion": "https://llllllll.co/t/40638",
+   "commit": "7ba2ff3fc0b323e389a58d5489e83bb15b3ef6c6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "delinquencer",
+   "url": "https://github.com/kevinlindley/delinquencer",
+   "description": "a sequencer but with a mind of its own",
+   "author": "KevinLindley",
+   "tags": [
+    "sequencer",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/delinquencer-a-sequencer-but-with-a-mind-of-its-own/",
+   "commit": "3b6f66732e00d3488f6e99da8e23947fe1161b4b",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "demoncore",
+   "url": "https://github.com/kevinlindley/demoncore",
+   "description": "a simple noise module but with a mind of its own",
+   "author": "KevinLindley",
+   "tags": [
+    "synth",
+    "noise"
+   ],
+   "discussion": "https://llllllll.co/t/demon-core-a-very-simple-noise-module-for-norns-but-with-a-mind-of-its-own/",
+   "commit": "89ae13841779d4470c2e13afeb37267755e50bcd",
+   "license": "AGPL-3.0",
+   "kind": "script",
+   "not_bundled": [
+    "license: AGPL-3.0"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "descartes",
+   "url": "https://github.com/keenanmcdonald/descartes",
+   "description": "a cartesian sequencer for grid",
+   "author": "kjames",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/descartes/58413",
+   "commit": "1b56336e5626add1cd12f4f736a7d274d05f3389",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "dimension-expander",
+   "url": "https://github.com/emanuelep/dimension-expander",
+   "description": "stereo spreader fx for norns",
+   "author": "emanuelep",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/dimension-expander/",
+   "commit": "d1e2cfbd67d6ab04610be14584b6644a518c6954",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "doubledecker",
+   "url": "https://github.com/sixolet/doubledecker",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "8729b9ceee71d2b07067e89fbef5d8b98d6a0c89",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "downtown",
+   "url": "https://github.com/schollz/downtown",
+   "description": "record stereo loops while engine loops",
+   "author": "infinitedigits",
+   "tags": [
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/downtown/40044",
+   "commit": "f995734abf106f6967b848408f09615ac33034c7",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "dreamsequence",
+   "url": "https://github.com/dstroud/dreamsequence",
+   "description": "chord-based sequencer, arpeggiator, and harmonizer for norns + grid",
+   "author": "modularbeat",
+   "tags": [
+    "sequencer",
+    "grid",
+    "crow",
+    "midi",
+    "nb"
+   ],
+   "discussion": "http://llllllll.co/t/62607",
+   "commit": "c279ac2f43a428b52c28e191958da1eb7c3b318e",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "drift",
+   "url": "https://github.com/echophon/drift",
+   "description": "drifting relationships creating sequences",
+   "author": "echophon",
+   "tags": [
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/drift/36138",
+   "commit": "ad7150de808362d91e9f0b6ee5b18704512ed743",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "dronecaster",
+   "url": "https://github.com/northern-information/dronecaster",
+   "description": "cast drones & record whatever returns",
+   "author": "tyleretters license",
+   "tags": [
+    "synth",
+    "drone",
+    "generative"
+   ],
+   "discussion": "https://l.llllllll.co/dronecaster",
+   "commit": "b33edd1793e060e0bc156502cae3aab623cb06e7",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "drum_room",
+   "url": "https://github.com/markwheeler/drum_room",
+   "description": "midi-controlled drum kits",
+   "author": "markeats",
+   "tags": [
+    "drum",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/23467",
+   "commit": "59a8300caa1b1b75548274a4452cfed3436bda4e",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "duatone",
+   "url": "https://github.com/roiyaru-bokujin/Duatone",
+   "description": "two-voice tone generator for oscilloscope and Lissajous visualization",
+   "author": "roiyaru",
+   "tags": [
+    "synth",
+    "utility",
+    "engine"
+   ],
+   "discussion": "https://llllllll.co/t/duatone/74866",
+   "commit": "271ffde0f4dbccf8fcf359be849d64fd43fd04ba",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "dunes",
+   "url": "https://github.com/oliviercreurer/dunes",
+   "description": "a function sequencer",
+   "author": "Olivier",
+   "tags": [
+    "sequencer",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/dunes/24790",
+   "commit": "400e23eaac9df21fbccea88e97c6bb3ec572ee2e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "passersby"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "Eastwind",
+   "url": "https://github.com/junklight/eastwind",
+   "description": "A Norns instrument of non standard tuning & limitations",
+   "author": "junklight",
+   "tags": [
+    "grid",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/eastwind/64578",
+   "commit": "87812e1820da55e9fb346db025958c5c2b8070a6",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins",
+     "supercollider-portedplugins"
+    ]
+   }
+  },
+  {
+   "folder": "easygrain",
+   "url": "https://github.com/mhetrick/easygrain",
+   "description": "a simple granulator, now with optional arc support",
+   "author": "trickyflemming",
+   "tags": [
+    "granulator",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/easygrain/21047",
+   "commit": "64e6d8cb8b558f4543df7edad8db98c3546ba266",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "eels",
+   "url": "https://github.com/andr-ew/eels",
+   "description": "dual delay / comb filter",
+   "author": "andrew",
+   "tags": [
+    "delay",
+    "looper",
+    "crow",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/eels/",
+   "commit": "3d9894dcb2319afa8f4ec8b1497a8acb97566e3d",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "ekombi",
+   "url": "https://github.com/tlubke/ekombi",
+   "description": "polyrhythmic sequencer/sampler using ack",
+   "author": "tyler",
+   "tags": [
+    "sequencer",
+    "midi",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/ekombi/26812",
+   "commit": "7a16ef389a40349a63a2089f3d69d8d030c3f1f9",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "emplaitress",
+   "url": "https://github.com/sixolet/emplaitress",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "5ababb191cb66b6d083cb406547f1e956d13746a",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "mi-ugens",
+     "wget"
+    ],
+    "data": [
+     "https://github.com/schollz/oomph/releases/download/prereqs/mi-UGens.762548fd3d1fcf30e61a3176c1b764ec1cc82020.tar.gz"
+    ]
+   }
+  },
+  {
+   "folder": "endless-stairs",
+   "url": "https://github.com/midouest/endless-stairs",
+   "description": "shepard tone generator",
+   "author": "midouest",
+   "tags": [
+    "synth",
+    "sequencer",
+    "grid",
+    "crow",
+    "jf"
+   ],
+   "discussion": "https://llllllll.co/t/endless-stairs/34799",
+   "commit": "a162f4e9d006ddfab51ebf5348ac4596dc55ce53",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "esper",
+   "url": "https://github.com/cachilders/esper",
+   "description": "an image sonifier",
+   "author": "notester",
+   "tags": [
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/esper/67885",
+   "commit": "44cf0530a4d2f86ad514ca6ad8e86d060b3f7b69",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "mx.synths"
+    ]
+   }
+  },
+  {
+   "folder": "eterna",
+   "url": "https://github.com/etsuko-fm/eterna",
+   "description": " six-voice sampler and sequencer",
+   "author": "etsuko.fm",
+   "tags": [
+    "sequencer",
+    "sampler"
+   ],
+   "discussion": "https://llllllll.co/t/eterna/73584/",
+   "commit": "7ce0d835c27fc08e2d47dbb9ad3d295a9f7600a3",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "euclidigons",
+   "url": "https://github.com/synthetiv/euclidigons",
+   "description": "geometric rhythm generator",
+   "author": "synthetivv setfield",
+   "tags": [
+    "sequencer",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/eculidigons/36666",
+   "commit": "118a1c7b81b79a071169d6f41d86bd5995c5b115",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "faeng",
+   "url": "https://github.com/ryleelyman/faeng",
+   "description": "faeng is a sequencer. inspired by kria. powered by timber.",
+   "author": "alanza",
+   "tags": [
+    "sequencer",
+    "grid",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/faeng-is-a-sequencer/57871",
+   "commit": "2882d4e2fbabe4a02a7d2df34ef4d3d0fe3ee262",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "binary lib/ignore/FormantTriPTR_scsynth.so",
+    "binary lib/ignore/PulsePTR_scsynth.so"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "projects": [
+     "xD1"
+    ],
+    "hardware": [
+     "ER-301",
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "fall",
+   "url": "https://github.com/ambalek/fall",
+   "description": "autumnal generative synth with midi and crow sequencing",
+   "author": "ambalek",
+   "tags": [
+    "sequencer",
+    "generative",
+    "synth",
+    "crow",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/fall-generative-synth-sequencer/48991",
+   "commit": "3cdbbf7133bcac91c61a39558b89b6743e86151a",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "fiahod",
+   "url": "https://github.com/northern-information/fiahod",
+   "description": "i will show you fear in a handful of dust",
+   "author": "tyleretters license",
+   "tags": [
+    "art",
+    "generative"
+   ],
+   "discussion": "https://l.llllllll.co/fiahod",
+   "commit": "0e790e5805e448ee5a7243e8dcf3e69e0aa5c376",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "fibonacci",
+   "url": "https://github.com/bryceadams/fibonacci",
+   "description": "a sequencer that travels through numbers and time",
+   "author": "obi",
+   "tags": [
+    "sequencer",
+    "generative",
+    "crow",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/fibonacci/54153",
+   "commit": "a454e4d5baa911f6a2f7a088cd39ee9b37f417ed",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "fixed-filter-banking-crisis",
+   "url": "https://github.com/xmacex/fixed-filter-banking-crisis",
+   "description": "a fixed filter bank",
+   "author": "xmacex",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/fixed-filter-banking-crisis/71735",
+   "commit": "986171262c141533aaa624f385fb5181e4ef3064",
+   "license": "GPL-3.0-or-later",
+   "kind": "mod",
+   "not_bundled": [
+    "breaks sclang: needs FxBase from sixolet's fx mod, which has no license"
+   ],
+   "needs": {
+    "projects": [
+     "fx"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "flora",
+   "url": "https://github.com/jaseknighter/flora",
+   "description": "l-systems sequencer and bandpass-filtered sawtooth engine",
+   "author": "jaseknighter",
+   "tags": [
+    "generative",
+    "synth",
+    "sequencer",
+    "midi",
+    "crow",
+    "jf",
+    "w/"
+   ],
+   "discussion": "https://llllllll.co/t/40261",
+   "commit": "1a708fde8140ccc6861520b7b457ae021d23bc68",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {
+    "optional": [
+     "norns.online"
+    ],
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "fm7",
+   "url": "https://github.com/lazzarello/fm7",
+   "description": "polyphonic 6 operator fm synth",
+   "author": "lazzarello",
+   "tags": [
+    "synth",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/21395",
+   "commit": "21b690f07bc9d6ce3a1ca828fa5fbfffc44082bd",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "folio",
+   "url": "https://github.com/csboling/folio",
+   "description": "browse downloadable scripts from the comfort of your norns",
+   "author": "csboling",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/folio/47053",
+   "commit": "ddc11893cff3f0a57421e683bf876916d90a2680",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "footfoot",
+   "url": "https://github.com/melocoi/footfoot",
+   "description": "my pal",
+   "author": "ululo",
+   "tags": [
+    "looper",
+    "generative"
+   ],
+   "discussion": "https://llllllll.co/t/foot-foot/73334",
+   "commit": "4cfea20d0aeabfa31c1b9731c78de6863f49b3e7",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "forge",
+   "url": "https://github.com/cachilders/forge",
+   "description": "a playable  oscilloscope for norns and crow",
+   "author": "notester",
+   "tags": [
+    "sequencer",
+    "generative",
+    "crow",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/forge/65656",
+   "commit": "b88c7d09a2d76664ace9cbfb4453ab15a880efdf",
+   "license": "MIT",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {
+    "hardware": [
+     "Disting EX",
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "foulplay",
+   "url": "https://github.com/justmat/foulplay",
+   "description": "euclidean rhythms with logic and probability",
+   "author": "justmat",
+   "tags": [
+    "drum",
+    "sequencer",
+    "midi",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/foulplay/21081",
+   "commit": "952ba47cc798c40239724d84ecac8d051429eaa8",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "ack"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "foundry",
+   "url": "https://github.com/csboling/foundry",
+   "description": "Font / glyph catalog",
+   "author": "csboling",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/foundry-font-visualizer/33933",
+   "commit": "71d751c3fb6608a700e8935db4c6b5f4e5da58c0",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "fugarc",
+   "url": "https://github.com/mortenwagner/fugarc",
+   "description": "fugu meets awake sequencer",
+   "author": "popgoblin",
+   "tags": [
+    "sequencer",
+    "grid",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/fugarc/34446",
+   "commit": "60ef045a1177963e44746666df43edf1445d9075",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Ansible",
+     "TXo",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "fugu",
+   "url": "https://github.com/itsyourbedtime/fugu",
+   "description": "multi playhead sequencer",
+   "author": "its_your_bedtime",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/21033",
+   "commit": "c31a6db11b67239560427a70f04cd0045e5bbaf7",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ]
+   }
+  },
+  {
+   "folder": "fx",
+   "url": "https://github.com/sixolet/fx",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "143cc75a9e5901a28ec786aec6b564e0e2d0ab28",
+   "license": "none",
+   "kind": "mod",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "fx_resonator",
+   "url": "https://github.com/sixolet/fx_resonator",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "e328cd6242abd78c8d60cacc8450db0e71e0f0f5",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "mi-ugens"
+    ],
+    "projects": [
+     "fx"
+    ]
+   }
+  },
+  {
+   "folder": "gematria",
+   "url": "https://github.com/northern-information/gematria",
+   "description": "organized electricty with norns & crow",
+   "author": "tyleretters",
+   "tags": [
+    "sequencer",
+    "crow"
+   ],
+   "discussion": "https://l.llllllll.co/gematria",
+   "commit": "1bdf320474f3132d65b3a3676076365ca809309c",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "gemini",
+   "url": "https://github.com/mhetrick/gemini",
+   "description": "twin granulators. watch them race.",
+   "author": "trickyflemming",
+   "tags": [
+    "granulator",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/gemini/21086",
+   "commit": "6dda3361645d0f37f9630bafdf38a2e4339ebce8",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "get_in_the_sea",
+   "url": "https://github.com/tomwaters/get_in_the_sea",
+   "description": "your norns plays Terry Riley's In C",
+   "author": "tomw",
+   "tags": [
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/get-in-the-sea/45729",
+   "commit": "985e85a1088587f2e69af1c64db72a2c900227f8",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "mx.samples"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "giro",
+   "url": "https://github.com/juhavaaraniemi/giro",
+   "description": "performance oriented (a)sync looper",
+   "author": "JulesV",
+   "tags": [
+    "looper",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/giro/55586",
+   "commit": "22c20a6d79a286b4a4f6bd474a46a2951a08d7c9",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "glaciers",
+   "url": "https://github.com/dwtong/glaciers",
+   "description": "extreme sound stretcher and harmoniser",
+   "author": "dwtong",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/glaciers/45117",
+   "commit": "495389e9825ad1e5f557712647789f7ef990a6ef",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "glitchlets",
+   "url": "https://github.com/schollz/glitchlets",
+   "description": "lets glitch with glitchlets.",
+   "author": "infinitedigits",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/glitchlets/37069",
+   "commit": "ffd13cd8cadb1965b89b11b31da6689f6031bc93",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "glitchlooper",
+   "url": "https://github.com/carltesta/glitchlooper",
+   "description": "5 unsynchronized loops with an auto mode",
+   "author": "carltesta",
+   "tags": [
+    "looper",
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/glitch-looper/54014",
+   "commit": "140ad7a1bd13482c074122d0e51de37818d78398",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "glut",
+   "url": "https://github.com/artfwo/glut",
+   "description": "granular synth inspired by mlr/rove, grainfields 20 and loomer cumulus",
+   "author": "artfwo",
+   "tags": [
+    "granulator",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/glut/21175",
+   "commit": "f92324261df2603333ea21c8e9850ff98432776f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "goldeneye",
+   "url": "https://github.com/northern-information/goldeneye",
+   "description": "entropic background radiation",
+   "author": "tyleretters",
+   "tags": [
+    "grid"
+   ],
+   "discussion": "https://l.llllllll.co/goldeneye",
+   "commit": "4ee39479fb20be3ba3e43f5c940bafb9065ca46b",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "grains",
+   "url": "https://github.com/danielrigler/grains",
+   "description": "A six-voice granular looper",
+   "author": "dddstudio",
+   "tags": [
+    "granulator",
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/grains/75194",
+   "commit": "480f0fdbe3b0457d8c01b73609d7c8c2fa8c03e8",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "optional": [
+     "midigrid"
+    ]
+   }
+  },
+  {
+   "folder": "graintopia",
+   "url": "https://github.com/schollz/graintopia",
+   "description": "three lands with six grains",
+   "author": "infinitedigits",
+   "tags": [
+    "granulator"
+   ],
+   "discussion": "https://llllllll.co/t/graintopia/62343",
+   "commit": "2c7efd88adf1b847cdff00cfdb166fdeb8b6953c",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash",
+    "home_we_sh"
+   ],
+   "needs": {
+    "packages": [
+     "supercollider-portedplugins",
+     "unzip"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "granchild",
+   "url": "https://github.com/schollz/granchild",
+   "description": "quantized granular sequencer",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "granulator",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/granchild/41894",
+   "commit": "124adb1c96d3c59a15d03f5c070610456405d7fb",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "projects": [
+     "kolor"
+    ]
+   }
+  },
+  {
+   "folder": "grd",
+   "url": "https://github.com/yotamorimoto/grd",
+   "description": "a model of sonic behaviour",
+   "author": "yota",
+   "tags": [
+    "generative",
+    "art",
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/grd/33768",
+   "commit": "8b6a64e5579fd2f4f8ab1162580647c19dbf26b2",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "grendy",
+   "url": "https://github.com/cfdrake/grendy",
+   "description": "simple drone synth, grendel drone commander inspired",
+   "author": "cfd90",
+   "tags": [
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/31721",
+   "commit": "b9111da40f53ff42dd5b199cbe186728c2caad83",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "greyhole",
+   "url": "https://github.com/justmat/greyhole",
+   "description": "echo / delay",
+   "author": "justmat",
+   "tags": [
+    "delay"
+   ],
+   "discussion": "https://llllllll.co/t/greyhole/27687",
+   "commit": "3caf14778469850e1035a57eda9d22d8582bc88d",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "grid-test",
+   "url": "https://github.com/okyeron/grid-test",
+   "description": "A utility script for testing grids",
+   "author": "okyeron",
+   "tags": [
+    "utility",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/grid-test/29346",
+   "commit": "22c7f9848dfb4bdf97802d7e36705391d396e5c0",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "gridofpoints",
+   "url": "https://github.com/duncangeere/gridofpoints",
+   "description": "sixteen notes, seven timbres",
+   "author": "duncangeere",
+   "tags": [
+    "generative",
+    "controller",
+    "norns",
+    "grid",
+    "arc",
+    "crow",
+    "midi",
+    "jf"
+   ],
+   "discussion": "https://llllllll.co/t/52122",
+   "commit": "93c3b8b5622736175f9ba6441d49bef447383fff",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "optional": [
+     "mx.samples"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "gridofrings",
+   "url": "https://github.com/smonthms/gridofrings",
+   "description": "A Karper-esque take on Duncan Geere's gridofpoints",
+   "author": "smonthms",
+   "tags": [
+    "grid",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/gridofrings/65138",
+   "commit": "50e33dd5e28ea001aa46735c796d1e3e1c0e6d88",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "gridstep",
+   "url": "https://github.com/Quixotic7/gridstep",
+   "description": "16 track isomorphic grid sequencer for timber and midi",
+   "author": "Quixotic7",
+   "tags": [
+    "sequencer",
+    "midi",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/38559",
+   "commit": "f6a960b442d93db9d7e02bc368db99f1e5c139a3",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "projects": [
+     "molly_the_poly"
+    ]
+   }
+  },
+  {
+   "folder": "groovecats",
+   "url": "https://github.com/Quixotic7/groovecats",
+   "description": "physics based sequencer for people who like cats",
+   "author": "Quixotic7",
+   "tags": [
+    "sequencer",
+    "generative",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/46075",
+   "commit": "af50ca7414acbc2ab85a6d30433a8b0202d306d8",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "thebangs"
+    ]
+   }
+  },
+  {
+   "folder": "grurder",
+   "url": "https://github.com/icco/grurder",
+   "description": "generative dual-voice MIDI sequencer with Euclidean rhythms and Turing Machine melodies",
+   "author": "icco",
+   "tags": [
+    "sequencer",
+    "midi",
+    "generative",
+    "euclidean"
+   ],
+   "discussion": "",
+   "commit": "daf044e3db0c3f456d36facbe9714eebd1e38014",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "hachi",
+   "url": "https://github.com/pangrus/hachi",
+   "description": "euclidean drum machine emulating the TR-808 sound",
+   "author": "pangrus",
+   "tags": [
+    "drum"
+   ],
+   "discussion": "https://llllllll.co/t/35947",
+   "commit": "e9d807a0a2f501d2dd62f920b615a77fa1ce309b",
+   "license": "other",
+   "kind": "script",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "hands",
+   "url": "https://github.com/danielrigler/hands",
+   "description": "A piano player.",
+   "author": "dddstudio",
+   "tags": [
+    "generative",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/hands/75439",
+   "commit": "58c59e4db6ecc7b6a9f73e7f7b420d81fc94df2e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "haven",
+   "url": "https://github.com/tai-studio/haven",
+   "description": "a safe space?",
+   "author": "LFSaw",
+   "tags": [
+    "synth",
+    "art",
+    "midi",
+    "noise"
+   ],
+   "discussion": "https://llllllll.co/t/haven/21285",
+   "commit": "f8d859f3bb19f60f78dfe2adbbdae1cc5bd5f177",
+   "license": "GPL-2.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "haze",
+   "url": "https://github.com/szymonkaliski/haze",
+   "description": "four track live granular looper",
+   "author": "SzymonKaliski",
+   "tags": [
+    "looper",
+    "granulator"
+   ],
+   "discussion": "https://llllllll.co/t/haze/41781",
+   "commit": "1d91f35d6dc3dcee814919cee1fbf076a62c9036",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "here-there",
+   "url": "https://github.com/speakerdamage/here-there",
+   "description": "the sound begins here but you began there",
+   "author": "speakerdamage",
+   "tags": [
+    "granulator",
+    "audio_fx",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/here-there/36170",
+   "commit": "1d0bcf5a6be9e7ac1fafa87e066039f6e150c428",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "hid_demo",
+   "url": "https://github.com/okyeron/hid-demo",
+   "description": "demo scripts for hid functionality",
+   "author": "okyeron",
+   "tags": [
+    "eduscript"
+   ],
+   "discussion": "https://llllllll.co/t/hid-demo/21315",
+   "commit": "79ece89ba991f12d0d3611aa0e97691342d84cb4",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "Hiswing",
+   "url": "https://github.com/hanjo-synth/Hiswing",
+   "description": "  a customizable pattern and groove midi generator for Monome Norns ",
+   "author": "Hanjo",
+   "tags": [
+    "sequencer",
+    "midi",
+    "velocity"
+   ],
+   "discussion": "https://llllllll.co/t/hiswing-script/71720",
+   "commit": "66be168ca0e1cd65d4ed2dcd00789e050e45dd3f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "hpns",
+   "url": "https://github.com/hiddenfields/hpns",
+   "description": "probablistic step sequencer for modular. its basically parc",
+   "author": "andy",
+   "tags": [
+    "sequencer",
+    "grid",
+    "crow",
+    "ansible"
+   ],
+   "discussion": "https://llllllll.co/t/hpns/32689",
+   "commit": "2af38ae8f5402631af1164fb2139f67ee38715fa",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Ansible",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "hs010",
+   "url": "https://github.com/Karolis-Lasys/hs010",
+   "description": "Bass and lead voice with a multi-playhead sequencer.",
+   "author": "onegin",
+   "tags": [
+    "synth",
+    "sequencer",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/hs010-happy-synthesis-010",
+   "commit": "b0e5edadd8eb5465372a1f27b606e0f0c9e726f2",
+   "license": "MIT",
+   "kind": "nb voice",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "icarus",
+   "url": "https://github.com/schollz/icarus",
+   "description": "supersaw synth with feedback",
+   "author": "infinitedigits",
+   "tags": [
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/icarus/43271",
+   "commit": "c60ed10bb8f5ae68eeac038e6608cf44c942da51",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "iiitoii",
+   "url": "https://github.com/andr-ew/iiitoii",
+   "description": " a collection of iii community scripts ported to norns + crow ",
+   "author": "andrew",
+   "tags": [
+    "jf",
+    "crow",
+    "arc",
+    "grid",
+    "mod"
+   ],
+   "discussion": "https://llllllll.co/t/iiitoii-beta",
+   "commit": "ccb05bb7066b522d0376f5683e6fa6a00a9b2b9b",
+   "license": "none",
+   "kind": "mod",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "impact",
+   "url": "https://github.com/Mendrzec/impact",
+   "description": "drum machine based on arturia's drumbrute impact",
+   "author": "Mendrzec",
+   "tags": [
+    "drum",
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/impact/45247",
+   "commit": "d230a5b7b35fff3064737ba457d2fbab5deb8d6f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "midigrid"
+    ]
+   }
+  },
+  {
+   "folder": "ingenue",
+   "url": "https://github.com/seajaysec/ingenue",
+   "description": "responsive browser ui for norns. runs on the device alongside maiden.",
+   "author": "seajay",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/ingenue-a-modern-responsive-web-interface-for-norns/74794",
+   "commit": "376601725a14e5b8708594cb11a4f382ddb96263",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "fixes": [
+    "home_we_sh"
+   ],
+   "needs": {
+    "packages": [
+     "curl"
+    ],
+    "build": [
+     "make"
+    ],
+    "data": [
+     "https://raw.githubusercontent.com/seajaysec/ingenue/main/install.sh"
+    ],
+    "hardware": [
+     "ER-301",
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "initenere",
+   "url": "https://github.com/linusschrab/initenere",
+   "description": "2-dimensional polyrythmic, random note sequencer.",
+   "author": "vicimity",
+   "tags": [
+    "sequencer",
+    "crow",
+    "midi",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/initenere/41193",
+   "commit": "91759ddbcb5ff356eaa4bebe75e1d3b12f2f7dab",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "molly_the_poly",
+     "mx.samples",
+     "thebangs"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "internorns",
+   "url": "https://github.com/schollz/internorns",
+   "description": "a live-coding environment",
+   "author": "infinitedigits",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/internorns/46565",
+   "commit": "e1eaa29589d7b104286fe6b79e0e24a0e9432462",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "projects": [
+     "mx.samples"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "interpret",
+   "url": "https://github.com/yotamorimoto/interpret",
+   "description": "just-interpret-engine",
+   "author": "yota",
+   "tags": [
+    "utility",
+    "engine"
+   ],
+   "discussion": "https://llllllll.co/t/interpret/46525",
+   "commit": "928e35475a01c7c50b35d7eda275cd922ffdb5f6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "intervaltrainer",
+   "url": "https://github.com/yams7457/intervaltrainer",
+   "description": "interval trainer",
+   "author": "RGB",
+   "tags": [
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/interval-trainer/61087",
+   "commit": "49a35db647bca67c13695e823a7c6fe5da957bc2",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "islands",
+   "url": "https://github.com/junklight/islands.git",
+   "description": "fm7, earthsea, kria, looper",
+   "author": "junklight",
+   "tags": [
+    "sequencer",
+    "synth",
+    "looper",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/islands-0-1/30234",
+   "commit": "5c84d6736656175afbe77efe839e4ee580f1229a",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "projects": [
+     "kria_midi"
+    ]
+   }
+  },
+  {
+   "folder": "isoseq",
+   "url": "https://github.com/carvingCode/isoseq",
+   "description": "isomorphic sequencer for norns and grid",
+   "author": "carvingcode",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/isoseq/21026",
+   "commit": "4bdff2549fc2c4e8b2b1f9ab91b686cf27e10a25",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "passersby"
+    ]
+   }
+  },
+  {
+   "folder": "jala",
+   "url": "https://github.com/ulf/jala",
+   "description": "ambient random sequencer",
+   "author": "ulfster",
+   "tags": [
+    "sequencer",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/jala/41788",
+   "commit": "93a9088159c17fb6778f2daa7b845a0cb4229cbb",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "mx.samples"
+    ]
+   }
+  },
+  {
+   "folder": "jiffy",
+   "url": "https://github.com/lukes-anger/jiffy",
+   "description": "16 second looper",
+   "author": "Molotov",
+   "tags": [
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/jiffy/25475",
+   "commit": "0d189160b29e57ade08e1256645fbd9ed18bb377",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "just-play",
+   "url": "https://github.com/midouest/just-play",
+   "description": "play just friends with midi",
+   "author": "midouest",
+   "tags": [
+    "utility",
+    "crow",
+    "grid",
+    "midi",
+    "jf"
+   ],
+   "discussion": "https://llllllll.co/t/just-play/33979",
+   "commit": "c8dd5ef5e2f3e9405eced12978cc75dc3ae7af74",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "justharmonicon",
+   "url": "https://github.com/sonocircuit/justharmonicon",
+   "description": "subharmonic sequencer for jf",
+   "author": "sonoCircuit",
+   "tags": [
+    "sequencer",
+    "crow",
+    "jf"
+   ],
+   "discussion": "https://llllllll.co/t/justharmonicon",
+   "commit": "e2052cfed8b550ee4a39a7559e7e7a2e7b4a1f53",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "KoiBoi2",
+   "url": "https://github.com/Dillbo/KoiBoi2",
+   "description": "A sequencer based on fish in a pond",
+   "author": "dillbo",
+   "tags": [
+    "sequencer",
+    "midi",
+    "generative"
+   ],
+   "discussion": "https://llllllll.co/t/koiboi2/73410",
+   "commit": "febc0149f5bf313680ee7618ad53c5fb5e29d85a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "kolor",
+   "url": "https://github.com/schollz/kolor",
+   "description": "grid-based sample sequencer",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "drum",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/kolor/40504",
+   "commit": "b46f170c9dbd20a1487c257bea5a50ab57a6ef7b",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "tmi"
+    ]
+   }
+  },
+  {
+   "folder": "kreislauf",
+   "url": "https://github.com/frederickk/kreislauf",
+   "description": "beat sequencing rund um den kreis ",
+   "author": "frederickk",
+   "tags": [
+    "drum",
+    "sequencer",
+    "midi",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/kreislauf",
+   "commit": "5bd60ba1391ff5a6f59f9955b9749ed6e87f8cf0",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "kria_midi",
+   "url": "https://github.com/junklight/kria_midi",
+   "description": "port of kria from ansible",
+   "author": "junklight",
+   "tags": [],
+   "discussion": "https://llllllll.co/t/21255",
+   "commit": "c388e56618826ff233842d5389e4f0bb110cb8c3",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Ansible",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "krill",
+   "url": "https://github.com/jaseknighter/krill",
+   "description": "a Lorenz system sequencer and mod matrix with a physical modelling synthesis engine",
+   "author": "jaseknighter",
+   "tags": [],
+   "discussion": "https://llllllll.co/t/54975",
+   "commit": "2a76acea3b2478f2ef8aab2affba79dec41856c9",
+   "license": "other",
+   "kind": "script",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {
+    "packages": [
+     "mi-ugens",
+     "supercollider-portedplugins"
+    ],
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "l_ll__l",
+   "url": "https://github.com/schollz/l_ll__l_",
+   "description": "interact with a musical emission spectrum",
+   "author": "infinitedigits",
+   "tags": [
+    "generative",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/l-ll-l/58123",
+   "commit": "18ac17b8f28ebfc73947bc9904e4845ccda09d33",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "optional": [
+     "midigrid"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "lamellae",
+   "url": "https://github.com/Not-A-Creative/lamellae",
+   "description": "a music box inspired generative instrument/sequencer",
+   "author": "Not_A_Creative",
+   "tags": [
+    "generative",
+    "sequencer",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/lamellae/69409",
+   "commit": "8aeb6aac101663f60cd3decc1871ff5456b99cb6",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "lamination",
+   "url": "https://github.com/ryleelyman/lamination",
+   "description": "substitution sequencer",
+   "author": "alanza",
+   "tags": [
+    "synth",
+    "sequencer",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/lamination/58652",
+   "commit": "2f87c2bc9f897c690f90baa2da955217016b7bb1",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "ER-301",
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "larc",
+   "url": "https://github.com/justmat/larc",
+   "description": "looper/delay",
+   "author": "justmat",
+   "tags": [
+    "delay",
+    "looper",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/larc/39790",
+   "commit": "0ebb533462fc6c72fb85ff71fc04c02e114a90a7",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "lemniscate",
+   "url": "https://github.com/cachilders/lemniscate",
+   "description": "an 8-track-cassette-inspired looper",
+   "author": "notester",
+   "tags": [
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/lemniscate/67296",
+   "commit": "0fae84352aac04109e1c2ba24287b48eefeb7d6b",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "leslie",
+   "url": "https://github.com/moapacha/leslie",
+   "description": "doppler, tremolo, and the slow spin-up",
+   "author": "sym",
+   "tags": [
+    "audio_fx",
+    "engine"
+   ],
+   "discussion": "",
+   "commit": "23c33c7e1da95a165f7d0819903020725b166cb8",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "less-concepts",
+   "url": "https://github.com/vicimity-dndrks/less_concepts",
+   "description": "1d cellular automata sequencer",
+   "author": "vicimity dani_derks",
+   "tags": [
+    "sequencer",
+    "grid",
+    "crow",
+    "jf",
+    "w",
+    "midi",
+    "generative"
+   ],
+   "discussion": "https://l.llllllll.co/less-concepts-norns",
+   "commit": "d98bfd9d1cce8a958b0aaaabaeea3700c1b45112",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "passersby"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "lissadron",
+   "url": "https://github.com/tai-studio/lissadron",
+   "description": "seeding fields forever",
+   "author": "LFSaw",
+   "tags": [
+    "synth",
+    "generative",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/lissadron/32509",
+   "commit": "0d65009f76c275b8969fa8780c8bf0db48b0de98",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_open_comment"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "loom",
+   "url": "https://github.com/markwheeler/loom",
+   "description": "pattern weaving sequencer for grids",
+   "author": "markeats",
+   "tags": [
+    "sequencer",
+    "generative",
+    "midi",
+    "jf",
+    "crow",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/loom/21091",
+   "commit": "25a6459995c3f180cfd12fa75353033a97952115",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "lorenz",
+   "url": "https://github.com/Ericxgao/lorenz",
+   "description": "strange attractors for crow",
+   "author": "oksami",
+   "tags": [
+    "happyaccident",
+    "norns",
+    "utilities",
+    "utility",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/71465",
+   "commit": "1ed3688a54dcbeb22f73f6611a5dca2e780899c6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow",
+     "crow (ii)"
+    ]
+   }
+  },
+  {
+   "folder": "lorenzos-drums",
+   "url": "https://github.com/schollz/lorenzos-drums",
+   "description": "an electroacoustic drumset and sequencer",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "drum"
+   ],
+   "discussion": "https://llllllll.co/t/lorenzos-drums/52549",
+   "commit": "f45001518f627e7ffbe33b1996266026b2f4167b",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "optional": [
+     "midigrid"
+    ],
+    "data": [
+     "https://github.com/schollz/lorenzos-drums/releases/download/samples/lorenzos-drums.tar.gz"
+    ]
+   }
+  },
+  {
+   "folder": "loudnumbers_norns",
+   "url": "https://github.com/loudnumbers/loudnumbers_norns",
+   "description": "data sonification for norns",
+   "author": "duncangeere",
+   "tags": [
+    "norns",
+    "sequencer",
+    "generative",
+    "midi",
+    "crow",
+    "utility",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/loud-numbers-data-sonification-with-norns/51353",
+   "commit": "7d4390eb58dde03fbdeec301a5e86a0ecdc8d5c4",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "luck",
+   "url": "https://github.com/isabelgk/luck",
+   "description": "probabilistic sequencer",
+   "author": "isabelgk",
+   "tags": [
+    "sequencer",
+    "generative"
+   ],
+   "discussion": "",
+   "commit": "d469280a4315a6224d17d2e7e0136b304b239caa",
+   "license": "other",
+   "kind": "script",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "m18s",
+   "url": "https://github.com/jlmitch5/m18s",
+   "description": "a sequencer based on the RYK M-185",
+   "author": "jlmitch5",
+   "tags": [
+    "generative",
+    "sequencer",
+    "synth",
+    "jf",
+    "midi",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/m18s-now-for-norns/32068",
+   "commit": "b749fc0792197c3906e36554816e0cbed1677eab",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "magnetar",
+   "url": "https://github.com/rync/magnetar",
+   "description": "polyphonic pulsar synthesizer",
+   "author": "rync",
+   "tags": [
+    "synth",
+    "midi",
+    "keyboard"
+   ],
+   "discussion": "https://llllllll.co/t/magnetar/74381",
+   "commit": "83a0895fb2363155ae02132bdc2dbd6292f54099",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "magpie",
+   "url": "https://github.com/cachilders/magpie",
+   "description": "signal routing and modulated note echo for midi and cv",
+   "author": "notester",
+   "tags": [
+    "midi",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/magpie/67460",
+   "commit": "7569e0933c089ce38a55206d8b8131499839bfb8",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "makebreakbeat",
+   "url": "https://github.com/schollz/makebreakbeat",
+   "description": "make breakbeats from samples",
+   "author": "infinitedigits",
+   "tags": [
+    "sampler",
+    "drum"
+   ],
+   "discussion": "https://llllllll.co/t/makebreakbeat/53301",
+   "commit": "f709bafd02dd6b44dc72d31794feeb9d3bae0348",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "aubio",
+     "sox",
+     "wget"
+    ],
+    "data": [
+     "https://github.com/schollz/makebreakbeat/releases/download/v0.1.0/sox"
+    ]
+   },
+   "writes_code": true
+  },
+  {
+   "folder": "mangl",
+   "url": "https://github.com/notjustmat/mangl",
+   "description": "a 7 track granular sample player",
+   "author": "justmat",
+   "tags": [
+    "granulator",
+    "grid",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/21066",
+   "commit": "9c085fdec938c372f23dbbf4afaac3aa52fa35c2",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "manifold",
+   "url": "https://github.com/carltesta/manifold",
+   "description": "multi-effects processing for live performance",
+   "author": "carltesta",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/manifold/22098",
+   "commit": "4780c1b1f4dfc7eb9e96aafab1444bbafdcca2e1",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "marcovaldo",
+   "url": "https://github.com/cachilders/marcovaldo",
+   "description": "spatial sequencer with cats",
+   "author": "notester",
+   "tags": [
+    "sequencer",
+    "arc",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/marcovaldo/66119",
+   "commit": "56ab94c462907035bae089e0ad431d5522813db6",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "mx.synths"
+    ],
+    "hardware": [
+     "Ansible",
+     "Disting EX",
+     "ER-301",
+     "Just Friends",
+     "W/",
+     "crow",
+     "crow (ii)"
+    ]
+   }
+  },
+  {
+   "folder": "massif",
+   "url": "https://github.com/justmat/massif",
+   "description": "8 band resonator",
+   "author": "justmat",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/massif/",
+   "commit": "3daf8d9e5770612a4e2613f6d286351818712ddc",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "MDPatch",
+   "url": "https://github.com/hanjo-synth/MDPatch",
+   "description": " a powerful and flexible MIDI CC randomizer for the Elektron Machinedrum",
+   "author": "Hanjo",
+   "tags": [
+    "midi",
+    "controller",
+    "utility",
+    "performance"
+   ],
+   "discussion": "https://llllllll.co/t/machine-drum-randomizer-for-monome-norns/71998",
+   "commit": "77eb251c09ca6b9a7267377887eac3dde650f6f4",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "MDScaler",
+   "url": "https://github.com/hanjo-synth/MDScaler",
+   "description": " a tonal performance utility for the Elektron Machinedrum",
+   "author": "Hanjo",
+   "tags": [
+    "midi",
+    "controller",
+    "utility",
+    "performance"
+   ],
+   "discussion": "https://llllllll.co/t/mdscaler/73236",
+   "commit": "aea6e52a0f797330dce5840ccfaae28073c71438",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "meadowphysics",
+   "url": "https://github.com/dansimco/meadowphysics",
+   "description": "grid-enabled rhizomatic cascading counter",
+   "author": "alphacactus dansimco tehn",
+   "tags": [
+    "sequencer",
+    "synth",
+    "drum",
+    "grid",
+    "crow",
+    "jf"
+   ],
+   "discussion": "https://llllllll.co/t/21185",
+   "commit": "8b738351954e32435a2860efe9fa31d485218f0a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "ack",
+     "mx.synths"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "metrix",
+   "url": "https://github.com/kasperbauer/metrix",
+   "description": "it's like metropolix for norns",
+   "author": "kasperbauer",
+   "tags": [
+    "sequencer",
+    "midi",
+    "grid",
+    "crow"
+   ],
+   "discussion": "",
+   "commit": "6f4914723d2fe81b01cdcd177e20caaf611cca86",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "metronome",
+   "url": "https://github.com/adamstaff/metronome",
+   "description": "bing, buk, buk, buk",
+   "author": "adamstaff",
+   "tags": [
+    "norns",
+    "midi",
+    "nb",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/metronome/72909",
+   "commit": "ae24be83f2776e4236c76d7019b4687ce619370e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "midarto",
+   "url": "https://github.com/mrglennjones/midarto",
+   "description": "two-deck MIDI file DJ: mix .mid files with a crossfader to General MIDI modules or nb voices, with a full 16x8 grid controller",
+   "author": "mrglennjones",
+   "tags": [
+    "grid",
+    "midi",
+    "sequencer",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/midarto/75532",
+   "commit": "09f1de502f53811747613bcff820b45e1b7375ce",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "midi-monitor",
+   "url": "https://github.com/okyeron/midi-monitor.git",
+   "description": "A MIDI monitor for norns",
+   "author": "okyeron",
+   "tags": [
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/midi-monitor/35036",
+   "commit": "d7c48583ef2f4414f0aa8247e92f79acf98f271d",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "midi-review",
+   "url": "https://github.com/niksilver/midi-review",
+   "description": "Simple visualisation, recording and playback of MIDI notes",
+   "author": "niksilver",
+   "tags": [
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/midi-review/60479",
+   "commit": "49469d8c274551a419f2942d8d4e36568e5a6f3c",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "midididi",
+   "url": "https://github.com/dwtong/midididi",
+   "description": "midi cc looper mod",
+   "author": "dwtong",
+   "tags": [
+    "looper",
+    "midi",
+    "mod"
+   ],
+   "discussion": "https://llllllll.co/t/midididi-midi-cc-looper-mod/67129",
+   "commit": "d25b088ef2491a92b3d30dc3eb339b047689cf8d",
+   "license": "none",
+   "kind": "mod",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "midigrid",
+   "url": "https://github.com/jaggednz/midigrid",
+   "description": "Use launchpads and other midi grid devices w/ Norns",
+   "author": "Jaggednz",
+   "tags": [
+    "utility",
+    "midi",
+    "mod"
+   ],
+   "discussion": "https://llllllll.co/t/42336",
+   "commit": "beb75e82ce6421c2fd60398e14a26c5bcf5a33b7",
+   "license": "GPL-3.0-or-later",
+   "kind": "mod",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "midiplayer",
+   "url": "https://github.com/sonocircuit/midiplayer",
+   "description": "midi file playback for norns",
+   "author": "sonoCircuit",
+   "tags": [
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/midiplayer/68868",
+   "commit": "608f4e0f29d99a22910045ceba1f1768dcf3d059",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "nb"
+    ]
+   }
+  },
+  {
+   "folder": "mlr",
+   "url": "https://github.com/tehn/mlr",
+   "description": "live sample-cutting platform",
+   "author": "tehn",
+   "tags": [
+    "sequencer",
+    "sampler",
+    "looper",
+    "delay",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/21145",
+   "commit": "1c21309bdfa1a6bdccd5f4fef5aea9768870732f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "mlre",
+   "url": "https://github.com/sonocircuit/mlre",
+   "description": "extended version of mlr",
+   "author": "sonoCircuit",
+   "tags": [
+    "sequencer",
+    "sampler",
+    "looper",
+    "delay",
+    "grid",
+    "arc",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/mlre/57371",
+   "commit": "4dc468f0342114f79e1db000a777b11364825a6f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "Mnmpatch",
+   "url": "https://github.com/hanjo-synth/Mnmpatch",
+   "description": " a patch randomizer for Elektron Monomachine",
+   "author": "Hanjo",
+   "tags": [
+    "midi",
+    "randomizer",
+    "monomachine",
+    "sound design",
+    "hardware"
+   ],
+   "discussion": "https://llllllll.co/t/mnmpatch/71750",
+   "commit": "0c1905562189953ec1ce0e00528ac26c9bda4137",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "molly_the_poly",
+   "url": "https://github.com/markwheeler/molly_the_poly",
+   "description": "classic polysynth with solar system patch creator",
+   "author": "markeats",
+   "tags": [
+    "synth",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/molly-the-poly/21090",
+   "commit": "76cd4dc86f043546e3525c58e09eba688696172c",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "moln",
+   "url": "https://github.com/antonhornquist/moln",
+   "description": "polyphonic subtractive synthesizer",
+   "author": "jah",
+   "tags": [
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/moln/21111",
+   "commit": "c58466610732e1859915f2b4ef5b1f960ac4d03a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "r"
+    ]
+   }
+  },
+  {
+   "folder": "monitor",
+   "url": "https://github.com/neauoire/monitor",
+   "description": "small kit of midi utilities to transpose and route midi messages",
+   "author": "neauoire",
+   "tags": [
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/23273",
+   "commit": "8a47db5fdaf845fb878c9727c12cfdfc6b2aee01",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "monomaniac",
+   "url": "https://github.com/xmacex/monomaniac",
+   "description": "A mod to toggle stereo and mono input",
+   "author": "xmacex",
+   "tags": [
+    "mod",
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/monomaniac-a-mod-to-toggle-stereo-and-mono-input/63892",
+   "commit": "9157479aa35406ea130f2ec144f776dd06f9c644",
+   "license": "GPL-3.0-or-later",
+   "kind": "mod",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "moonraker",
+   "url": "https://github.com/schollz/moonraker",
+   "description": "explore a galaxy of rhythm",
+   "author": "infinitedigits",
+   "tags": [
+    "drum",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/moonraker/51803",
+   "commit": "02e9278de742a1cc5b59554a718416d4dc118792",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "mosaic",
+   "url": "https://github.com/subvertnormality/mosaic",
+   "description": "enabling you to craft complex rhythms and harmonies effortlessly",
+   "author": "byzero",
+   "tags": [
+    "sequencer",
+    "midi",
+    "generative",
+    "grid",
+    "nb",
+    "crow",
+    "keyboard"
+   ],
+   "discussion": "https://llllllll.co/t/mosaic/69304",
+   "commit": "cd6c44be35ee28d1e7a035f5019801c7f4d93d86",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {
+    "packages": [
+     "curl",
+     "unzip"
+    ],
+    "data": [
+     "https://api.github.com/repos/monome/norns/releases/latest"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "mouse",
+   "url": "https://github.com/cfdrake/mouse",
+   "description": "sound maker and sequencer heavily inspired by Laurie Spiegel's Music Mouse",
+   "author": "cfd90",
+   "tags": [
+    "sequencer",
+    "mouse",
+    "keyboard",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/mouse/41562",
+   "commit": "581d575dcfb23293e7e4044b2be31d08b2e23e9e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "thebangs"
+    ]
+   }
+  },
+  {
+   "folder": "muses",
+   "url": "https://github.com/nolliegray/muses",
+   "description": "a probabilistic, melodic, generative sequencer",
+   "author": "nolliegray",
+   "tags": [
+    "sequencer",
+    "generative",
+    "looper",
+    "midi",
+    "grid",
+    "crow",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/muses/75854",
+   "commit": "a1f02f6e463552f767ed6212ab77fbc3d006c4df",
+   "license": "MIT",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "mx.samples",
+   "url": "https://github.com/schollz/mx.samples",
+   "description": "like mr.radar or mr.coffee but for samples",
+   "author": "infinitedigits",
+   "tags": [
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/mx-samples/41400",
+   "commit": "7ec2007aeeea20e8922e94b0b39402302faaaf7b",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "optional": [
+     "tmi"
+    ]
+   }
+  },
+  {
+   "folder": "mx.synths",
+   "url": "https://github.com/schollz/mx.synths",
+   "description": "like mr.radar or mr.coffee but for synths",
+   "author": "infinitedigits",
+   "tags": [
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/mx-synths/49535",
+   "commit": "ada23b839db5cda0cc36110b588a999c79a2cef3",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "n.kria",
+   "url": "https://github.com/zjb-s/n.kria",
+   "description": "native norns Kria",
+   "author": "zbs",
+   "tags": [
+    "sequencer",
+    "grid",
+    "midi",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/n-kria-0-13-native-norns-kria/60403",
+   "commit": "36c95094ac223a7da7db1eed4546bd10a2b7a389",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "n16o",
+   "url": "https://github.com/jlmitch5/n16o",
+   "description": "i2c-based ER-301 control via KORG nanoKONTROL2",
+   "author": "jlmitch5",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/n16o/28198",
+   "commit": "329608416ee0090c7adfc545d7613f80ecb71622",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "n_rg_rd",
+   "url": "https://github.com/frederickk/noergaard",
+   "description": "A small library to generate N\u00f8rg\u00e5rd infinity sequences for Norns",
+   "author": "frederickk",
+   "tags": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
+   "discussion": "",
+   "commit": "44a38edd1b7579ab79ba22f258d02f0c5402158a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nameless-nightmare",
+   "url": "https://github.com/xO-xN/nameless-nightmare",
+   "description": "A Norns granular synthesizer, inspired by solar system.",
+   "author": "xo-xn",
+   "tags": [
+    "granulator",
+    "drone",
+    "art",
+    "happyaccident"
+   ],
+   "discussion": "https://llllllll.co/t/nameless-nightmare/68145",
+   "commit": "b0b599a6889a079322d164d31c3cd7de4004301a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "narf",
+   "url": "https://github.com/rync/NARF",
+   "description": "quad sequential midi source with fractional durations",
+   "author": "rync",
+   "tags": [
+    "sequencer",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/narf-quad-sequential-midi-sequencer/74168",
+   "commit": "eb7c1a28e98f8797b314eed9edb0f12c8a0fbd4b",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "nb",
+   "url": "https://github.com/sixolet/nb",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "400e0b3889d44b0f4f989e27e9a34f1ae732e376",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nb_ansible",
+   "url": "https://github.com/sixolet/nb_ansible",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "46a85dd0db69ed5b80e01fe5cb3e419138b7f492",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Ansible",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nb_crow",
+   "url": "https://github.com/sixolet/nb_crow",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "bac2a6d765e1511588e2f5a774259a8fb5791689",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nb_drumcrow",
+   "url": "https://github.com/entzmingerc/nb_drumcrow",
+   "description": "norns mod that turns crow into a synth using nb",
+   "author": "postsolarpunk",
+   "tags": [
+    "mod",
+    "synth",
+    "crow",
+    "drum",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/nb-drumcrow-norns-mod-that-turns-crow-into-a-4-voice-synth/69066",
+   "commit": "892ee538d88a3af20dc77fb3a5fdd070df0dc56f",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow",
+     "crow (ii)"
+    ]
+   }
+  },
+  {
+   "folder": "nb_ex_macro_2",
+   "url": "https://github.com/brokyo/nb_ex_macro_2",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "e849c10af76a8c7bcf9a4b669432ecc97affb815",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Disting EX",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nb_fluid",
+   "url": "https://github.com/vehka/nb_fluid",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "97f6cbb8d73eb670b873443ec47772c839b67682",
+   "license": "MIT",
+   "kind": "nb voice",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "nb_jf",
+   "url": "https://github.com/sixolet/nb_jf",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "fc0922feb5f8e91f7732602a3b99716bf7099e78",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nb_midiconfig",
+   "url": "https://github.com/dstroud/nb_midiconfig",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "6a8b04439d9080005f261833a165a797c39e10aa",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nb_monamie",
+   "url": "https://github.com/sonocircuit/nb_monamie",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "c0824a613f6194b75925d732320941d6af1d3e8c",
+   "license": "GPL-3.0-or-later",
+   "kind": "nb voice",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "nb_murder",
+   "url": "https://github.com/dwtong/nb_murder",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "356689c1786e489d619c16631f238a2131b1897c",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow",
+     "crow (ii)"
+    ]
+   }
+  },
+  {
+   "folder": "nb_mxsynths",
+   "url": "https://github.com/sonocircuit/nb_mxsynths",
+   "description": "mx.synths as an nb player",
+   "author": "sonoCircuit",
+   "tags": [
+    "mod",
+    "synth",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/n-b-et-al-v0-1/60374/324?u=sonocircuit",
+   "commit": "89d45cb87e3f6361b0e827cd276b129fddd7d233",
+   "license": "MIT",
+   "kind": "nb voice",
+   "bundle": "norns-community-mods",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "nb_plak",
+   "url": "https://github.com/sonocircuit/nb_plak",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "d14f4184fd94beeceb2fe71ef2a97bd206ab88ee",
+   "license": "GPL-3.0-or-later",
+   "kind": "nb voice",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "nb_plyprc",
+   "url": "https://github.com/sonocircuit/nb_plyprc",
+   "description": "a norns classic as nb player",
+   "author": "sonoCircuit",
+   "tags": [
+    "mod",
+    "synth",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/n-b-et-al-v0-1/60374/324?u=sonocircuit",
+   "commit": "eb9ea9219ae3a8002434ca8934d0455bbfd73968",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nb_polyform",
+   "url": "https://github.com/sonocircuit/nb_polyform",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "7880ce9c0666af823238348571f1d9a2e0b2c139",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nb_polyperc",
+   "url": "https://github.com/dstroud/nb_polyperc",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "714bd0c5b811f7cb21b7a7b8340891ffee4b5670",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nb_router",
+   "url": "https://github.com/dstroud/nb_router",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "229ca0a3e494b16519534727c0302622897817a7",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nb_rudiments",
+   "url": "https://github.com/entzmingerc/nb_rudiments",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "d14ed8a20b21672375067f964ae59548e50dd718",
+   "license": "MIT",
+   "kind": "nb voice",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "nb_sidFM",
+   "url": "https://github.com/sonocircuit/nb_sidFM",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "c374fca255478b3e6d59b8506376470653ce9bb1",
+   "license": "GPL-3.0-or-later",
+   "kind": "nb voice",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "nb_smpKit",
+   "url": "https://github.com/sonocircuit/nb_smpKit",
+   "description": "sample playback as an nb player",
+   "author": "sonoCircuit",
+   "tags": [
+    "mod",
+    "sampler",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/n-b-et-al-v0-1/60374/324?u=sonocircuit",
+   "commit": "22cd2375b01366834b8160551f935cc3481463c1",
+   "license": "MIT",
+   "kind": "nb voice",
+   "bundle": "norns-community-mods",
+   "needs": {}
+  },
+  {
+   "folder": "nb_tonic",
+   "url": "https://github.com/sonocircuit/nb_tonic",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "7d400d651e782f98ca46f1fa845bf0ed0e20a1d4",
+   "license": "MIT",
+   "kind": "nb voice",
+   "bundle": "norns-community-mods",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "nb_txo",
+   "url": "https://github.com/chailight/nb_txo",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "fe6e6a9c1fcc4a25e81efc35c79b92b3be8e2202",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "TXo",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nb_txo_euro",
+   "url": "https://github.com/brokyo/nb_txo_euro",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "29b4f188f5d7306045b57ce0b443ce6f16805273",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "TXo",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nb_txo_lfo",
+   "url": "https://github.com/brokyo/nb_txo_lfo",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "adb8a9c7ce9a782f00566f78e385cc1be438c0b6",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "TXo",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nb_wsyn",
+   "url": "https://github.com/sixolet/nb_wsyn",
+   "description": "",
+   "author": "",
+   "tags": [],
+   "discussion": "",
+   "commit": "bb08fc58b69680b9b5caa4c7e1256f16419984bc",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nc01-drone",
+   "url": "https://github.com/monome-community/nc01-drone",
+   "description": "norns/circle/01 drone in three worlds",
+   "author": "norns-community",
+   "tags": [
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/norns-circle-01-drone-in-three-worlds/28582",
+   "commit": "e3a83d6d7189a00b1b34d37eba8556a670568e4f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nc02-rs",
+   "url": "https://github.com/monome-community/nc02-rs",
+   "description": "norns/circle/02 rhythm and sound",
+   "author": "norns-community",
+   "tags": [
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/norns-circle-02-rhythm-and-sound/31645",
+   "commit": "c358c4efd21a1a8ea5564bc1be3c1b4a6c2e128e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nc03-ds",
+   "url": "https://github.com/monome-community/nc03-ds",
+   "description": "norns/circle/03 dressed in sequins",
+   "author": "norns-community",
+   "tags": [
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/norns-circle-03-dressed-in-sequins/57649",
+   "commit": "1148bcaca5df267a62ab8b9c93ec9a30f541f311",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "ndls",
+   "url": "https://github.com/andr-ew/ndls",
+   "description": "4-track modeless tape looper, delay, & sampler",
+   "author": "andrew",
+   "tags": [
+    "delay",
+    "looper",
+    "sampler",
+    "grid",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/ndls/",
+   "commit": "b2857b44a709e4d548a1d5aa52d846026b0ffd87",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "submodule lib/cartographer without a license",
+    "submodule lib/crops without a license",
+    "submodule lib/patcher without a license",
+    "submodule lib/patcher2 without a license",
+    "submodule lib/pattern_time_extended without a license",
+    "submodule lib/produce without a license"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nice-tapes",
+   "url": "https://github.com/MentalSandal/nice-tapes",
+   "description": "a norns mod for customised tape names",
+   "author": "MentalSandal",
+   "tags": [
+    "mod"
+   ],
+   "discussion": "https://llllllll.co/t/nice-tapes-a-norns-mod-for-customised-tape-names",
+   "commit": "ee8eff72bea95e8c1188a6596d9264cb81a91053",
+   "license": "other",
+   "kind": "mod",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nisp",
+   "url": "https://github.com/itsyourbedtime/NISP",
+   "description": "scheme dialect livecoding tracker for norns",
+   "author": "its_your_bedtime",
+   "tags": [
+    "sequencer",
+    "tracker"
+   ],
+   "discussion": "https://llllllll.co/t/nisp/27596",
+   "commit": "b4a2c14fba4e53a1883d64fa4e99bddcf0a41ee6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "timber"
+    ]
+   }
+  },
+  {
+   "folder": "nmMelodyMagic",
+   "url": "https://github.com/TuesdayNightMachines/nmMelodyMagic",
+   "description": "a port of ken stone's infinite melody and modulo magic cgs serge modules",
+   "author": "NightMachines",
+   "tags": [
+    "sequencer",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/nmmelodymagic/",
+   "commit": "00c8583d20d4ab6bc26253df41cd297a6eb607e5",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "optional": [
+     "midigrid"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "nmQuadroDubber",
+   "url": "https://github.com/TuesdayNightMachines/nmQuadroDubber",
+   "description": "overdub external audio onto four tape loops",
+   "author": "NightMachines",
+   "tags": [
+    "delay",
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/nmquadrodubber",
+   "commit": "d6ffa75da829d817294dcf5286948afbd10869e9",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nmRain",
+   "url": "https://github.com/TuesdayNightMachines/nmRain",
+   "description": "a weird stereo delay effect for external audio",
+   "author": "NightMachines",
+   "tags": [
+    "delay"
+   ],
+   "discussion": "https://llllllll.co/t/nmrain/",
+   "commit": "95701bff6b15f422b144cd1cb391e96eb845ca72",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nmSmartyPants",
+   "url": "https://github.com/TuesdayNightMachines/nmSmartyPants",
+   "description": "deform external audio with math and impress your nerd friends",
+   "author": "NightMachines",
+   "tags": [
+    "delay",
+    "looper",
+    "granulator"
+   ],
+   "discussion": "https://llllllll.co/t/nmsmartypants/",
+   "commit": "f2883bf43d837cd53aeca2035290cdbed9c8ff2c",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "noize",
+   "url": "https://github.com/deeg-deeg-deeg/noize",
+   "description": "noize is a little synth to make some noise - simple as that!",
+   "author": "deeg_deeg_deeg",
+   "tags": [
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/noize/61967",
+   "commit": "2fc105860781d989510d86c360e8ace951d90c79",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "noizeop",
+   "url": "https://github.com/deeg-deeg-deeg/noizeop",
+   "description": "Four oscillators, six algorithms to mix and mangle.",
+   "author": "deeg_deeg_deeg",
+   "tags": [
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/noizeop/61966",
+   "commit": "a9637068d1125396a10170b9895db3bd1ef820fd",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "nompler",
+   "url": "https://github.com/rync/nompler",
+   "description": "faux rompler with decent performance",
+   "author": "rync",
+   "tags": [
+    "rompler",
+    "polysynth"
+   ],
+   "discussion": "",
+   "commit": "33973b308364298f9f4be4805a9b3e1cfbfaef6a",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "norman",
+   "url": "https://github.com/crimclark/norman",
+   "description": "simple audio utility",
+   "author": "crim",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/norman/22606",
+   "commit": "d3bf236f1f3c90275eb965311cb83fc962e23821",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "norns.online",
+   "url": "https://github.com/schollz/norns.online",
+   "description": "remotely control norns from the browser",
+   "author": "infinitedigits",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/norns-online/38547",
+   "commit": "6a2fc4300869c2fa872e9852ff1bcfcf788c8b2f",
+   "license": "MIT",
+   "kind": "script",
+   "not_bundled": [
+    "binary jack_capture"
+   ],
+   "needs": {
+    "packages": [
+     "ffmpeg"
+    ],
+    "build": [
+     "go"
+    ]
+   }
+  },
+  {
+   "folder": "nornsfetch",
+   "url": "https://github.com/tapecanvas/nornsfetch",
+   "description": "neofetch style system info for norns",
+   "author": "tapecanvas",
+   "tags": [
+    "art",
+    "utility"
+   ],
+   "discussion": "",
+   "commit": "196becfa63bdf32b4b8f023cad58ed963606c725",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "nydl",
+   "url": "https://github.com/sixolet/nydl",
+   "description": "beat-synced looper, slicer, and sequencer",
+   "author": "sixolet",
+   "tags": [
+    "delay",
+    "looper",
+    "sequencer",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/nydl/51886",
+   "commit": "7ec1654636241ba116fdfcbb49ca52e543c72108",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "o-o-o",
+   "url": "https://github.com/schollz/o-o-o",
+   "description": "connect-the-dots sequencer w/ fm synthesizer",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/o-o-o",
+   "commit": "c96d644c5b4c75d1b62528609fcdce5e8b9f914f",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "wget"
+    ],
+    "optional": [
+     "midigrid",
+     "mx.samples"
+    ],
+    "data": [
+     "https://raw.githubusercontent.com/schollz/LuaFormat/master/lua-format.py"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "oblique",
+   "url": "https://github.com/stvnrlly/oblique",
+   "description": "a mod to insert oblique strategies into the params menu",
+   "author": "stvnrlly",
+   "tags": [
+    "mod"
+   ],
+   "discussion": "https://llllllll.co/t/oblique-consult-the-deck/50578",
+   "commit": "dd1c6b599aa96b5b3d3a5869382e84017d7db600",
+   "license": "other",
+   "kind": "mod",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "oilcan",
+   "url": "https://github.com/zjb-s/oilcan",
+   "description": "monophonic digital-style percussion voice",
+   "author": "zbs",
+   "tags": [
+    "mod",
+    "drum",
+    "synth",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/oilcan-percussion-co/60754",
+   "commit": "257915f433c7d2c32b2b09c4fe5eed5434a16de5",
+   "license": "none",
+   "kind": "nb voice",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "onehanded",
+   "url": "https://github.com/mimetaur/onehanded",
+   "description": "minimal manual controller script",
+   "author": "mimetaur",
+   "tags": [
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/onehanded/25869",
+   "commit": "c530b8184d0b4e1db71167e7991e3f47b47de865",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "ong",
+   "url": "https://github.com/dst78/ong",
+   "description": "ocean noise generator",
+   "author": "anoikisnomads",
+   "tags": [
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/ong-ocean-noise-generator-for-monome-norns/50364/3",
+   "commit": "12b23b3c9d7bc68ea45aa51f2eb51170131e13c2",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "oooooo",
+   "url": "https://github.com/schollz/oooooo",
+   "description": "digital tape loops, x 6",
+   "author": "infinitedigits",
+   "tags": [
+    "looper",
+    "delay",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/oooooo",
+   "commit": "67c29d3a3d8eb53e95fe47a20c00b954df2e0023",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "optional": [
+     "kolor",
+     "norns.online"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "orbital",
+   "url": "https://github.com/P1505/orbital",
+   "description": "orbital is an experiment in simple sequences and interface design",
+   "author": "P1505",
+   "tags": [
+    "sequencer",
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/orbital-norns/21379",
+   "commit": "f2747a04306be66efa9181f3040f3693e5163129",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "orca",
+   "url": "https://github.com/itsyourbedtime/orca",
+   "description": "visual programming language, designed to create procedural sequencers on the fly",
+   "author": "its_your_bedtime",
+   "tags": [
+    "sequencer",
+    "tracker",
+    "generative",
+    "looper",
+    "midi",
+    "keyboard",
+    "arc",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/22492",
+   "commit": "6d8e38e0ac9a9cb779dfd4553b9f89b98283b7ea",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "timber"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "orgn",
+   "url": "https://github.com/andr-ew/orgn",
+   "description": " 3-operator FM synth + fx for norns ",
+   "author": "andrew",
+   "tags": [
+    "audio_fx",
+    "synth",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/orgn/",
+   "commit": "774e1518992c6fee5d21747da564a18f5f880aac",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "submodule lib/nest without a license",
+    "submodule lib/tune without a license"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "orgnwrms",
+   "url": "https://github.com/andr-ew/orgnwrms",
+   "description": "orgn + wrms",
+   "author": "andrew",
+   "tags": [
+    "synth",
+    "delay",
+    "looper",
+    "audio_fx",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/orgn/",
+   "commit": "09555fc1e2d6c06486ae2a2bd439884ff0a41f2c",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "orgn",
+     "wrms"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "ortf",
+   "url": "https://github.com/felart/ORTF",
+   "description": "Sort of Radio music clone where each audio file in tape folder is a station",
+   "author": "felart",
+   "tags": [
+    "utility",
+    "sampler",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/ortf/39694",
+   "commit": "2de4e5d7089098c58e0509cbebab4b80833bff3f",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "otis",
+   "url": "https://github.com/justmat/otis",
+   "description": "dual tape delay/looper/sampler",
+   "author": "justmat",
+   "tags": [
+    "delay",
+    "looper",
+    "sampler"
+   ],
+   "discussion": "https://llllllll.co/t/22149",
+   "commit": "2864176aaefa903347a5457e6d83a75f99298d21",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "overtones",
+   "url": "https://github.com/TheTrackdriver/overtones",
+   "description": "a synth based on additive synthesis",
+   "author": "trackdriver",
+   "tags": [
+    "synth",
+    "additive",
+    "midi",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/overtones/72641",
+   "commit": "536334ffdb8b1721a2457a0f9d033d249e87f99b",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "overwintering",
+   "url": "https://github.com/markwheeler/overwintering",
+   "description": "Bird migration patterns as sound",
+   "author": "markeats",
+   "tags": [
+    "generative"
+   ],
+   "discussion": "https://llllllll.co/t/overwintering/58444",
+   "commit": "f35831b4995648f70f357bc3585d6c5525c8f0c4",
+   "license": "GPL-3.0+other",
+   "kind": "script",
+   "not_bundled": [
+    "license: GPL-3.0+other"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "p8",
+   "url": "https://github.com/p3r7/p8",
+   "description": "run PICO-8 tweetcarts on norns",
+   "author": "eigen",
+   "tags": [
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/37947",
+   "commit": "57f604030cb03f599fd9c77570f64425e5c964c6",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "paracosms",
+   "url": "https://github.com/schollz/paracosms",
+   "description": "sampler + tracker to construct imaginary worlds",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "tracker",
+    "sampler",
+    "keyboard",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/paracosms/57350",
+   "commit": "bff2e13d1d365fd1339861c73cae687938359099",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sox",
+     "unzip",
+     "wget"
+    ],
+    "data": [
+     "https://github.com/schollz/paracosms/releases/download/release/extra.zip",
+     "https://github.com/schollz/paracosms/releases/download/release/row1.zip",
+     "https://github.com/schollz/supercollider-plugins/releases/download/plugins/ignore.zip"
+    ]
+   },
+   "writes_code": true
+  },
+  {
+   "folder": "paranibbles",
+   "url": "https://github.com/xmacex/paranibbles",
+   "description": "paranibbles for paradiddles",
+   "author": "xmacex",
+   "tags": [
+    "midi",
+    "sequencer",
+    "norns"
+   ],
+   "discussion": "https://llllllll.co/t/paranibbles/68052/",
+   "commit": "783a1b0659e2914ae616a3cbc9b7d2bfd68afcaa",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "parrot",
+   "url": "https://github.com/jaseknighter/parrot",
+   "description": "cv recorder and player for norns+crow",
+   "author": "jaseknighter",
+   "tags": [
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/53083",
+   "commit": "65a349085cf73a7999a80a8a72f6492a29575f3e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "passersby",
+   "url": "https://github.com/markwheeler/passersby",
+   "description": "west coast style mono synth",
+   "author": "markeats",
+   "tags": [
+    "synth",
+    "midi",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/passersby/21089",
+   "commit": "0869e1473774c0acbcdcac5920bd362145e07a8d",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "passthrough",
+   "url": "https://github.com/nattog/passthrough",
+   "description": "midi passthrough library with examples",
+   "author": "nattog",
+   "tags": [
+    "utility",
+    "mod",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/passthrough/31156",
+   "commit": "3ddfdcd852cca9c562e88f7028f4c95392d27248",
+   "license": "GPL-2.0-or-later",
+   "kind": "mod",
+   "bundle": "norns-community-mods",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "patchwork",
+   "url": "https://github.com/oliviercreurer/patchwork",
+   "description": "dual function sequencer for monome norns, crow and grid",
+   "author": "Olivier",
+   "tags": [
+    "sequencer",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/patchwork/28800",
+   "commit": "6530b5810f61c45d9027ab6a0a7951082cb890c6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "path-trace",
+   "url": "https://github.com/brokyo/path-trace",
+   "description": "A movement recorder for norns and crow",
+   "author": "awakening.systems",
+   "tags": [
+    "crow",
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/path-trace-movement-recorder-for-norns-and-crow/66276",
+   "commit": "8817ef18ff52999568e27b7805f68e88d9963792",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "pedalboard",
+   "url": "https://github.com/21echoes/pedalboard",
+   "description": "chainable effects for live performance",
+   "author": "21echoes",
+   "tags": [
+    "audio_fx",
+    "crow",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/31119",
+   "commit": "81f572cd32f72ed01d352b6970de004dc1197a79",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "mi-ugens",
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "phonotype",
+   "url": "https://github.com/sixolet/phonotype",
+   "description": "livecoding environment",
+   "author": "sixolet",
+   "tags": [
+    "generative",
+    "keyboard",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/49564",
+   "commit": "b7cb9f48c691fcaa2944d74f605efb432679e899",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "phyllis",
+   "url": "https://github.com/justmat/phyllis",
+   "description": "a digitally modeled analog filter",
+   "author": "justmat",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/27988",
+   "commit": "ff0d8985855e960c9964eace31dd437f56dbc64e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "pirate-radio",
+   "url": "https://github.com/norns-study-group/pirate-radio",
+   "description": "community radio for monome norns...yar",
+   "author": "infinitedigits eigen jaseknighter tyleretters",
+   "tags": [
+    "utility",
+    "art",
+    "16n"
+   ],
+   "discussion": "https://llllllll.co/t/pirate-radio/49013",
+   "commit": "febf00e7524fdf25d11806aadb4e62bb00563ea1",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "curl",
+     "ffmpeg",
+     "lame",
+     "sc3-plugins",
+     "vorbis-tools"
+    ],
+    "projects": [
+     "flora"
+    ],
+    "data": [
+     "https://github.com/schollz/dust2dust/releases/download/releases/dust2dust"
+    ]
+   },
+   "writes_code": true
+  },
+  {
+   "folder": "pit-orchisstra",
+   "url": "https://github.com/entzmingerc/pit-orchisstra",
+   "description": "snake game inspired sequencer for norns",
+   "author": "postsolarpunk",
+   "tags": [
+    "generative",
+    "grid",
+    "happyaccident",
+    "keyboard",
+    "nb",
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/pit-orchisstra/66521",
+   "commit": "779ad12395f51c86c817409e091f9c0d1c137084",
+   "license": "MIT",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {
+    "optional": [
+     "midigrid"
+    ]
+   }
+  },
+  {
+   "folder": "pitfalls",
+   "url": "https://github.com/robmckinnon/pitfalls",
+   "description": "microtonal scale explorer / arpeggiator / grid keyboard",
+   "author": "delineator",
+   "tags": [
+    "synth",
+    "utility",
+    "midi",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/pitfalls/37795",
+   "commit": "c5e4074ea91e800806320b8e5db4e9ba040a8ee7",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "molly_the_poly",
+     "mx.samples"
+    ]
+   }
+  },
+  {
+   "folder": "pitter-patter",
+   "url": "https://github.com/schollz/pitter-patter",
+   "description": "sequencer and sampler player based around the OP-1 'pattern' sequencer",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "sampler",
+    "midi",
+    "grid",
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/pitter-patter/68944",
+   "commit": "393b25fbd1a5d77dd87c7a292130ec64f990c6a2",
+   "license": "MIT",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {
+    "optional": [
+     "midigrid"
+    ],
+    "hardware": [
+     "ER-301",
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "piwip",
+   "url": "https://github.com/schollz/piwip",
+   "description": "a sampler that works in realtime",
+   "author": "infinitedigits",
+   "tags": [
+    "looper",
+    "sampler"
+   ],
+   "discussion": "https://llllllll.co/t/piwip/36642",
+   "commit": "5d30b4c14b46d4ebb55cc01d74d805e31fffdb64",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "pixels",
+   "url": "https://github.com/distropolis/pixels",
+   "description": "generative visual sequencer instrument",
+   "author": "distropolis",
+   "tags": [
+    "sequencer",
+    "generative",
+    "synth",
+    "art",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/pixels/38762",
+   "commit": "eb211ede0ee531c216ca5ded9ab62b7aa03d26ec",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {},
+   "writes_code": true
+  },
+  {
+   "folder": "plasma",
+   "url": "https://github.com/tehn/plasma",
+   "description": "function animator",
+   "author": "tehn",
+   "tags": [
+    "art",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/plasma/64038",
+   "commit": "d4e1208614fd7a49bd897e2cd28ff644473f22f5",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "plonky",
+   "url": "https://github.com/schollz/plonky",
+   "description": "string-like keyboard and sequencer",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "keyboard",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/plonky/42520",
+   "commit": "2a7234f4c98c3959bb933e5a86da941fd4816f99",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "midigrid"
+    ],
+    "optional": [
+     "mx.samples"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "pools",
+   "url": "https://github.com/justmat/pools",
+   "description": "a shimmery reverb",
+   "author": "justmat",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/28320",
+   "commit": "4d2ae537c98e7b9df57791694615af14efb94816",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "ppm_norns",
+   "url": "https://github.com/loudnumbers/ppm_norns",
+   "description": "parts per million",
+   "author": "duncangeere",
+   "tags": [
+    "art",
+    "drone",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/ppm/54589",
+   "commit": "36bf522e366a23487829e321c1ad67131ae240ee",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   },
+   "writes_code": true
+  },
+  {
+   "folder": "punchcard",
+   "url": "https://github.com/neauoire/punchcard",
+   "description": "an experimental sequencer that works a bit like the classic punchcard computer",
+   "author": "neauoire",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/23557",
+   "commit": "602fb418ff77c24526db135ed16b2221e5d8e36f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "qfwfq",
+   "url": "https://github.com/cachilders/qfwfq",
+   "description": "A brute-force password hack inspired sequencer.",
+   "author": "notester",
+   "tags": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/qfwfq",
+   "commit": "15b58334d4d8403ca74b062d998ea8f39e1f4782",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "quence",
+   "url": "https://github.com/millxing/QUENCE",
+   "description": "probabilistic 4-track sequencer",
+   "author": "RobSchoen",
+   "tags": [
+    "sequencer",
+    "generative",
+    "grid",
+    "crow",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/quence/29436",
+   "commit": "0dd3224c3af8798807a29f9ce325c52406decc41",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "r",
+   "url": "https://github.com/antonhornquist/r",
+   "description": "general purpose audio patching engine",
+   "author": "jah",
+   "tags": [
+    "lib"
+   ],
+   "discussion": "",
+   "commit": "585ed81e125bab10d31048ad748bfda0f45dcefa",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "rachim",
+   "url": "https://github.com/schollz/rachim",
+   "description": "a five-piece orchestra sequence synthesizer",
+   "author": "infinitedigits",
+   "tags": [
+    "generative",
+    "sequencer",
+    "drone"
+   ],
+   "discussion": "https://llllllll.co/t/rachim/66632",
+   "commit": "2f70ad47551109846f6b9b66f6eb496c43c78b96",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins",
+     "supercollider-portedplugins",
+     "unzip"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "raft",
+   "url": "https://github.com/timothy-taylor/raft",
+   "description": "a scene-setting, softcut-based modulated delay and noise generator",
+   "author": "toomanatees",
+   "tags": [
+    "delay",
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/raft",
+   "commit": "9bee5d386e5989cd5b43daf60a2b693661f9e88d",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "raindrops",
+   "url": "https://github.com/ambalek/raindrops",
+   "description": "generative melodies complete with lo-fi effects",
+   "author": "ambalek",
+   "tags": [
+    "sequencer",
+    "generative",
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/raindrops-simple-generative-synth-sequencer/47633",
+   "commit": "c84339dab65f2c448446871653d5a5596082f56b",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "randomizer_typhon",
+   "url": "https://github.com/danut007ro/randomizer_typhon",
+   "description": "Randomizer for Dreadbox Typhon",
+   "author": "DanielGorgan",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/randomizer-typhon/54196",
+   "commit": "332222020b011885a224ff34f6a2964e235da416",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "rangl",
+   "url": "https://github.com/tgk/rangl",
+   "description": "arc based granular four track sampler with live recording and friction.",
+   "author": "tgk",
+   "tags": [
+    "sampler",
+    "granulator",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/rangl/44673",
+   "commit": "4d7deece32c258057af23371739ac121078c59c6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "rebound",
+   "url": "https://github.com/nf/rebound",
+   "description": "a kinetic sequencer",
+   "author": "enneff",
+   "tags": [
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/23243",
+   "commit": "4dd789476733b79b19dbc8291959a8818b3c185e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "reels",
+   "url": "https://github.com/itsyourbedtime/reels",
+   "description": "a 4-track asynchronous looper, inspired by op-1 tape recorder and mannequins w/ eurorack module.",
+   "author": "its_your_bedtime",
+   "tags": [
+    "looper",
+    "delay"
+   ],
+   "discussion": "https://llllllll.co/t/21030",
+   "commit": "00ed5a196d511bac81bd8393b8f816a767d5d4fd",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "repeater",
+   "url": "https://github.com/spoitras/repeater",
+   "description": "textural delay orchestra with multiple tempo-synced lines. port of the original by Bryant Smith.",
+   "author": "spoitras",
+   "tags": [
+    "delay",
+    "looper",
+    "texture",
+    "engine"
+   ],
+   "discussion": "",
+   "commit": "1b4375743fb3fcc5d432f49ea5919479624c2973",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "repl-looper",
+   "url": "https://github.com/awwaiid/repl-looper",
+   "description": "mash of REPL and looper; a live performance code sequencer",
+   "author": "awwaiid",
+   "tags": [
+    "sequencer",
+    "looper",
+    "grid",
+    "keyboard"
+   ],
+   "discussion": "https://llllllll.co/t/51485",
+   "commit": "cb9b42ac71085009f4efbd840c9b449acc671bd6",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "home_we_sh"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "ribbons",
+   "url": "https://github.com/tehn/ribbons",
+   "description": "folded euclidean arpeggiator",
+   "author": "tehn",
+   "tags": [
+    "sequencer",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/ribbons/72521",
+   "commit": "c56b987fe83ae450b0b7b4095903ac9e958ac9f6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "rpls",
+   "url": "https://github.com/andr-ew/rpls",
+   "description": "varispeed multitap echo",
+   "author": "andrew",
+   "tags": [
+    "delay",
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/rpls/",
+   "commit": "c331d82a40876f99082a38007afe9532c4c9ee22",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "rpmate",
+   "url": "https://github.com/p3r7/rpmate",
+   "description": "record a sound an play it back at various RPM ratios",
+   "author": "eigen",
+   "tags": [
+    "utility",
+    "sampler"
+   ],
+   "discussion": "https://llllllll.co/t/38542",
+   "commit": "a07521b0a9fa417ef370eaf9f47e078f0453a1b1",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "rudiments",
+   "url": "https://github.com/cfdrake/rudiments",
+   "description": "an 8 voice lofi percussion synthesizer and sequencer",
+   "author": "cfd90",
+   "tags": [
+    "sequencer",
+    "drum"
+   ],
+   "discussion": "https://llllllll.co/t/31828",
+   "commit": "80eeb918852720ae452fcb7aa63a149fdc56bc27",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "sam",
+   "url": "https://github.com/justmat/sam",
+   "description": "a simple sample recorder/slicer",
+   "author": "justmat",
+   "tags": [
+    "sampler",
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/23943",
+   "commit": "f79feaf23213f9e4aef8656c1bbfa7f1f4097149",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "sampswap",
+   "url": "https://github.com/schollz/sampswap",
+   "description": "swap samples within loops",
+   "author": "infinitedigits",
+   "tags": [
+    "sampler"
+   ],
+   "discussion": "https://llllllll.co/t/sampswap/53719",
+   "commit": "37e3fb3d14bc49bf459c60a677c4265531a8e80e",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "home_we_sh"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins",
+     "sox",
+     "wget"
+    ],
+    "optional": [
+     "midigrid"
+    ],
+    "data": [
+     "https://github.com/schollz/makebreakbeat/releases/download/v0.1.0/sox",
+     "https://github.com/schollz/sampswap/releases/download/startup/amen_resampled.wav",
+     "https://github.com/schollz/sampswap/releases/download/startup/sendosc"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "samsara",
+   "url": "https://github.com/21echoes/samsara",
+   "description": "a minimalist clock-synced looper",
+   "author": "21echoes",
+   "tags": [
+    "looper",
+    "delay"
+   ],
+   "discussion": "https://llllllll.co/t/34095",
+   "commit": "65a34d5f2e73591fe74fa385f5db129bcc389416",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "samthree",
+   "url": "https://github.com/laderast/samthree",
+   "description": "3 voice looper based on samsara",
+   "author": "ooray",
+   "tags": [
+    "looper",
+    "sampler",
+    "happyaccident"
+   ],
+   "discussion": "https://llllllll.co/t/samthree-three-voice-pitched-looper/60482",
+   "commit": "fc82361a860f9f569cae92fa2ed1126b0ab4397b",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "sath-lemon",
+   "url": "https://github.com/DesioArt/sath-lemon",
+   "description": "4 voice live looper with dynamic loop control and grid visualization",
+   "author": "DesioArt",
+   "tags": [
+    "looper",
+    "grid",
+    "softcut",
+    "live"
+   ],
+   "discussion": "https://llllllll.co/t/4-voice-live-looper-with-grid-visualization/74233",
+   "commit": "352d95b005919cf132844a2ca71593bea02928c6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "schicksalslied",
+   "url": "https://github.com/williamthazard/schicksalslied",
+   "description": "a poetry sequencer",
+   "author": "WilliamHazard",
+   "tags": [
+    "generative",
+    "synth",
+    "art",
+    "sequencer",
+    "keyboard",
+    "grid",
+    "crow",
+    "jf",
+    "w/"
+   ],
+   "discussion": "https://llllllll.co/t/schicksalslied/59227",
+   "commit": "fe974108fb1a8d2fd5b6c94709ef7b3e72a13af3",
+   "license": "MIT",
+   "kind": "script",
+   "not_bundled": [
+    "binary ignore/FormantTriPTR_scsynth.so"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "scholastic",
+   "url": "https://github.com/adamstaff/scholastic",
+   "description": "multitrack polyrhythmic sequencer",
+   "author": "adamstaff",
+   "tags": [
+    "norns",
+    "sequencer",
+    "nb",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/scholastic-multitrack-polyrhythmic-sequencer/64232",
+   "commit": "69f2a5ff2ef7a33f917cc640132e019104ecce5e",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "optional": [
+     "midigrid"
+    ]
+   }
+  },
+  {
+   "folder": "scryingstone",
+   "url": "https://github.com/williamthazard/scryingstone",
+   "description": "scrying stone for monome norns",
+   "author": "WilliamHazard",
+   "tags": [
+    "norns",
+    "noise",
+    "art",
+    "drone"
+   ],
+   "discussion": "https://llllllll.co/t/scryingstone-norns/70778",
+   "commit": "7a987683029771ac05678c32baefbc8486569f47",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "seaflex",
+   "url": "https://github.com/lylepmills/seaflex",
+   "description": "companion app for earthsea",
+   "author": "lylem",
+   "tags": [
+    "utility",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/23209",
+   "commit": "5882bc6bf190c612f064d2ff2f5d84798eab21b2",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "seeker_ii",
+   "url": "https://github.com/brokyo/seeker_ii",
+   "description": "compositional interface for music, voltage, and video",
+   "author": "awakening.systems",
+   "tags": [
+    "grid",
+    "arc",
+    "midi",
+    "osc",
+    "crow"
+   ],
+   "discussion": "",
+   "commit": "1ba7ae76648ac770c0e28c40aba13682e69826d8",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "mx.samples"
+    ],
+    "hardware": [
+     "Disting EX",
+     "Just Friends",
+     "TXo",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "semiconductor",
+   "url": "https://github.com/jaseknighter/semiconductor",
+   "description": "norns ensemble mod",
+   "author": "jaseknighter",
+   "tags": [
+    "mod",
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/62651",
+   "status": "repository gone"
+  },
+  {
+   "folder": "sempra",
+   "url": "https://github.com/zjb-s/sempra",
+   "description": "continuous dynamic melody sequencer for 16n+grid",
+   "author": "zbs",
+   "tags": [
+    "sequencer",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/54492",
+   "commit": "a5f392acb5559aa8d931f3adc789c5114ff9c565",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "serialism",
+   "url": "https://github.com/xmacex/serialism",
+   "description": "Explore serialism in the spirit of Arnold Sch\u00f6nberg and others",
+   "author": "xmacex",
+   "tags": [
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/serialism/68332",
+   "commit": "b6cbcc2888332d9135539e164ff3e4018a3b64c3",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "shapes",
+   "url": "https://github.com/tlubke/shapes",
+   "description": "visuals-based modulation source for crow and midi",
+   "author": "tyler",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/36759",
+   "commit": "b42eb0e177a581bf147581505511db9715c94456",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "shfts",
+   "url": "https://github.com/rwhaling/shfts",
+   "description": "random sequencer for norns, crow, and grid",
+   "author": "germinal",
+   "tags": [
+    "sequencer",
+    "crow",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/26221",
+   "commit": "58cb7ee9bdaaa96c9713a744d7bc042b14eecc65",
+   "license": "other",
+   "kind": "script",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "shnthsalslied",
+   "url": "https://github.com/williamthazard/shnthsalslied",
+   "description": "fork of schicksalslied for use with shbobo shnth",
+   "author": "WilliamHazard",
+   "tags": [
+    "generative",
+    "synth",
+    "art",
+    "sequencer",
+    "keyboard",
+    "grid",
+    "crow",
+    "jf",
+    "w/"
+   ],
+   "discussion": "https://llllllll.co/t/shnthsalslied/59232",
+   "commit": "d8247a4741ca300f67ecfb07925e443b5708413b",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "showers",
+   "url": "https://github.com/justmat/showers",
+   "description": "a thunderstorm for norns",
+   "author": "justmat",
+   "tags": [
+    "art"
+   ],
+   "discussion": "https://llllllll.co/t/31622",
+   "commit": "4dccf5db13d97ca1476b00ceace36b2c1f0d6868",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "sidvagn",
+   "url": "https://github.com/sonocircuit/sidvagn",
+   "description": "a creative canvas for a sidecar grid",
+   "author": "sonoCircuit",
+   "tags": [
+    "keyboard",
+    "sequencer",
+    "grid",
+    "mod",
+    "nb"
+   ],
+   "discussion": "https://llllllll.co/t/sidvagn/72514",
+   "commit": "d896b47b0ae5ee03e9745ffa132d6e43b434f603",
+   "license": "none",
+   "kind": "mod",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "silos",
+   "url": "https://github.com/justmat/silos",
+   "description": "live grains",
+   "author": "justmat",
+   "tags": [
+    "granulator",
+    "audio_fx",
+    "keyboard",
+    "grid",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/43804",
+   "commit": "198364feca6e903898e52128b5e958bd559b0cb5",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "sines",
+   "url": "https://github.com/aidanreilly/sines",
+   "description": "16 sine waves",
+   "author": "oootini",
+   "tags": [
+    "synth",
+    "drone",
+    "16n",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/39292",
+   "commit": "1bed5f0935256a75da51a4f013140e5b04cb8971",
+   "license": "other",
+   "kind": "script",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "skylines",
+   "url": "https://github.com/unit-cell/skylines",
+   "description": "a sequencer inspired on the M185/Intellijel Metropolis",
+   "author": "markel_m",
+   "tags": [
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/skylines/38856",
+   "commit": "3eeffc92382e492de34a80c4a1f07c2df7afe159",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "smash",
+   "url": "https://github.com/ryanlaws/SMASH",
+   "description": "sequencer for apes",
+   "author": "license",
+   "tags": [
+    "sequencer",
+    "drum"
+   ],
+   "discussion": "https://llllllll.co/t/smash/48782",
+   "commit": "a81327f48513d8989c5a03ebb38e5e59da30ed18",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "sonde",
+   "url": "https://github.com/moapacha/sonde",
+   "description": "orbital sequencer for low-res earth",
+   "author": "sym",
+   "tags": [
+    "drone",
+    "generative",
+    "engine",
+    "grid"
+   ],
+   "discussion": "",
+   "commit": "4a220ab8d9f9eb5ec3980b4a6be7c371a1023af2",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "spirals",
+   "url": "https://github.com/tomwaters/spirals",
+   "description": "sequencer",
+   "author": "tomw",
+   "tags": [
+    "generative",
+    "sequencer",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/spirals/40678",
+   "commit": "7dfd18404abbed7441020994986f5980e946b3a3",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "mx.samples"
+    ],
+    "optional": [
+     "midigrid"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "splicer",
+   "url": "https://github.com/northern-information/splicer",
+   "description": "an eduscript for sequins and lattice",
+   "author": "tyleretters",
+   "tags": [
+    "eduscript"
+   ],
+   "discussion": "https://l.llllllll.co/splicer",
+   "commit": "b1285bf4593298b8aab0cfb35f0c31f5150c841f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "splnkr",
+   "url": "https://github.com/jaseknighter/splnkr",
+   "description": "an amplitude and frequency tracking effects processor/sampler/sequencer",
+   "author": "jaseknighter",
+   "tags": [
+    "sequencer",
+    "audio_fx",
+    "sampler",
+    "jf",
+    "crow",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/51191",
+   "commit": "b75e4cb4817cb5134982a99be0fb8a4c10e4768e",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "stack",
+   "url": "https://github.com/cfdrake/stack",
+   "description": "a stack of 8 fixed-frequency resonant bandpass filters",
+   "author": "cfd90",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/35218",
+   "commit": "14ba720d6d50b3474df6e6d167a0ff440cbb3d1f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "step",
+   "url": "https://github.com/antonhornquist/step",
+   "description": "a simple step sequencer",
+   "author": "jah",
+   "tags": [
+    "sampler",
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/step/21093",
+   "commit": "42f767313dabd7c056f599cafc39d6e3aaf915d1",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "ack"
+    ]
+   }
+  },
+  {
+   "folder": "stj_rnu_r_tt",
+   "url": "https://github.com/frederickk/stjoernuithrott",
+   "description": "drone inspired by Moffenzeef Stargazer",
+   "author": "frederickk",
+   "tags": [
+    "synth",
+    "drone",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/33889",
+   "commit": "05afd6279f3422c7b52ddbb0555eeee8ad9fc452",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "streams",
+   "url": "https://github.com/sonocircuit/streams",
+   "description": "a multi play head sequencer",
+   "author": "sonoCircuit",
+   "tags": [
+    "sequencer",
+    "grid",
+    "crow",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/streams/61436",
+   "commit": "8aa0f9f62586dc49c952fba411dcdcc5c488c849",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "strides",
+   "url": "https://github.com/notjustmat/strides",
+   "description": "a collection of pattern recorders",
+   "author": "justmat",
+   "tags": [
+    "sampler",
+    "sequencer",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/21101",
+   "commit": "5f22b5a1a90ecfc46bc404459cf01afc045d1d4f",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "ack"
+    ]
+   }
+  },
+  {
+   "folder": "strum",
+   "url": "https://github.com/carvingCode/strum",
+   "description": "a plucky little pattern sequencer",
+   "author": "carvingcode",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/21025",
+   "commit": "a22acc930339359ff0831ad47cf5b982f7186d6e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "stwnsh",
+   "url": "https://github.com/sonocircuit/stwnsh",
+   "description": "a clocked, three-track stereo audio mangler",
+   "author": "sonoCircuit",
+   "tags": [
+    "sampler",
+    "delay",
+    "grid",
+    "arc"
+   ],
+   "discussion": "https://llllllll.co/t/stwnsh/69125",
+   "commit": "8e087026570f3e7fdf6c647b2b23a30dd5e2c220",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "SuperBrain",
+   "url": "https://github.com/BeatRossmy/SuperBrain",
+   "description": "a five track sequencer with various sequencer engines per track",
+   "author": "beat",
+   "tags": [
+    "sequencer",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/44781",
+   "commit": "6e6a66b2cb79dfc104a8bc401bbe3056157ffdf9",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "supertonic",
+   "url": "https://github.com/schollz/supertonic",
+   "description": "an introspective drum machine",
+   "author": "infinitedigits",
+   "tags": [
+    "generative",
+    "drum"
+   ],
+   "discussion": "https://llllllll.co/t/supertonic/45551",
+   "commit": "c6fff47d08c2dfeb7d49d7c5abdff5bf56e8e57d",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "sway",
+   "url": "https://github.com/carltesta/sway",
+   "description": "analysis-driven live audio processing",
+   "author": "carltesta",
+   "tags": [
+    "generative",
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/sway/21117",
+   "commit": "84f82182104adf327e8decc2420367eef22988ab",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "sweet_bees",
+   "url": "https://github.com/icerigger/sweet-bees",
+   "description": "asynchronous tape looper and reverb",
+   "author": "Midworld",
+   "tags": [
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/sweet-bees/49272",
+   "commit": "19c42bfa41662feb85a48771a0216b88839deb31",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "synthy",
+   "url": "https://github.com/schollz/synthy",
+   "description": "a synthesizer critter",
+   "author": "infinitedigits",
+   "tags": [
+    "synth",
+    "sequencer"
+   ],
+   "discussion": "https://llllllll.co/t/synthy/48062",
+   "commit": "43b92d4d64ddf141b618bbbff0f476c37d74234f",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "takt",
+   "url": "https://github.com/itsyourbedtime/takt",
+   "description": "parameter locking step sequencer",
+   "author": "its_your_bedtime",
+   "tags": [],
+   "discussion": "https://llllllll.co/t/takt/21032",
+   "commit": "c74380a93708a8ebffdade4dfe9031ac7e26302e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "tambla",
+   "url": "https://github.com/ngwese/tambla.git",
+   "description": "bending rhythmic arpeggio",
+   "author": "ngwese",
+   "tags": [
+    "sequencer",
+    "midi",
+    "arc",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/37965",
+   "commit": "381a0fe603934217631f670995004ccaccc3e1d1",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "tapedeck",
+   "url": "https://github.com/schollz/tapedeck",
+   "description": "live tape deck emulation (saturation, distortion, wow/flutter)",
+   "author": "infinitedigits",
+   "tags": [
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/tapedeck/51919",
+   "commit": "7430f65451c831a8d563b6b9ed52986707d03072",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "supercollider-portedplugins",
+     "unzip"
+    ]
+   }
+  },
+  {
+   "folder": "taweeet",
+   "url": "https://github.com/skibu/taweeet",
+   "description": "Bird song, and lots of it. And pics, too.",
+   "author": "skibu",
+   "tags": [
+    "art",
+    "birds"
+   ],
+   "discussion": "https://llllllll.co/t/69028",
+   "commit": "2d6a81eb997dc00a2ae0db51b996cef6fa921d0e",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {},
+   "writes_code": true
+  },
+  {
+   "folder": "terrarium",
+   "url": "https://github.com/carlosedp/terrarium",
+   "description": "\ud83c\udf31 A small world of modular instruments for monome norns.",
+   "author": "carlosedp",
+   "tags": [
+    "generative",
+    "synth",
+    "engine"
+   ],
+   "discussion": "https://talk.splines.cc/t/terrarium-splines/16/2",
+   "commit": "5baf1da83fd5cf88cb4f3c53f48e236f32e1f881",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "native code"
+   ],
+   "needs": {
+    "build": [
+     "make"
+    ]
+   }
+  },
+  {
+   "folder": "tetra",
+   "url": "https://github.com/nvillar/tetra",
+   "description": "use the grid to create, perform and sequence sound objects",
+   "author": "nvillar",
+   "tags": [
+    "synth",
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/tetra/68343",
+   "commit": "f44dfb01fa09dc13ad812aa882cbb387e0913b61",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "tetrabobo",
+   "url": "https://github.com/williamthazard/TetraBobo",
+   "description": "triangle wave organ with variable slope for norns & shbobo shnth",
+   "author": "WilliamHazard",
+   "tags": [
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/tetrabobo/60112",
+   "commit": "9fb040999a1a0cc68fabfdd429852e131e6361ec",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "tetrabotis",
+   "url": "https://github.com/williamthazard/Tetrabotis",
+   "description": "tetrabobo + otis = tetrabotis",
+   "author": "WilliamHazard",
+   "tags": [
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/tetrabotis/60216",
+   "commit": "d5b96eaada6738ad85b37aaad0c909213d61e8fe",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "thebangs",
+   "url": "https://github.com/catfact/thebangs.git",
+   "description": "one-shot synthesis engine",
+   "author": "zebra",
+   "tags": [
+    "engine"
+   ],
+   "discussion": "https://llllllll.co/t/engine-thebangs",
+   "commit": "d027e9f30598e7541b2e78c2891e1a5219c0b8b5",
+   "license": "other",
+   "kind": "script",
+   "not_bundled": [
+    "license: other"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "thirtythree",
+   "url": "https://github.com/schollz/thirtythree",
+   "description": "sample + sequencer + splicer in the style of po-33",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/thirtythree/44702",
+   "commit": "02d91af57f5e709f75fff242f8123fea84954b8c",
+   "license": "MIT",
+   "kind": "script",
+   "not_bundled": [
+    "binary defaults/aubio/aubioonset"
+   ],
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins",
+     "wget"
+    ],
+    "optional": [
+     "midigrid",
+     "norns.online"
+    ],
+    "data": [
+     "https://raw.githubusercontent.com/schollz/LuaFormat/master/lua-format.py"
+    ]
+   },
+   "writes_code": true
+  },
+  {
+   "folder": "thorns",
+   "url": "https://github.com/mpelath/thorns",
+   "description": "fractal sequencer for norns + grid",
+   "author": "mpelath",
+   "tags": [
+    "norns",
+    "grid",
+    "midi",
+    "sequencer",
+    "generative"
+   ],
+   "discussion": "https://llllllll.co/t/thorns-a-fractal-sequencer/73644",
+   "commit": "4cd1b45d38d3ce79033d1722a783822d6c9410f6",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "embeds nb (no license)"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "Tidbit",
+   "url": "https://github.com/markijzerman/tidbit",
+   "description": "Use Just Friends or a MIDI device as a 'melodic' granular synth.",
+   "author": "maaark",
+   "tags": [
+    "jf",
+    "midi",
+    "crow",
+    "synth",
+    "granulator",
+    "w"
+   ],
+   "discussion": "https://llllllll.co/t/tidbit/52104",
+   "commit": "3647720a8f46a7e5c353fabaa4020766ab737c9f",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "timber",
+   "url": "https://github.com/markwheeler/timber",
+   "description": "sample player engine and scripts",
+   "author": "markeats",
+   "tags": [
+    "sampler",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/21407",
+   "commit": "84c98b9e38024f0466f0e56a74704b4fbcad8969",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "optional": [
+     "midigrid"
+    ]
+   }
+  },
+  {
+   "folder": "time-rhythm",
+   "url": "https://github.com/emanuelep/time-rhythm",
+   "description": "duophonic synthesizer for norns",
+   "author": "emanuelep",
+   "tags": [
+    "drum",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/time-rhythm/",
+   "commit": "7e60c4efd0c9522484f7cdcb0b244f05f6ad101a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "timeparty",
+   "url": "https://github.com/crimclark/timeparty",
+   "description": "grid based delay sequencer",
+   "author": "crim",
+   "tags": [
+    "audio_fx",
+    "delay",
+    "grid",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/timeparty/22837",
+   "commit": "cb5ee70794535d60f8fec55bb11ab4fa7bf8b387",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "tmi",
+   "url": "https://github.com/schollz/tmi",
+   "description": "library for sequencing midi with text",
+   "author": "infinitedigits",
+   "tags": [
+    "utility",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/tmi/40818",
+   "commit": "c8e5587b1d4725fe8d6a1ced063e073e74d73fd7",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "projects": [
+     "kolor"
+    ]
+   }
+  },
+  {
+   "folder": "torii",
+   "url": "https://github.com/okyeron/torii",
+   "description": "gated audio sequencer",
+   "author": "okyeron",
+   "tags": [
+    "sequencer",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/torii/30476",
+   "commit": "3d2c5c9088dd6a13aa4d4d87784025d2cc9c9298",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "r"
+    ]
+   }
+  },
+  {
+   "folder": "traffic",
+   "url": "https://github.com/ypxk/traffic",
+   "description": "edit of @markeats loom for quickly decoupling motifs from their harmonic framework",
+   "author": "ypxkap",
+   "tags": [
+    "sequencer",
+    "grid",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/traffic/21262",
+   "commit": "468af752bd0b9f5263b6ee3a7061b9df7c273e88",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "molly_the_poly"
+    ]
+   }
+  },
+  {
+   "folder": "triangles",
+   "url": "https://github.com/chrislo/triangles",
+   "description": "4-voice triangle wave drone synth",
+   "author": "ChrisLowis",
+   "tags": [
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/triangles/52662",
+   "commit": "99a1b541a42373c36aa87df92e135f509dcf060a",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "tulpamancer",
+   "url": "https://github.com/northern-information/tulpamancer",
+   "description": "Every night, the kingdom crumbles. And our MIDI pattern, is conjured anew.",
+   "author": "tyleretters",
+   "tags": [
+    "generative",
+    "sequencer",
+    "midi"
+   ],
+   "discussion": "https://l.llllllll.co/tulpamancer",
+   "commit": "709cd372ff9eb00f56e6c41f208a1076d06d9da3",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "tuner",
+   "url": "https://github.com/markwheeler/tuner",
+   "description": "tune stuff",
+   "author": "markeats",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/tuner/21088",
+   "commit": "b016059c14bf24677416550151942e4c64d6b813",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "tunnels",
+   "url": "https://github.com/speakerdamage/tunnels",
+   "description": "a collection of uncertain delays using norns softcut",
+   "author": "speakerdamage",
+   "tags": [
+    "delay",
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/tunnels/21973",
+   "commit": "ceba64329be4e710e48ab969d749591bd9e3f1e6",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "projects": [
+     "passersby"
+    ]
+   }
+  },
+  {
+   "folder": "turntable",
+   "url": "https://github.com/adamstaff/turntable",
+   "description": "a turntable for norns",
+   "author": "adamstaff",
+   "tags": [
+    "norns",
+    "crow",
+    "sampler"
+   ],
+   "discussion": "https://llllllll.co/t/a-turntable-for-norns-v3-0-1-brings-supercollider-and-crow-to-the-party/67716",
+   "commit": "83dbe3ba5733132267160ed2974067f8b31cae09",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "tviburar",
+   "url": "https://github.com/linusschrab/tviburar",
+   "description": "2x4 complex step sequencer w. free running lfo's",
+   "author": "ljudvagg vicimity",
+   "tags": [
+    "sequencer",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/tviburar/",
+   "commit": "0c660ba4b0359e8e5c144e6e63ce1a16f1f6cb0b",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "twine",
+   "url": "https://github.com/cfdrake/twine",
+   "description": "random granulator for two samples",
+   "author": "cfd90",
+   "tags": [
+    "granulator"
+   ],
+   "discussion": "https://llllllll.co/t/41703",
+   "commit": "ff761bb88f8a82cc02b3cd4aa913b9e2591ab740",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "twins",
+   "url": "https://github.com/danielrigler/twins",
+   "description": "randomized dual granular playground, inspired by twine",
+   "author": "dddstudio",
+   "tags": [
+    "granulator",
+    "audio_fx"
+   ],
+   "discussion": "https://llllllll.co/t/twins/71052",
+   "commit": "88ae5abc1a40b7e502c58aea4461bd2f91eb801e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "fixes": [
+    "port_10111"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "u",
+   "url": "https://github.com/northern-information/u",
+   "description": "norns utility scripts",
+   "author": "tyleretters",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://l.llllllll.co/u",
+   "commit": "41c99fa68ad4ead8f067a9ab6dbb5fec1505e57f",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "ufo",
+   "url": "https://github.com/loudnumbers/ufo",
+   "description": "ultra-low frequency oscillator powered by the international space station",
+   "author": "duncangeere",
+   "tags": [
+    "art",
+    "crow",
+    "midi",
+    "drone",
+    "generative"
+   ],
+   "discussion": "",
+   "commit": "9c45f36ba833c7772ca85279cdd5ca034e82652e",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   },
+   "writes_code": true
+  },
+  {
+   "folder": "uhf",
+   "url": "https://github.com/speakerdamage/uhf",
+   "description": "your tapes transmitted thru late-night static and broken antenna frequencies",
+   "author": "speakerdamage",
+   "tags": [
+    "granulator"
+   ],
+   "discussion": "https://llllllll.co/t/uhf-norns/21154",
+   "commit": "524b56669ac31387da76f40fd752fbcff2e07d5a",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "vcr",
+   "url": "https://github.com/justmat/vcr",
+   "description": "collect and recall voltages",
+   "author": "justmat",
+   "tags": [
+    "crow",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/vcr/63457",
+   "commit": "7df61601dbae7a9eb27450a74bd6e1ef3e5f0945",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "vials",
+   "url": "https://github.com/nattog/vials",
+   "description": "4 track performance-oriented sample sequencer",
+   "author": "nattog",
+   "tags": [
+    "sequencer",
+    "sampler",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/vials/23109",
+   "status": "repository gone"
+  },
+  {
+   "folder": "vinker",
+   "url": "https://github.com/KodeBeer/Vinker",
+   "description": "Jaap Vink inspired recursive sound instrument",
+   "author": "Ko de Beer",
+   "tags": [
+    "feedback",
+    "norns",
+    "synth"
+   ],
+   "discussion": "https://llllllll.co/t/vinker-a-ringmodulator-feedback-instrument/75529",
+   "commit": "9b22df19f85503e7f3bfad97b2056642dca8dc92",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "warmreload",
+   "url": "https://github.com/schollz/warmreload",
+   "description": "a norns mod to automatically reload a script after saving",
+   "author": "infinitedigits",
+   "tags": [
+    "mod"
+   ],
+   "discussion": "https://llllllll.co/t/warmreload/63623",
+   "commit": "2623fb313dfd3e276d878d25ab0589c2594db65b",
+   "license": "MIT",
+   "kind": "mod",
+   "bundle": "norns-community-mods",
+   "fixes": [
+    "home_we_sh"
+   ],
+   "needs": {
+    "packages": [
+     "wget"
+    ],
+    "build": [
+     "make"
+    ],
+    "data": [
+     "https://github.com/schollz/warmreload/releases/download/v0.1.0/warmreload"
+    ]
+   },
+   "writes_code": true
+  },
+  {
+   "folder": "waver",
+   "url": "https://github.com/ryleelyman/waver",
+   "description": "assemble a song from TAPE",
+   "author": "alanza",
+   "tags": [
+    "utility"
+   ],
+   "discussion": "https://llllllll.co/t/waver/49271",
+   "commit": "c0085fb977e92b2680515b8b9d5e8f5cf4e7be22",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {}
+  },
+  {
+   "folder": "window-crowparator",
+   "url": "https://github.com/xmacex/window-crowparator",
+   "description": "Window comparator for crow",
+   "author": "xmacex",
+   "tags": [
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/window-crowparator/71520",
+   "commit": "1a02f84cdb8e6141f01ba6e0d71680799b9481b3",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "wobblewobble",
+   "url": "https://github.com/schollz/wobblewobble",
+   "description": "slow oscillators for crow",
+   "author": "infinitedigits",
+   "tags": [
+    "utility",
+    "crow",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/wobblewobble/45215",
+   "commit": "46291711266311c083b075a1d05080bdd9ae7bcb",
+   "license": "MIT",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ],
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "wrms",
+   "url": "https://github.com/AndrewShike/wrms",
+   "description": "dual asyncronous time-wigglers / echo loopers",
+   "author": "andrew",
+   "tags": [
+    "delay",
+    "looper"
+   ],
+   "discussion": "https://llllllll.co/t/wrms/28954",
+   "commit": "41e17ac2b048e8afeb914b611073a2c79657b10d",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "submodule lib/cartographer without a license",
+    "submodule lib/nest without a license"
+   ],
+   "needs": {
+    "hardware": [
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "xD1",
+   "url": "https://github.com/ryleelyman/xD1",
+   "description": "xD1 is an FM synth",
+   "author": "alanza",
+   "tags": [
+    "synth",
+    "midi"
+   ],
+   "discussion": "https://llllllll.co/t/xd1-is-an-fm-synth/59150",
+   "commit": "7f3090d2e5e5fafbec9fa08d5b8c9722d82d4e70",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "packages": [
+     "sc3-plugins"
+    ]
+   }
+  },
+  {
+   "folder": "Ygg",
+   "url": "https://github.com/spgarbet/Ygg",
+   "description": "A drone engine inspired by the Lyra-8",
+   "author": "Shawn Garbett",
+   "tags": [
+    "drone",
+    "midi",
+    "generative"
+   ],
+   "discussion": "https://llllllll.co/t/ygg-organismic-norns/74051",
+   "commit": "7c0ef3c123145d6fb6829d64fc3752e04d4b7dc0",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {}
+  },
+  {
+   "folder": "yggdrasil",
+   "url": "https://github.com/northern-information/yggdrasil",
+   "description": "a norns cyberdeck tracker",
+   "author": "argotechnica infinitedigits license tyleretters",
+   "tags": [
+    "sequencer",
+    "tracker",
+    "midi",
+    "keyboard"
+   ],
+   "discussion": "https://l.llllllll.co/yggdrasil",
+   "commit": "0991adfd46c77886e82a85056f41b03815a01f97",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "bundle": "norns-community-scripts",
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "zellen",
+   "url": "https://github.com/sarweiler/zellen",
+   "description": "game of life based sequencer",
+   "author": "sbaio",
+   "tags": [
+    "sequencer",
+    "grid"
+   ],
+   "discussion": "https://llllllll.co/t/zellen/21107",
+   "commit": "355e576cc02a4d7f4af1cc8135c6510bba927f45",
+   "license": "none",
+   "kind": "script",
+   "not_bundled": [
+    "license: none"
+   ],
+   "needs": {
+    "hardware": [
+     "Just Friends",
+     "crow"
+    ]
+   }
+  },
+  {
+   "folder": "zxcvbn",
+   "url": "https://github.com/schollz/zxcvbn",
+   "description": "a tracker",
+   "author": "infinitedigits",
+   "tags": [
+    "sequencer",
+    "tracker",
+    "keyboard",
+    "midi",
+    "crow"
+   ],
+   "discussion": "https://llllllll.co/t/zxcvbn/59289",
+   "commit": "a8c3e5dae7aface02229d777c21b114da7bc73c8",
+   "license": "GPL-3.0-or-later",
+   "kind": "script",
+   "not_bundled": [
+    "native code"
+   ],
+   "fixes": [
+    "port_10111",
+    "osc_no_slash",
+    "home_we_sh"
+   ],
+   "needs": {
+    "packages": [
+     "aubio",
+     "audiowaveform",
+     "sc3-plugins",
+     "sox",
+     "unzip",
+     "wget"
+    ],
+    "optional": [
+     "midigrid"
+    ],
+    "build": [
+     "go",
+     "make"
+    ],
+    "data": [
+     "https://github.com/schollz/zxcvbn/releases/download/assets/aubio.tar.gz",
+     "https://github.com/schollz/zxcvbn/releases/download/assets/audiowaveform.tar.gz",
+     "https://github.com/schollz/zxcvbn/releases/download/assets/release.tar.gz",
+     "https://github.com/schollz/zxcvbn/releases/download/assets/zxcvbn_v2.tar.gz"
+    ],
+    "hardware": [
+     "Just Friends",
+     "W/",
+     "crow"
+    ]
+   }
+  }
+ ]
+}
