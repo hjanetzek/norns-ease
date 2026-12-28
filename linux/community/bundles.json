@@ -1,0 +1,1636 @@
+{
+ "catalog": "/tmp/claude-norns-community/community.json",
+ "scripts": [
+  {
+   "folder": "3d",
+   "url": "https://github.com/p3r7/3d",
+   "commit": "b8b9dc8a10b48d15ada9a9926b04e1bdf4ef516f",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "pure Lua 3d lib for norns"
+  },
+  {
+   "folder": "4-big-knobs",
+   "url": "https://github.com/21echoes/4-big-knobs",
+   "commit": "e6b41f7248bff4d16bde8a9ef64e1f2bac8a8164",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "send control voltages out of crow"
+  },
+  {
+   "folder": "abacus",
+   "url": "https://github.com/schollz/abacus",
+   "commit": "f4e5eb93886b45c7de30bee61ad086c1c121ec6e",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "sequence rows of beats with samples"
+  },
+  {
+   "folder": "acid-test",
+   "url": "https://github.com/schollz/acid-test",
+   "commit": "ad3e2f9ef5202c52cb262d11620c240bb7a89a92",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "generative acid basslines.",
+   "strip": [
+    "lib/cjson.so"
+   ]
+  },
+  {
+   "folder": "acrostic",
+   "url": "https://github.com/schollz/acrostic",
+   "commit": "d3aee8c0937e566df41146835ccb58d0f0cea721",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "chord sequencer and sampler",
+   "strip": [
+    "lib/cjson.so"
+   ],
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "amen",
+   "url": "https://github.com/schollz/amen",
+   "commit": "630bf8c0a275236353e64a3b106d6d56ffdb77b3",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "sampler and mangler of loops",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "arp_index",
+   "url": "https://github.com/markwheeler/arp_index",
+   "commit": "5bd7bddc4067769bae16504954c06ecc86b42855",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "check stocks and make music"
+  },
+  {
+   "folder": "asterion",
+   "url": "https://github.com/cachilders/asterion",
+   "commit": "e9fb465469aa17e4254009a43585d0e9f0cd66b0",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "adventure game as drone sequencer"
+  },
+  {
+   "folder": "awake-ashsynth",
+   "url": "https://github.com/nunosmash/awake-ashsynth",
+   "commit": "3149ede10d4096b7be90d9f2134219fff3a39bba",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Awake dual sequencer with AshSynth \u2014 TIE legato, glide, grid"
+  },
+  {
+   "folder": "awed",
+   "url": "https://github.com/melocoi/_awed",
+   "commit": "5ad85d90cca4422c25c1449b0a1692d9a8a09ecd",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "harmonic series aggregator"
+  },
+  {
+   "folder": "bakeneko",
+   "url": "https://github.com/northern-information/bakeneko",
+   "commit": "c06b368a0aaf6abffbbe52a290f45c86d195774f",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a haunted drummer companion"
+  },
+  {
+   "folder": "barcode",
+   "url": "https://github.com/schollz/barcode",
+   "commit": "8287bfec137f1bdb7b06090d0ef0b1b6c2245fa7",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "loops sounds into six lfo-modulated voices"
+  },
+  {
+   "folder": "barycenter",
+   "url": "https://github.com/echophon/barycenter",
+   "commit": "6b0a126a58a4d077689f3b24c308f1a7b148f6d6",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "orbital motion sequencing"
+  },
+  {
+   "folder": "beets",
+   "url": "https://github.com/mattb/beets",
+   "commit": "226c2b892658bf7418555677a6a5aeab6fb3cfc6",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "drum loop re-sequencer"
+  },
+  {
+   "folder": "bitebeet",
+   "url": "https://github.com/midouest/bitebeet",
+   "commit": "6ff322e760b45ab3651b35606fc9eeafdf7befec",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "low-rez live coding"
+  },
+  {
+   "folder": "bline",
+   "url": "https://github.com/toneburst/bline",
+   "commit": "3482894d88a84962c8a8f39a881ec82db43360de",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "Bline is a parametric acid-style bassline explorer."
+  },
+  {
+   "folder": "blndr",
+   "url": "https://github.com/schollz/blndr",
+   "commit": "4fc7c01fe78e0face3a314225a14e76831e26c9f",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a quantized delay with time bending effects"
+  },
+  {
+   "folder": "bloom",
+   "url": "https://github.com/schollz/bloom",
+   "commit": "7dae4dccfbc8c4efe58d11976b53ad9a041d6deb",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "recreation of Eno and Chilvers' 'bloom' app",
+   "fixes": [
+    "port_10111"
+   ]
+  },
+  {
+   "folder": "buoys",
+   "url": "https://github.com/lylepmills/buoys",
+   "commit": "c2450a0a28ea5d7d7c0c81ecce8ac2543234212a",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "tidal influencer/activator/lightshow"
+  },
+  {
+   "folder": "cc-canvas",
+   "url": "https://github.com/monome/cc-canvas",
+   "commit": "b49cd7500cd3139833111989749367d7229aff53",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "fifteen midi cc sliders with slewing and recall"
+  },
+  {
+   "folder": "changes",
+   "url": "https://github.com/markwheeler/changes",
+   "commit": "3b6fe7611904dc9e7629187d2fefaee409676279",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "generate eight connected sine wave lfos and output them over midi"
+  },
+  {
+   "folder": "circles",
+   "url": "https://github.com/JakeCarter/circles",
+   "commit": "a711dcd1c19df844fed145f7a0d03b6867d12082",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "move cursor. place circles. make music"
+  },
+  {
+   "folder": "clipper",
+   "url": "https://github.com/jaseknighter/clipper",
+   "commit": "b5c5a8a17b06d64b967f421ef776c1d360ecb9a8",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "slice and save samples"
+  },
+  {
+   "folder": "coverts",
+   "url": "https://github.com/rync/coverts",
+   "commit": "d79583a73671a6070210c084b7321fe71057a527",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE",
+    "LICENSE-wavetables.txt"
+   ],
+   "description": "cheap polyphonic clone of Mutable Instruments Shruthi"
+  },
+  {
+   "folder": "delinquencer",
+   "url": "https://github.com/kevinlindley/delinquencer",
+   "commit": "3b6f66732e00d3488f6e99da8e23947fe1161b4b",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a sequencer but with a mind of its own"
+  },
+  {
+   "folder": "descartes",
+   "url": "https://github.com/keenanmcdonald/descartes",
+   "commit": "1b56336e5626add1cd12f4f736a7d274d05f3389",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE.txt"
+   ],
+   "description": "a cartesian sequencer for grid"
+  },
+  {
+   "folder": "downtown",
+   "url": "https://github.com/schollz/downtown",
+   "commit": "f995734abf106f6967b848408f09615ac33034c7",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "record stereo loops while engine loops"
+  },
+  {
+   "folder": "drift",
+   "url": "https://github.com/echophon/drift",
+   "commit": "ad7150de808362d91e9f0b6ee5b18704512ed743",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "drifting relationships creating sequences"
+  },
+  {
+   "folder": "dronecaster",
+   "url": "https://github.com/northern-information/dronecaster",
+   "commit": "b33edd1793e060e0bc156502cae3aab623cb06e7",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "cast drones & record whatever returns",
+   "fixes": [
+    "port_10111"
+   ]
+  },
+  {
+   "folder": "drum_room",
+   "url": "https://github.com/markwheeler/drum_room",
+   "commit": "59a8300caa1b1b75548274a4452cfed3436bda4e",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "midi-controlled drum kits"
+  },
+  {
+   "folder": "duatone",
+   "url": "https://github.com/roiyaru-bokujin/Duatone",
+   "commit": "271ffde0f4dbccf8fcf359be849d64fd43fd04ba",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "two-voice tone generator for oscilloscope and Lissajous visualization"
+  },
+  {
+   "folder": "Eastwind",
+   "url": "https://github.com/junklight/eastwind",
+   "commit": "87812e1820da55e9fb346db025958c5c2b8070a6",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "A Norns instrument of non standard tuning & limitations"
+  },
+  {
+   "folder": "esper",
+   "url": "https://github.com/cachilders/esper",
+   "commit": "44cf0530a4d2f86ad514ca6ad8e86d060b3f7b69",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "an image sonifier"
+  },
+  {
+   "folder": "eterna",
+   "url": "https://github.com/etsuko-fm/eterna",
+   "commit": "7ce0d835c27fc08e2d47dbb9ad3d295a9f7600a3",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": " six-voice sampler and sequencer",
+   "fixes": [
+    "port_10111"
+   ]
+  },
+  {
+   "folder": "fall",
+   "url": "https://github.com/ambalek/fall",
+   "commit": "3cdbbf7133bcac91c61a39558b89b6743e86151a",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "autumnal generative synth with midi and crow sequencing"
+  },
+  {
+   "folder": "fiahod",
+   "url": "https://github.com/northern-information/fiahod",
+   "commit": "0e790e5805e448ee5a7243e8dcf3e69e0aa5c376",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "i will show you fear in a handful of dust"
+  },
+  {
+   "folder": "fm7",
+   "url": "https://github.com/lazzarello/fm7",
+   "commit": "21b690f07bc9d6ce3a1ca828fa5fbfffc44082bd",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "polyphonic 6 operator fm synth"
+  },
+  {
+   "folder": "giro",
+   "url": "https://github.com/juhavaaraniemi/giro",
+   "commit": "22c20a6d79a286b4a4f6bd474a46a2951a08d7c9",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "performance oriented (a)sync looper"
+  },
+  {
+   "folder": "glitchlets",
+   "url": "https://github.com/schollz/glitchlets",
+   "commit": "ffd13cd8cadb1965b89b11b31da6689f6031bc93",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "lets glitch with glitchlets.",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "glitchlooper",
+   "url": "https://github.com/carltesta/glitchlooper",
+   "commit": "140ad7a1bd13482c074122d0e51de37818d78398",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "5 unsynchronized loops with an auto mode"
+  },
+  {
+   "folder": "graintopia",
+   "url": "https://github.com/schollz/graintopia",
+   "commit": "2c7efd88adf1b847cdff00cfdb166fdeb8b6953c",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "three lands with six grains",
+   "strip": [
+    "lib/cjson.so"
+   ],
+   "fixes": [
+    "port_10111",
+    "osc_no_slash",
+    "home_we_sh"
+   ]
+  },
+  {
+   "folder": "granchild",
+   "url": "https://github.com/schollz/granchild",
+   "commit": "124adb1c96d3c59a15d03f5c070610456405d7fb",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "quantized granular sequencer"
+  },
+  {
+   "folder": "gridstep",
+   "url": "https://github.com/Quixotic7/gridstep",
+   "commit": "f6a960b442d93db9d7e02bc368db99f1e5c139a3",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "16 track isomorphic grid sequencer for timber and midi",
+   "fixes": [
+    "port_10111"
+   ]
+  },
+  {
+   "folder": "grurder",
+   "url": "https://github.com/icco/grurder",
+   "commit": "daf044e3db0c3f456d36facbe9714eebd1e38014",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "generative dual-voice MIDI sequencer with Euclidean rhythms and Turing Machine melodies"
+  },
+  {
+   "folder": "haven",
+   "url": "https://github.com/tai-studio/haven",
+   "commit": "f8d859f3bb19f60f78dfe2adbbdae1cc5bd5f177",
+   "license": "GPL-2.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a safe space?"
+  },
+  {
+   "folder": "haze",
+   "url": "https://github.com/szymonkaliski/haze",
+   "commit": "1d91f35d6dc3dcee814919cee1fbf076a62c9036",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "four track live granular looper"
+  },
+  {
+   "folder": "icarus",
+   "url": "https://github.com/schollz/icarus",
+   "commit": "c60ed10bb8f5ae68eeac038e6608cf44c942da51",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "supersaw synth with feedback",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "internorns",
+   "url": "https://github.com/schollz/internorns",
+   "commit": "e1eaa29589d7b104286fe6b79e0e24a0e9432462",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a live-coding environment",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "islands",
+   "url": "https://github.com/junklight/islands.git",
+   "commit": "5c84d6736656175afbe77efe839e4ee580f1229a",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "fm7, earthsea, kria, looper"
+  },
+  {
+   "folder": "kolor",
+   "url": "https://github.com/schollz/kolor",
+   "commit": "b46f170c9dbd20a1487c257bea5a50ab57a6ef7b",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "grid-based sample sequencer",
+   "strip": [
+    "lib/cjson.so"
+   ]
+  },
+  {
+   "folder": "l_ll__l",
+   "url": "https://github.com/schollz/l_ll__l_",
+   "commit": "18ac17b8f28ebfc73947bc9904e4845ccda09d33",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "interact with a musical emission spectrum",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "lamellae",
+   "url": "https://github.com/Not-A-Creative/lamellae",
+   "commit": "8aeb6aac101663f60cd3decc1871ff5456b99cb6",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE.txt"
+   ],
+   "description": "a music box inspired generative instrument/sequencer"
+  },
+  {
+   "folder": "lemniscate",
+   "url": "https://github.com/cachilders/lemniscate",
+   "commit": "0fae84352aac04109e1c2ba24287b48eefeb7d6b",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "an 8-track-cassette-inspired looper"
+  },
+  {
+   "folder": "leslie",
+   "url": "https://github.com/moapacha/leslie",
+   "commit": "23c33c7e1da95a165f7d0819903020725b166cb8",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "doppler, tremolo, and the slow spin-up"
+  },
+  {
+   "folder": "lissadron",
+   "url": "https://github.com/tai-studio/lissadron",
+   "commit": "0d65009f76c275b8969fa8780c8bf0db48b0de98",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "seeding fields forever"
+  },
+  {
+   "folder": "loom",
+   "url": "https://github.com/markwheeler/loom",
+   "commit": "25a6459995c3f180cfd12fa75353033a97952115",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "pattern weaving sequencer for grids"
+  },
+  {
+   "folder": "lorenzos-drums",
+   "url": "https://github.com/schollz/lorenzos-drums",
+   "commit": "f45001518f627e7ffbe33b1996266026b2f4167b",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "an electroacoustic drumset and sequencer",
+   "strip": [
+    "lib/cjson.so"
+   ],
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "magnetar",
+   "url": "https://github.com/rync/magnetar",
+   "commit": "83a0895fb2363155ae02132bdc2dbd6292f54099",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "polyphonic pulsar synthesizer"
+  },
+  {
+   "folder": "magpie",
+   "url": "https://github.com/cachilders/magpie",
+   "commit": "7569e0933c089ce38a55206d8b8131499839bfb8",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "signal routing and modulated note echo for midi and cv"
+  },
+  {
+   "folder": "makebreakbeat",
+   "url": "https://github.com/schollz/makebreakbeat",
+   "commit": "f709bafd02dd6b44dc72d31794feeb9d3bae0348",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "make breakbeats from samples"
+  },
+  {
+   "folder": "marcovaldo",
+   "url": "https://github.com/cachilders/marcovaldo",
+   "commit": "56ab94c462907035bae089e0ad431d5522813db6",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "spatial sequencer with cats"
+  },
+  {
+   "folder": "midarto",
+   "url": "https://github.com/mrglennjones/midarto",
+   "commit": "09f1de502f53811747613bcff820b45e1b7375ce",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "two-deck MIDI file DJ: mix .mid files with a crossfader to General MIDI modules or nb voices, with a full 16x8 grid controller"
+  },
+  {
+   "folder": "midiplayer",
+   "url": "https://github.com/sonocircuit/midiplayer",
+   "commit": "608f4e0f29d99a22910045ceba1f1768dcf3d059",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "midi file playback for norns"
+  },
+  {
+   "folder": "molly_the_poly",
+   "url": "https://github.com/markwheeler/molly_the_poly",
+   "commit": "76cd4dc86f043546e3525c58e09eba688696172c",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "classic polysynth with solar system patch creator"
+  },
+  {
+   "folder": "moonraker",
+   "url": "https://github.com/schollz/moonraker",
+   "commit": "02e9278de742a1cc5b59554a718416d4dc118792",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "explore a galaxy of rhythm",
+   "strip": [
+    "lib/cjson.so"
+   ],
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "mx.samples",
+   "url": "https://github.com/schollz/mx.samples",
+   "commit": "7ec2007aeeea20e8922e94b0b39402302faaaf7b",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "like mr.radar or mr.coffee but for samples",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "mx.synths",
+   "url": "https://github.com/schollz/mx.synths",
+   "commit": "ada23b839db5cda0cc36110b588a999c79a2cef3",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "like mr.radar or mr.coffee but for synths"
+  },
+  {
+   "folder": "narf",
+   "url": "https://github.com/rync/NARF",
+   "commit": "eb7c1a28e98f8797b314eed9edb0f12c8a0fbd4b",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "quad sequential midi source with fractional durations"
+  },
+  {
+   "folder": "nompler",
+   "url": "https://github.com/rync/nompler",
+   "commit": "33973b308364298f9f4be4805a9b3e1cfbfaef6a",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "faux rompler with decent performance"
+  },
+  {
+   "folder": "nornsfetch",
+   "url": "https://github.com/tapecanvas/nornsfetch",
+   "commit": "196becfa63bdf32b4b8f023cad58ed963606c725",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "neofetch style system info for norns"
+  },
+  {
+   "folder": "o-o-o",
+   "url": "https://github.com/schollz/o-o-o",
+   "commit": "c96d644c5b4c75d1b62528609fcdce5e8b9f914f",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "connect-the-dots sequencer w/ fm synthesizer",
+   "strip": [
+    "lib/cjson.so"
+   ],
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "ong",
+   "url": "https://github.com/dst78/ong",
+   "commit": "12b23b3c9d7bc68ea45aa51f2eb51170131e13c2",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "ocean noise generator"
+  },
+  {
+   "folder": "oooooo",
+   "url": "https://github.com/schollz/oooooo",
+   "commit": "67c29d3a3d8eb53e95fe47a20c00b954df2e0023",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "digital tape loops, x 6",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "orbital",
+   "url": "https://github.com/P1505/orbital",
+   "commit": "f2747a04306be66efa9181f3040f3693e5163129",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "orbital is an experiment in simple sequences and interface design"
+  },
+  {
+   "folder": "ortf",
+   "url": "https://github.com/felart/ORTF",
+   "commit": "2de4e5d7089098c58e0509cbebab4b80833bff3f",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Sort of Radio music clone where each audio file in tape folder is a station"
+  },
+  {
+   "folder": "p8",
+   "url": "https://github.com/p3r7/p8",
+   "commit": "57f604030cb03f599fd9c77570f64425e5c964c6",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "run PICO-8 tweetcarts on norns"
+  },
+  {
+   "folder": "paracosms",
+   "url": "https://github.com/schollz/paracosms",
+   "commit": "bff2e13d1d365fd1339861c73cae687938359099",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "sampler + tracker to construct imaginary worlds"
+  },
+  {
+   "folder": "paranibbles",
+   "url": "https://github.com/xmacex/paranibbles",
+   "commit": "783a1b0659e2914ae616a3cbc9b7d2bfd68afcaa",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "paranibbles for paradiddles"
+  },
+  {
+   "folder": "passersby",
+   "url": "https://github.com/markwheeler/passersby",
+   "commit": "0869e1473774c0acbcdcac5920bd362145e07a8d",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "west coast style mono synth"
+  },
+  {
+   "folder": "pedalboard",
+   "url": "https://github.com/21echoes/pedalboard",
+   "commit": "81f572cd32f72ed01d352b6970de004dc1197a79",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "chainable effects for live performance"
+  },
+  {
+   "folder": "phonotype",
+   "url": "https://github.com/sixolet/phonotype",
+   "commit": "b7cb9f48c691fcaa2944d74f605efb432679e899",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "livecoding environment",
+   "fixes": [
+    "port_10111"
+   ]
+  },
+  {
+   "folder": "pirate-radio",
+   "url": "https://github.com/norns-study-group/pirate-radio",
+   "commit": "febf00e7524fdf25d11806aadb4e62bb00563ea1",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "community radio for monome norns...yar",
+   "strip": [
+    "lib/cjson.so"
+   ],
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "pitfalls",
+   "url": "https://github.com/robmckinnon/pitfalls",
+   "commit": "c5e4074ea91e800806320b8e5db4e9ba040a8ee7",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "microtonal scale explorer / arpeggiator / grid keyboard"
+  },
+  {
+   "folder": "piwip",
+   "url": "https://github.com/schollz/piwip",
+   "commit": "5d30b4c14b46d4ebb55cc01d74d805e31fffdb64",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a sampler that works in realtime"
+  },
+  {
+   "folder": "pixels",
+   "url": "https://github.com/distropolis/pixels",
+   "commit": "eb211ede0ee531c216ca5ded9ab62b7aa03d26ec",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "generative visual sequencer instrument"
+  },
+  {
+   "folder": "plonky",
+   "url": "https://github.com/schollz/plonky",
+   "commit": "2a7234f4c98c3959bb933e5a86da941fd4816f99",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "string-like keyboard and sequencer",
+   "strip": [
+    "lib/cjson.so"
+   ]
+  },
+  {
+   "folder": "ppm_norns",
+   "url": "https://github.com/loudnumbers/ppm_norns",
+   "commit": "36bf522e366a23487829e321c1ad67131ae240ee",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "parts per million"
+  },
+  {
+   "folder": "qfwfq",
+   "url": "https://github.com/cachilders/qfwfq",
+   "commit": "15b58334d4d8403ca74b062d998ea8f39e1f4782",
+   "license": "MIT",
+   "license_files": [
+    "license"
+   ],
+   "description": "A brute-force password hack inspired sequencer."
+  },
+  {
+   "folder": "quence",
+   "url": "https://github.com/millxing/QUENCE",
+   "commit": "0dd3224c3af8798807a29f9ce325c52406decc41",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "probabilistic 4-track sequencer"
+  },
+  {
+   "folder": "rachim",
+   "url": "https://github.com/schollz/rachim",
+   "commit": "2f70ad47551109846f6b9b66f6eb496c43c78b96",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a five-piece orchestra sequence synthesizer"
+  },
+  {
+   "folder": "randomizer_typhon",
+   "url": "https://github.com/danut007ro/randomizer_typhon",
+   "commit": "332222020b011885a224ff34f6a2964e235da416",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Randomizer for Dreadbox Typhon"
+  },
+  {
+   "folder": "repeater",
+   "url": "https://github.com/spoitras/repeater",
+   "commit": "1b4375743fb3fcc5d432f49ea5919479624c2973",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "textural delay orchestra with multiple tempo-synced lines. port of the original by Bryant Smith."
+  },
+  {
+   "folder": "repl-looper",
+   "url": "https://github.com/awwaiid/repl-looper",
+   "commit": "cb9b42ac71085009f4efbd840c9b449acc671bd6",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "mash of REPL and looper; a live performance code sequencer",
+   "fixes": [
+    "port_10111",
+    "home_we_sh"
+   ]
+  },
+  {
+   "folder": "rpmate",
+   "url": "https://github.com/p3r7/rpmate",
+   "commit": "a07521b0a9fa417ef370eaf9f47e078f0453a1b1",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "record a sound an play it back at various RPM ratios",
+   "fixes": [
+    "port_10111"
+   ]
+  },
+  {
+   "folder": "sampswap",
+   "url": "https://github.com/schollz/sampswap",
+   "commit": "37e3fb3d14bc49bf459c60a677c4265531a8e80e",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "swap samples within loops",
+   "strip": [
+    "lib/cjson.so"
+   ],
+   "fixes": [
+    "home_we_sh"
+   ]
+  },
+  {
+   "folder": "scholastic",
+   "url": "https://github.com/adamstaff/scholastic",
+   "commit": "69f2a5ff2ef7a33f917cc640132e019104ecce5e",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "multitrack polyrhythmic sequencer"
+  },
+  {
+   "folder": "seaflex",
+   "url": "https://github.com/lylepmills/seaflex",
+   "commit": "5882bc6bf190c612f064d2ff2f5d84798eab21b2",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "companion app for earthsea"
+  },
+  {
+   "folder": "serialism",
+   "url": "https://github.com/xmacex/serialism",
+   "commit": "b6cbcc2888332d9135539e164ff3e4018a3b64c3",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Explore serialism in the spirit of Arnold Sch\u00f6nberg and others"
+  },
+  {
+   "folder": "shnthsalslied",
+   "url": "https://github.com/williamthazard/shnthsalslied",
+   "commit": "d8247a4741ca300f67ecfb07925e443b5708413b",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "fork of schicksalslied for use with shbobo shnth"
+  },
+  {
+   "folder": "sonde",
+   "url": "https://github.com/moapacha/sonde",
+   "commit": "4a220ab8d9f9eb5ec3980b4a6be7c371a1023af2",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "orbital sequencer for low-res earth"
+  },
+  {
+   "folder": "splnkr",
+   "url": "https://github.com/jaseknighter/splnkr",
+   "commit": "b75e4cb4817cb5134982a99be0fb8a4c10e4768e",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "an amplitude and frequency tracking effects processor/sampler/sequencer"
+  },
+  {
+   "folder": "SuperBrain",
+   "url": "https://github.com/BeatRossmy/SuperBrain",
+   "commit": "6e6a66b2cb79dfc104a8bc401bbe3056157ffdf9",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a five track sequencer with various sequencer engines per track"
+  },
+  {
+   "folder": "supertonic",
+   "url": "https://github.com/schollz/supertonic",
+   "commit": "c6fff47d08c2dfeb7d49d7c5abdff5bf56e8e57d",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "an introspective drum machine",
+   "strip": [
+    "lib/cjson.so"
+   ]
+  },
+  {
+   "folder": "synthy",
+   "url": "https://github.com/schollz/synthy",
+   "commit": "43b92d4d64ddf141b618bbbff0f476c37d74234f",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a synthesizer critter",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "tambla",
+   "url": "https://github.com/ngwese/tambla.git",
+   "commit": "381a0fe603934217631f670995004ccaccc3e1d1",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "bending rhythmic arpeggio"
+  },
+  {
+   "folder": "tapedeck",
+   "url": "https://github.com/schollz/tapedeck",
+   "commit": "7430f65451c831a8d563b6b9ed52986707d03072",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "live tape deck emulation (saturation, distortion, wow/flutter)"
+  },
+  {
+   "folder": "taweeet",
+   "url": "https://github.com/skibu/taweeet",
+   "commit": "2d6a81eb997dc00a2ae0db51b996cef6fa921d0e",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Bird song, and lots of it. And pics, too."
+  },
+  {
+   "folder": "Tidbit",
+   "url": "https://github.com/markijzerman/tidbit",
+   "commit": "3647720a8f46a7e5c353fabaa4020766ab737c9f",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.txt"
+   ],
+   "description": "Use Just Friends or a MIDI device as a 'melodic' granular synth."
+  },
+  {
+   "folder": "timber",
+   "url": "https://github.com/markwheeler/timber",
+   "commit": "84c98b9e38024f0466f0e56a74704b4fbcad8969",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "sample player engine and scripts",
+   "fixes": [
+    "port_10111"
+   ]
+  },
+  {
+   "folder": "tmi",
+   "url": "https://github.com/schollz/tmi",
+   "commit": "c8e5587b1d4725fe8d6a1ced063e073e74d73fd7",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "library for sequencing midi with text"
+  },
+  {
+   "folder": "triangles",
+   "url": "https://github.com/chrislo/triangles",
+   "commit": "99a1b541a42373c36aa87df92e135f509dcf060a",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "4-voice triangle wave drone synth"
+  },
+  {
+   "folder": "tulpamancer",
+   "url": "https://github.com/northern-information/tulpamancer",
+   "commit": "709cd372ff9eb00f56e6c41f208a1076d06d9da3",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Every night, the kingdom crumbles. And our MIDI pattern, is conjured anew."
+  },
+  {
+   "folder": "tuner",
+   "url": "https://github.com/markwheeler/tuner",
+   "commit": "b016059c14bf24677416550151942e4c64d6b813",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "tune stuff"
+  },
+  {
+   "folder": "u",
+   "url": "https://github.com/northern-information/u",
+   "commit": "41c99fa68ad4ead8f067a9ab6dbb5fec1505e57f",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "norns utility scripts"
+  },
+  {
+   "folder": "window-crowparator",
+   "url": "https://github.com/xmacex/window-crowparator",
+   "commit": "1a02f84cdb8e6141f01ba6e0d71680799b9481b3",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Window comparator for crow"
+  },
+  {
+   "folder": "wobblewobble",
+   "url": "https://github.com/schollz/wobblewobble",
+   "commit": "46291711266311c083b075a1d05080bdd9ae7bcb",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "slow oscillators for crow",
+   "fixes": [
+    "port_10111",
+    "osc_no_slash"
+   ]
+  },
+  {
+   "folder": "Ygg",
+   "url": "https://github.com/spgarbet/Ygg",
+   "commit": "7c0ef3c123145d6fb6829d64fc3752e04d4b7dc0",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "A drone engine inspired by the Lyra-8"
+  },
+  {
+   "folder": "yggdrasil",
+   "url": "https://github.com/northern-information/yggdrasil",
+   "commit": "0991adfd46c77886e82a85056f41b03815a01f97",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a norns cyberdeck tracker"
+  }
+ ],
+ "mods": [
+  {
+   "folder": "combiner",
+   "url": "https://github.com/dstroud/combiner",
+   "commit": "3cbfb8aee132d80de42ff895683a91f3d1384af6",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "mod to combine multiple Grids to operate as a single device"
+  },
+  {
+   "folder": "cybermidi",
+   "url": "https://github.com/dstroud/cybermidi",
+   "commit": "5d8bc681e65d0849bc5e69e2894c5435eece7892",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "mod to send MIDI notes between Norns over IP"
+  },
+  {
+   "folder": "cyrene",
+   "url": "https://github.com/21echoes/cyrene",
+   "commit": "cc99a6d5f0a7f678375e1b0ec30d2cf1c1121f81",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a drum sequencer based on Mutable Instruments Grids"
+  },
+  {
+   "folder": "fixed-filter-banking-crisis",
+   "url": "https://github.com/xmacex/fixed-filter-banking-crisis",
+   "commit": "986171262c141533aaa624f385fb5181e4ef3064",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a fixed filter bank"
+  },
+  {
+   "folder": "midigrid",
+   "url": "https://github.com/jaggednz/midigrid",
+   "commit": "beb75e82ce6421c2fd60398e14a26c5bcf5a33b7",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Use launchpads and other midi grid devices w/ Norns"
+  },
+  {
+   "folder": "monomaniac",
+   "url": "https://github.com/xmacex/monomaniac",
+   "commit": "9157479aa35406ea130f2ec144f776dd06f9c644",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "A mod to toggle stereo and mono input"
+  },
+  {
+   "folder": "nb_fluid",
+   "url": "https://github.com/vehka/nb_fluid",
+   "commit": "97f6cbb8d73eb670b873443ec47772c839b67682",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": ""
+  },
+  {
+   "folder": "nb_monamie",
+   "url": "https://github.com/sonocircuit/nb_monamie",
+   "commit": "c0824a613f6194b75925d732320941d6af1d3e8c",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": ""
+  },
+  {
+   "folder": "nb_mxsynths",
+   "url": "https://github.com/sonocircuit/nb_mxsynths",
+   "commit": "89d45cb87e3f6361b0e827cd276b129fddd7d233",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "mx.synths as an nb player"
+  },
+  {
+   "folder": "nb_plak",
+   "url": "https://github.com/sonocircuit/nb_plak",
+   "commit": "d14f4184fd94beeceb2fe71ef2a97bd206ab88ee",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": ""
+  },
+  {
+   "folder": "nb_rudiments",
+   "url": "https://github.com/entzmingerc/nb_rudiments",
+   "commit": "d14ed8a20b21672375067f964ae59548e50dd718",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": ""
+  },
+  {
+   "folder": "nb_sidFM",
+   "url": "https://github.com/sonocircuit/nb_sidFM",
+   "commit": "c374fca255478b3e6d59b8506376470653ce9bb1",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": ""
+  },
+  {
+   "folder": "nb_smpKit",
+   "url": "https://github.com/sonocircuit/nb_smpKit",
+   "commit": "22cd2375b01366834b8160551f935cc3481463c1",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "sample playback as an nb player"
+  },
+  {
+   "folder": "nb_tonic",
+   "url": "https://github.com/sonocircuit/nb_tonic",
+   "commit": "7d400d651e782f98ca46f1fa845bf0ed0e20a1d4",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": ""
+  },
+  {
+   "folder": "passthrough",
+   "url": "https://github.com/nattog/passthrough",
+   "commit": "3ddfdcd852cca9c562e88f7028f4c95392d27248",
+   "license": "GPL-2.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "midi passthrough library with examples"
+  },
+  {
+   "folder": "warmreload",
+   "url": "https://github.com/schollz/warmreload",
+   "commit": "2623fb313dfd3e276d878d25ab0589c2594db65b",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a norns mod to automatically reload a script after saving",
+   "fixes": [
+    "home_we_sh"
+   ]
+  }
+ ],
+ "left_out": [
+  {
+   "folder": "arcologies",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "bitters",
+   "kind": "scripts",
+   "why": [
+    "binary ignore/PulsePTR_scsynth.so",
+    "binary ignore/TrianglePTR_scsynth.so"
+   ]
+  },
+  {
+   "folder": "dreamsequence",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "faeng",
+   "kind": "scripts",
+   "why": [
+    "binary lib/ignore/FormantTriPTR_scsynth.so",
+    "binary lib/ignore/PulsePTR_scsynth.so"
+   ]
+  },
+  {
+   "folder": "flora",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "forge",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "hs010",
+   "kind": "mods",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "mosaic",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "muses",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "ndls",
+   "kind": "scripts",
+   "why": [
+    "submodule lib/cartographer without a license",
+    "submodule lib/crops without a license",
+    "submodule lib/patcher without a license",
+    "submodule lib/patcher2 without a license",
+    "submodule lib/pattern_time_extended without a license",
+    "submodule lib/produce without a license"
+   ]
+  },
+  {
+   "folder": "norns.online",
+   "kind": "scripts",
+   "why": [
+    "binary jack_capture"
+   ]
+  },
+  {
+   "folder": "orgn",
+   "kind": "scripts",
+   "why": [
+    "submodule lib/nest without a license",
+    "submodule lib/tune without a license"
+   ]
+  },
+  {
+   "folder": "pit-orchisstra",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "pitter-patter",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "schicksalslied",
+   "kind": "scripts",
+   "why": [
+    "binary ignore/FormantTriPTR_scsynth.so"
+   ]
+  },
+  {
+   "folder": "terrarium",
+   "kind": "scripts",
+   "why": [
+    "native code"
+   ]
+  },
+  {
+   "folder": "tetra",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "thirtythree",
+   "kind": "scripts",
+   "why": [
+    "binary defaults/aubio/aubioonset"
+   ]
+  },
+  {
+   "folder": "thorns",
+   "kind": "scripts",
+   "why": [
+    "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "wrms",
+   "kind": "scripts",
+   "why": [
+    "submodule lib/cartographer without a license",
+    "submodule lib/nest without a license"
+   ]
+  },
+  {
+   "folder": "zxcvbn",
+   "kind": "scripts",
+   "why": [
+    "native code"
+   ]
+  }
+ ],
+ "fixes": {
+  "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
+  "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/' (scripts' osc.event mostly strip it)",
+  "home_we_sh": "a shell script uses /home/we, norns' home on a norns: patch to $HOME (norns-run's HOME is the norns home)"
+ }
+}
