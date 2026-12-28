@@ -22,8 +22,7 @@ extern float jack_client_get_cpu_load();
 // update and return estimate of underrun count since last query
 extern uint32_t jack_client_get_xrun_count();
 
-// get system time in seconds derived from JACK frames.
-// tracks wraparound to maintain a monotonic 64-bit frame counter.
+// norns' clock time in seconds: JACK's time (jack_get_time), monotonic, never wraps
 extern double jack_client_get_current_time();
 
 // jack's current frame time (jack_frame_time), 32 bits, wraps

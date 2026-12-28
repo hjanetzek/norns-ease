@@ -12,13 +12,6 @@ double jack_sample_rate;
 
 std::atomic<uint32_t> xrun_count{0};
 
-// maintain a 64-bit frame counter from jack's 32-bit frame time.
-// extends wraparound at 48khz from ~25 hours to millions of years.
-static uint64_t g_last_total_frames = 0ULL;
-
-// protects access to g_last_total_frames.
-// a mutex is safe here as time is not read from the audio thread.
-static pthread_mutex_t g_time_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static int xrun_callback(void *) {
     std::atomic_fetch_add(&xrun_count, 1);
@@ -84,34 +77,12 @@ int jack_client_get_transport(double *beat, double *tempo, uint32_t *frame, int 
     return 1;
 }
 
-// the jack frame time last seen (32 bits), and the frames counted since the start (64 bits)
-static uint32_t g_last_frames_32 = 0;
-
+// norns' clock time (clock.sleep, clock.sync, the clock sources): JACK's own time, 64-bit
+// microseconds that never wrap and never go back (the system's monotonic clock under jackd and
+// PipeWire). not the 32-bit frame count: it wraps after ~25 h at 48 kHz, and PipeWire starts it
+// over when its driver changes, so a count built on it could stand still
 double jack_client_get_current_time() {
-    uint32_t current_frames = (uint32_t)jack_frame_time(jack_client);
-
-    pthread_mutex_lock(&g_time_lock);
-
-    // calculate delta using modulo arithmetic properties
-    int32_t delta = (int32_t)(current_frames - g_last_frames_32);
-
-    if (delta >= 0) {
-        g_last_total_frames += (uint64_t)delta;
-        g_last_frames_32 = current_frames;
-    } else if (delta < -(int32_t)(jack_sample_rate / 10)) {
-        // the frame time went back (PipeWire's JACK restarts it when its driver or device
-        // changes): count on from here. waiting for it to pass the old value froze norns'
-        // clock (every clock.sleep / clock.sync) for as long as it had run before
-        fprintf(stderr, "jack: frame time went back %d frames, the clock counts on from there\n", -delta);
-        g_last_frames_32 = current_frames;
-    }
-    // (a few frames back: jitter, ignored until the frame time is past the last value again)
-
-    uint64_t result = g_last_total_frames;
-
-    pthread_mutex_unlock(&g_time_lock);
-
-    return (double)result / jack_sample_rate;
+    return (double)jack_get_time() / 1e6;
 }
 
 const char **jack_client_get_input_ports() {
@@ -152,16 +123,3 @@ bool jack_client_disconnect(const char *source_name, const char *destination_nam
 void jack_client_free_port_list(const char **list) {
     jack_free(list);
 }
-
-#ifdef NORNS_TEST
-void jack_client_test_set_time_state(uint64_t frames) {
-    pthread_mutex_lock(&g_time_lock);
-    g_last_total_frames = frames;
-    g_last_frames_32 = (uint32_t)frames;
-    pthread_mutex_unlock(&g_time_lock);
-}
-
-void jack_client_test_reset_time_state(void) {
-    jack_client_test_set_time_state(0ULL);
-}
-#endif // NORNS_TEST
