@@ -7,6 +7,10 @@ Arch / CachyOS (system libraries wherever the distribution has them):
         libsndfile curl systemd-libs libevdev glib2 avahi nng concurrentqueue \
         supercollider sc3-plugins
 
+- For scripts (the norns package depends on them): `sc3-plugins` (most community engines),
+  `supercollider-portedplugins` (AnalogTape & co.: amenbreak, tapedeck, ...) and `audiowaveform`
+  (waveform pictures) from the AUR or EASE's repository.
+
 - JACK: PipeWire's JACK (`pipewire-jack`) or `jack2`. `jack_connect`/`jack_lsp` come from
   `jack-example-tools` if installed, otherwise the build makes its own (`build-linux/bin`).
 - Not packaged, from source:
