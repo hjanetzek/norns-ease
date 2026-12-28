@@ -84,21 +84,28 @@ int jack_client_get_transport(double *beat, double *tempo, uint32_t *frame, int 
     return 1;
 }
 
+// the jack frame time last seen (32 bits), and the frames counted since the start (64 bits)
+static uint32_t g_last_frames_32 = 0;
+
 double jack_client_get_current_time() {
     uint32_t current_frames = (uint32_t)jack_frame_time(jack_client);
 
     pthread_mutex_lock(&g_time_lock);
 
-    uint32_t last_frames_32 = (uint32_t)g_last_total_frames;
-
     // calculate delta using modulo arithmetic properties
-    int32_t delta = (int32_t)(current_frames - last_frames_32);
+    int32_t delta = (int32_t)(current_frames - g_last_frames_32);
 
-    // only advance if delta is positive.
-    // ignores backward jitter or extremely long stalls (>12h).
-    if (delta > 0) {
+    if (delta >= 0) {
         g_last_total_frames += (uint64_t)delta;
+        g_last_frames_32 = current_frames;
+    } else if (delta < -(int32_t)(jack_sample_rate / 10)) {
+        // the frame time went back (PipeWire's JACK restarts it when its driver or device
+        // changes): count on from here. waiting for it to pass the old value froze norns'
+        // clock (every clock.sleep / clock.sync) for as long as it had run before
+        fprintf(stderr, "jack: frame time went back %d frames, the clock counts on from there\n", -delta);
+        g_last_frames_32 = current_frames;
     }
+    // (a few frames back: jitter, ignored until the frame time is past the last value again)
 
     uint64_t result = g_last_total_frames;
 
@@ -150,6 +157,7 @@ void jack_client_free_port_list(const char **list) {
 void jack_client_test_set_time_state(uint64_t frames) {
     pthread_mutex_lock(&g_time_lock);
     g_last_total_frames = frames;
+    g_last_frames_32 = (uint32_t)frames;
     pthread_mutex_unlock(&g_time_lock);
 }
 
