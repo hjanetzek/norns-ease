@@ -28,6 +28,8 @@ extern ssize_t dev_midi_send(void *self, uint8_t *data, size_t n);
 
 // MIDI devices come and go with the physical MIDI ports in the JACK graph
 extern void midi_jack_watch_start(void);
+// "grid in": raw keys of the virtual grid from zynthian (device_midi_jack.inc)
+extern void midi_jack_grid_in_start(void);
 extern void midi_jack_watch_stop(void);
 // the names of the devices that can play into norns, one per line (as snprintf: the length all
 // of them need)

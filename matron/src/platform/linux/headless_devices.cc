@@ -37,6 +37,7 @@
 #include "events.h"
 #include "grid_labels.h"
 #include "headless_devices.h"
+#include "device/device_midi.h"
 #include "remote.h"
 #include "vcrow_device.h"
 #include "vgrid_device.h"
@@ -49,7 +50,15 @@ static easempe_surface *surf;
 static char surf_path[600];
 static vgrid_device_t *grid, *arc;
 static int grid_size = 2;                 // vgrid_sizes: 1 8x8, 2 16x8, 3 16x16
-static uint32_t held[VGRID_MAX];          // the grid keys down (bit x of row y), as norns has them
+// the grid keys down (bit x of row y) per input: the surface, grid_in (zynthian's DBM pad mode).
+// norns has a key down while any input holds it
+enum { SRC_SURFACE, SRC_GRID_IN, SRC_COUNT };
+static uint32_t held_by[SRC_COUNT][VGRID_MAX];
+static uint32_t held_row(int y) {
+    uint32_t m = 0;
+    for (int s = 0; s < SRC_COUNT; s++) m |= held_by[s][y];
+    return m;
+}
 static double arc_turns[VARC_RINGS];
 static int arc_pushed;
 static uint32_t labels_shown;             // grid_labels' version in the surface
@@ -259,8 +268,8 @@ static void grid_plug(bool wanted) {
     if (!wanted && grid) {
         for (int y = 0; y < VGRID_MAX; y++)
             for (int x = 0; x < VGRID_MAX; x++)
-                if (held[y] & (1u << x)) vgrid_key(grid, x, y, 0);
-        memset(held, 0, sizeof held);
+                if (held_row(y) & (1u << x)) vgrid_key(grid, x, y, 0);
+        memset(held_by, 0, sizeof held_by);
         dev_list_remove(DEV_TYPE_MONOME, vgrid_path(grid));
         vgrid_close(grid);
         grid = NULL;
@@ -286,13 +295,16 @@ static void arc_plug(bool wanted) {
     arc_dirty = 1;
 }
 
-// (under lock) a grid key as norns has it, and as the device gets it
-static void grid_key(int x, int y, bool down) {
-    if (!grid || x >= vgrid_sizes[grid_size][0] || y >= vgrid_sizes[grid_size][1]) return;
+// (under lock) a grid key from one input; norns gets the down when the first input presses it
+// and the up when the last lets go
+static void grid_key(int src, int x, int y, bool down) {
+    if (!grid || x < 0 || y < 0 || x >= vgrid_sizes[grid_size][0] || y >= vgrid_sizes[grid_size][1]) return;
     const uint32_t bit = 1u << x;
-    if (!!(held[y] & bit) == down) return;
-    held[y] ^= bit;
-    vgrid_key(grid, x, y, down);
+    const bool was = held_row(y) & bit;
+    if (down) held_by[src][y] |= bit;
+    else held_by[src][y] &= ~bit;
+    const bool now = held_row(y) & bit;
+    if (was != now) vgrid_key(grid, x, y, now);
 }
 
 static void ring_key(int n, bool down) {
@@ -337,7 +349,7 @@ static void resync_held(void) {
     easempe_surface_held h;
     if (!easempe_surface_read(&surf->held.h, &surf->held, &h, sizeof h, NULL)) return;
     for (int y = 0; y < VGRID_MAX; y++)
-        for (int x = 0; x < VGRID_MAX; x++) grid_key(x, y, (h.key[y] >> x) & 1u);
+        for (int x = 0; x < VGRID_MAX; x++) grid_key(SRC_SURFACE, x, y, (h.key[y] >> x) & 1u);
     for (int n = 0; n < VARC_RINGS; n++) ring_key(n, (h.ring_keys >> n) & 1u);
     uint32_t mask;
     if (easempe_surface_read_buttons_held(surf, &mask))
@@ -347,7 +359,7 @@ static void resync_held(void) {
 static void surface_event(const easempe_surface_event *e) {
     switch (e->kind) {
     case EASEMPE_EV_KEY:
-        grid_key(e->x, e->y, e->value != 0);
+        grid_key(SRC_SURFACE, e->x, e->y, e->value != 0);
         break;
     case EASEMPE_EV_ENC: // ticks, 1024 to the turn
         if (arc && e->x < VARC_RINGS && e->value) {
@@ -365,10 +377,10 @@ static void surface_event(const easempe_surface_event *e) {
     case EASEMPE_EV_KNOB:
         knob(e->x, e->value);
         break;
-    case EASEMPE_EV_RESET: // every key up
+    case EASEMPE_EV_RESET: // every key the surface holds up (not grid_in's)
         buttons_up();
         for (int y = 0; y < VGRID_MAX; y++)
-            for (int x = 0; x < VGRID_MAX; x++) grid_key(x, y, false);
+            for (int x = 0; x < VGRID_MAX; x++) grid_key(SRC_SURFACE, x, y, false);
         for (int n = 0; n < VARC_RINGS; n++) ring_key(n, false);
         break;
     default:
@@ -437,6 +449,21 @@ void headless_surface_ready(int ready) {
         easempe_surface_store(&surf->header.client_state, EASEMPE_SURFACE_READY);
 }
 
+// grid_in (device_midi_jack.inc): a key from zynthian's DBM pad mode, or all of grid_in's keys up
+void headless_grid_in(int x, int y, int down) {
+    pthread_mutex_lock(&lock);
+    grid_key(SRC_GRID_IN, x, y, down != 0);
+    devices_unlock();
+}
+
+void headless_grid_in_release(void) {
+    pthread_mutex_lock(&lock);
+    for (int y = 0; y < VGRID_MAX; y++)
+        for (int x = 0; x < VGRID_MAX; x++)
+            if (held_by[SRC_GRID_IN][y] & (1u << x)) grid_key(SRC_GRID_IN, x, y, false);
+    devices_unlock();
+}
+
 // the grid_labels mod changed the names (matron's thread): the surface thread wakes to publish them
 static void labels_wake(void) {
     if (surf) easempe_surface_wake(surf);
@@ -498,6 +525,7 @@ extern "C" void headless_devices_start(void) {
     if (!headless || !strcmp(headless, "0")) return; // the window has its own
 #endif
     surface_start();
+    midi_jack_grid_in_start(); // zynthian's DBM pad mode: raw grid keys
     remote_init(control);
     pthread_t t;
     pthread_create(&t, NULL, lapse, NULL);

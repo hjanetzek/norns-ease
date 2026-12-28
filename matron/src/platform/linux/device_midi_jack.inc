@@ -15,6 +15,12 @@
  *
  * devices whose path starts with MIDI_INTERNAL_PATH (the KEYS window's) have no JACK ports:
  * midi_jack_inject() puts their messages straight into the device's ring.
+ *
+ * "record" (the engine build) is a device with only an output: a script's translation of what is
+ * played goes there, and zynthian records it. "grid in" is an input that is no device: raw keys
+ * of the virtual grid (zynthian connects DBM's pad mode to it), note = x + 16 * y, note on =
+ * down, off = up, channel 2 for rows 9-16; they go to the surface client (headless_devices.cc),
+ * counted apart from the surface's keys, and are let go when nothing is connected any more.
  */
 #include <jack/jack.h>
 #include <jack/midiport.h>
@@ -32,6 +38,7 @@
 #include <vector>
 
 #include "device_list.h"
+#include "platform/linux/headless_devices.h"
 
 #define MIDI_JACK_SLOTS 64
 #define MIDI_JACK_RING 16384    // bytes each way per device
@@ -260,9 +267,11 @@ int dev_midi_init(void *self, unsigned int port_index, bool multiport_device) {
 int dev_midi_virtual_init(void *self) {
     struct dev_midi *midi = (struct dev_midi *)self;
     struct dev_common *base = (struct dev_common *)self;
-    midi->slot = mj_slot_new(base->name ? base->name : "virtual", "", "", true, true);
+    const char *name = base->name ? base->name : "virtual";
+    const bool in = strcmp(name, "record") != 0; // record: only out (what zynthian records)
+    midi->slot = mj_slot_new(name, "", "", in, true);
     if (!midi->slot) return -1;
-    base->start = &dev_midi_start;
+    base->start = in ? &dev_midi_start : NULL;
     base->deinit = &dev_midi_deinit;
     midi->clock_enabled = true;
     return 0;
@@ -467,6 +476,50 @@ static void *mj_watch(void *) {
         if (mj_watching) mj_scan();
     }
     return NULL;
+}
+
+//--- grid in: raw keys of the virtual grid
+
+static midi_jack_slot *grid_slot;
+static pthread_t grid_tid;
+
+static void *grid_in_run(void *) {
+    midi_jack_slot *s = grid_slot;
+    bool connected = false;
+    for (;;) {
+        struct timespec t;
+        clock_gettime(CLOCK_REALTIME, &t);
+        t.tv_nsec += 250 * 1000000L;
+        if (t.tv_nsec >= 1000000000L) {
+            t.tv_sec++;
+            t.tv_nsec -= 1000000000L;
+        }
+        sem_timedwait(&s->rx_ready, &t);
+        uint16_t len;
+        while (jack_ringbuffer_read_space(s->rx) >= sizeof len) {
+            jack_ringbuffer_read(s->rx, (char *)&len, sizeof len);
+            uint8_t m[3] = {0, 0, 0};
+            size_t n = len < 3 ? len : 3;
+            jack_ringbuffer_read(s->rx, (char *)m, n);
+            if (len > n) jack_ringbuffer_read_advance(s->rx, len - n);
+            const uint8_t kind = m[0] & 0xf0, ch = m[0] & 0x0f;
+            if ((kind != 0x90 && kind != 0x80) || n < 3 || ch > 1) continue;
+            headless_grid_in(m[1] & 15, (m[1] >> 4) + 8 * ch, kind == 0x90 && m[2] > 0);
+        }
+        // nothing connected any more (the pad mode left this norns): its keys up
+        const bool now = mj_client && jack_port_connected(s->in) > 0;
+        if (connected && !now) headless_grid_in_release();
+        connected = now;
+    }
+    return NULL;
+}
+
+void midi_jack_grid_in_start(void) {
+    if (grid_slot) return;
+    grid_slot = mj_slot_new("grid", "", "", true, false);
+    if (!grid_slot) return;
+    pthread_create(&grid_tid, NULL, grid_in_run, NULL);
+    pthread_setname_np(grid_tid, "grid_in");
 }
 
 void midi_jack_watch_start(void) {

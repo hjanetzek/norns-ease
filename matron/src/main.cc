@@ -118,6 +118,10 @@ int matron_main(int argc, char **argv) {
 
     dev_list_init();
     dev_list_add(DEV_TYPE_MIDI_VIRTUAL, NULL, "virtual", NULL);
+#ifdef NORNS_ENGINE
+    // what a script translates its playing into, for zynthian to record ("record out")
+    dev_list_add(DEV_TYPE_MIDI_VIRTUAL, NULL, "record", NULL);
+#endif
 
     fprintf(stderr, "init dev_monitor...\n");
     dev_monitor_init();
