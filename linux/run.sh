@@ -122,10 +122,15 @@ if [ -n "${NORNS_AUDIO_LINKS:-}" ]; then
         fi
     done
 fi
-# the mods that come with norns-ease (mods/: grid_labels), linked into dust/code unless something
-# of that name is there; SYSTEM > MODS turns them on
-for m in "$SHARE"/mods/*/; do
-    [ -f "$m/lib/mod.lua" ] || continue
+# the mods and scripts that come as packages (mods/: grid_labels and the norns-community-mods
+# bundle, scripts/: the norns-community-scripts bundle), linked into dust/code unless something of
+# that name is there; SYSTEM > MODS turns mods on. links into them whose package went are removed
+for l in "$NORNS_HOME"/dust/code/*; do
+    [ -L "$l" ] || continue
+    case "$(readlink "$l")" in "$SHARE"/mods/* | "$SHARE"/scripts/*) [ -e "$l" ] || rm -f "$l" ;; esac
+done
+for m in "$SHARE"/mods/*/ "$SHARE"/scripts/*/; do
+    [ -d "$m" ] || continue
     name=$(basename "$m")
     [ -e "$NORNS_HOME/dust/code/$name" ] || [ -L "$NORNS_HOME/dust/code/$name" ] || ln -s "${m%/}" "$NORNS_HOME/dust/code/$name"
 done
