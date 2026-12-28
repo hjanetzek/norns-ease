@@ -1,5 +1,11 @@
 {
  "catalog": "/tmp/claude-norns-community/community.json",
+ "fixes": {
+  "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
+  "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/', and in the script's osc.event where it compares the path exactly",
+  "home_we_sh": "a shell script uses /home/we, norns' home on a norns: patch to $HOME (norns-run's HOME is the norns home)",
+  "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */"
+ },
  "scripts": [
   {
    "folder": "3d",
@@ -594,6 +600,19 @@
     "LICENSE"
    ],
    "description": "doppler, tremolo, and the slow spin-up"
+  },
+  {
+   "folder": "lissadron",
+   "url": "https://github.com/tai-studio/lissadron",
+   "commit": "0d65009f76c275b8969fa8780c8bf0db48b0de98",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "seeding fields forever",
+   "fixes": [
+    "sc_open_comment"
+   ]
   },
   {
    "folder": "loom",
@@ -1485,7 +1504,7 @@
    "folder": "fixed-filter-banking-crisis",
    "kind": "mods",
    "why": [
-    "breaks sclang: its class needs FxBase from the fx mod, which isn't bundled"
+    "breaks sclang: needs FxBase from sixolet's fx mod, which has no license"
    ]
   },
   {
@@ -1507,13 +1526,6 @@
    "kind": "mods",
    "why": [
     "embeds nb (no license)"
-   ]
-  },
-  {
-   "folder": "lissadron",
-   "kind": "scripts",
-   "why": [
-    "breaks sclang: an unclosed comment in lib/Engine_Lissadron.sc"
    ]
   },
   {
@@ -1621,10 +1633,5 @@
     "native code"
    ]
   }
- ],
- "fixes": {
-  "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
-  "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/' (scripts' osc.event mostly strip it)",
-  "home_we_sh": "a shell script uses /home/we, norns' home on a norns: patch to $HOME (norns-run's HOME is the norns home)"
- }
+ ]
 }

@@ -27,11 +27,40 @@ EXTRA_MODS = [
 # ours, or packaged on their own
 SKIP = {"amenbreak", "grid_labels", "portedplugins"}
 # their SuperCollider classes break sclang's class library, and with it every norns (sclang compiles
-# all of dust): found by compiling all bundled .sc files together with norns' own and the plugins'
+# all of dust): found by compiling all bundled .sc files together with norns' own and the plugins'.
+# left out until fixed (with the reason)
 BREAKS_SCLANG = {
-    "lissadron": "an unclosed comment in lib/Engine_Lissadron.sc",
-    "fixed-filter-banking-crisis": "its class needs FxBase from the fx mod, which isn't bundled",
+    # its mod part (lib/mod.lua, the Fx class) is an effect for sixolet's fx mod: FxBase, no license
+    "fixed-filter-banking-crisis": "needs FxBase from sixolet's fx mod, which has no license",
 }
+# per project: files the recipe deletes ("strip"), the bundle it goes into, fixes it needs beyond
+# those found below (FIXES)
+OVERRIDES = {
+    "lissadron": {"fixes": ["sc_open_comment"]},
+}
+# what a recipe's patches fix (the "fixes" of an entry)
+FIXES = {
+    "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
+    "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/', and in the script's osc.event where it compares the path exactly",
+    "home_we_sh": "a shell script uses /home/we, norns' home on a norns: patch to $HOME (norns-run's HOME is the norns home)",
+    "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */",
+}
+PORT = re.compile(r'NetAddr\(\s*"(?:127\.0\.0\.1|localhost)"\s*,\s*10111\s*\)|=\s*10111\b')
+NOSLASH = re.compile(r'sendMsg\(\s*"([^/"#][^"]*)"')
+
+
+def find_fixes(d):
+    fixes = []
+    for p in walk(d):
+        if p.endswith(".sc"):
+            t = open(p, errors="replace").read()
+            if PORT.search(t) and "port_10111" not in fixes:
+                fixes.append("port_10111")
+            if "10111" in t and NOSLASH.search(t) and "osc_no_slash" not in fixes:
+                fixes.append("osc_no_slash")
+        elif p.endswith(".sh") and "/home/we" in open(p, errors="replace").read() and "home_we_sh" not in fixes:
+            fixes.append("home_we_sh")
+    return fixes
 LICENSE_FILE = re.compile(r"^(licen[cs]e|copying)(\.(md|txt|rst))?$|^licen[cs]e[-_.]", re.I)
 WANTED = {"MIT", "GPL-3.0", "GPL-2.0"}
 SPDX = {"MIT": "MIT", "GPL-3.0": "GPL-3.0-or-later", "GPL-2.0": "GPL-2.0-or-later"}
@@ -132,11 +161,16 @@ def main():
         license, why, strip = examine(d)
         if name in BREAKS_SCLANG:
             why = why + ["breaks sclang: " + BREAKS_SCLANG[name]]
-        kind = "mods" if os.path.exists(os.path.join(d, "lib", "mod.lua")) else "scripts"
+        over = OVERRIDES.get(name, {})
+        strip = sorted(set(strip) | set(over.get("strip", [])))
+        kind = over.get("kind") or ("mods" if os.path.exists(os.path.join(d, "lib", "mod.lua")) else "scripts")
+        fixes = find_fixes(d) + [f for f in over.get("fixes", []) if f not in find_fixes(d)]
         entry = {"folder": name, "url": url, "commit": git(d, "rev-parse", "HEAD"), "license": SPDX.get(license, license),
                  "license_files": sorted(f for f in os.listdir(d) if LICENSE_FILE.match(f)), "description": desc}
         if strip:
             entry["strip"] = strip
+        if fixes:
+            entry["fixes"] = fixes
         if why:
             if license in WANTED:
                 left_out.append({"folder": name, "kind": kind, "why": why})
@@ -144,7 +178,7 @@ def main():
         bundles[kind].append(entry)
     for k in bundles:
         bundles[k].sort(key=lambda e: e["folder"].lower())
-    out = {"catalog": a.catalog, "scripts": bundles["scripts"], "mods": bundles["mods"],
+    out = {"catalog": a.catalog, "fixes": FIXES, "scripts": bundles["scripts"], "mods": bundles["mods"],
            "left_out": sorted(left_out, key=lambda e: e["folder"].lower())}
     json.dump(out, open(a.output, "w"), indent=1)
     print("%s: %d scripts, %d mods; %d MIT/GPL projects left out" % (a.output, len(out["scripts"]), len(out["mods"]), len(left_out)))
