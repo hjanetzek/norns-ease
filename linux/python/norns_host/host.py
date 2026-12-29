@@ -13,6 +13,7 @@
 
 import logging
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -198,6 +199,7 @@ class NornsInstance:
 		self.alive = False
 		self.is_ready = False
 		self.wanted = None          # the script to run (a path), or None
+		self.mods = None            # this norns' mods (NORNS_MODS), or None: the home's system.mods
 		self.sent = None            # (instance_id, path) of the last load sent
 		self.failed = None          # the script block's frame of a failure reported
 		self.running = None         # the script block as read last (shm.read_script)
@@ -220,6 +222,8 @@ class NornsInstance:
 
 	def env(self):
 		env = dict(self.host.env, NORNS_INSTANCE=str(self.n), NORNS_HOME=self.host.home)
+		if self.mods is not None:
+			env["NORNS_MODS"] = ",".join(self.mods)
 		if self.host.headless:
 			env.update(NORNS_HEADLESS="1")
 		return env
@@ -247,6 +251,18 @@ class NornsInstance:
 		self._stop_process()
 		self.host._server_up()
 		self._start_process()
+
+	def current_mods(self):
+		"""The mods this norns has on now: its own list as norns saved it (SYSTEM > MODS changes it;
+		they load at the next start), else the home's shared one"""
+		path = os.path.join(self.host.home, "dust", "data", "system.mods")
+		if self.mods is not None:
+			path += ".%d" % self.n
+		try:
+			text = open(path).read()
+		except OSError:
+			return list(self.mods or [])
+		return re.findall(r'"([^"]+)"', text)
 
 	@property
 	def pid(self):
@@ -582,9 +598,10 @@ class NornsHost:
 		taken = self._taken()
 		return next((n for n in range(self.max_instances) if n not in taken), None)
 
-	def start(self, instance=None, script=None):
+	def start(self, instance=None, script=None, mods=None):
 		"""A new norns (instance: its number, else the lowest free one), the server with the first;
-		script: loaded once it is ready. Raises NornsHostError when none is free or it is in use"""
+		script: loaded once it is ready; mods: the names of the mods this norns loads (NORNS_MODS),
+		None for the home's shared list. Raises NornsHostError when none is free or it is in use"""
 		if not self.owned:
 			self.stop_leftovers()
 		if instance is None:
@@ -597,6 +614,7 @@ class NornsHost:
 			raise NornsHostError("norns %d is in use" % instance)
 		self._server_up()
 		inst = NornsInstance(self, instance, owned=True)
+		inst.mods = list(mods) if mods is not None else None
 		self.owned[instance] = inst
 		inst._start_process()
 		if script:

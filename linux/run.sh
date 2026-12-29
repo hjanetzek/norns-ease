@@ -19,6 +19,8 @@
 #   NORNS_SCRIPT       a script to start with instead of the one of last time (its path, real
 #                      or /home/we/...)
 #   NORNS_INSTANCE     which norns (0): its ports, JACK names, shared memory, log
+#   NORNS_MODS         the mods this norns loads, "name1,name2" ("" none), instead of the home's
+#                      dust/data/system.mods; SYSTEM > MODS then saves to system.mods.<N>
 #   NORNS_INSTANCES    --server: how many norns it serves (4; 1 without --server). scsynth has
 #                      a stereo pair in and out for each; more means starting the server again
 #   NORNS_AUDIO_LINKS  folders for scripts' samples: name=path[:name=path...], each linked as

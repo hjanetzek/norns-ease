@@ -195,3 +195,20 @@ def test_attach_shows_another_hosts_norns(env):
         assert inst.proc.poll() is None                 # (letting go of it doesn't stop it)
     finally:
         a.stop_all()
+
+
+def test_mods_per_instance(tmp_path):
+    host = H.NornsHost(str(tmp_path / "home"), max_instances=2, env={})
+    a = H.NornsInstance(host, 0, owned=True)
+    b = H.NornsInstance(host, 1, owned=True)
+    a.mods = ["nb_tonic", "midigrid"]
+    assert a.env()["NORNS_MODS"] == "nb_tonic,midigrid"
+    assert "NORNS_MODS" not in b.env()          # the home's shared system.mods
+    a.mods = []
+    assert a.env()["NORNS_MODS"] == ""           # none
+    data = tmp_path / "home" / "dust" / "data"
+    data.mkdir(parents=True)
+    (data / "system.mods.0").write_text('return {\n{\n  "nb_plak",\n},\n}\n')
+    (data / "system.mods").write_text('return {\n{\n  "passthrough",\n},\n}\n')
+    assert a.current_mods() == ["nb_plak"]
+    assert b.current_mods() == ["passthrough"]

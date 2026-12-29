@@ -4,6 +4,15 @@ local tabutil = require 'tabutil'
 local enabled_mods = {}
 local loaded_mods = {}
 
+-- NORNS_MODS (zynthian: the mods of this norns' chain, "name1,name2"; "" none) replaces the shared
+-- dust/data/system.mods for this instance: what SYSTEM > MODS changes then goes to system.mods.<N>
+-- (the host reads it back), not to the file every norns shares. unset: system.mods as on a norns
+local from_env = os.getenv("NORNS_MODS")
+local function enabled_path()
+  if from_env == nil then return paths.enabled_mods end
+  return paths.enabled_mods .. "." .. (os.getenv("NORNS_INSTANCE") or "0")
+end
+
 local Mods = {}
 
 --
@@ -70,12 +79,19 @@ function Mods.load(scan, only_enabled)
 end
 
 function Mods.load_enabled()
-  enabled_mods = to_set(tabutil.load(paths.enabled_mods)) or {}
+  if from_env ~= nil then
+    local list = {}
+    for name in string.gmatch(from_env, "[^,%s]+") do table.insert(list, name) end
+    enabled_mods = to_set(list)
+    tabutil.save(to_list(enabled_mods), enabled_path())
+  else
+    enabled_mods = to_set(tabutil.load(paths.enabled_mods)) or {}
+  end
   return enabled_mods
 end
 
 function Mods.save_enabled()
-  tabutil.save(to_list(enabled_mods), paths.enabled_mods)
+  tabutil.save(to_list(enabled_mods), enabled_path())
 end
 
 function Mods.set_enabled(name, bool, autosave)
@@ -83,7 +99,7 @@ function Mods.set_enabled(name, bool, autosave)
     -- it changed, record and save
     enabled_mods[name] = bool
     if autosave then
-      tabutil.save(to_list(enabled_mods), paths.enabled_mods)
+      tabutil.save(to_list(enabled_mods), enabled_path())
     end
   end
 end
