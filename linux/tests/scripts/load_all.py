@@ -58,6 +58,9 @@ def main():
     ap.add_argument("--settle", type=float, default=6.0, help="seconds after running/failed before the log is read")
     ap.add_argument("--timeout", type=float, default=45.0)
     ap.add_argument("--fresh", action="store_true", help="restart the instance before each script")
+    ap.add_argument("--on", type=int, default=None, help="load every script into this norns only (the others run idle)")
+    ap.add_argument("--meter", default=None, help="a file of '<monotonic s> rms1 .. rms8' lines (SuperCollider's outputs, e.g. "
+                    "linux/tests/scripts/jrms.c): each result gets the loudest level per output pair while the script settled")
     ap.add_argument("-o", "--output", default="load_all.json")
     a = ap.parse_args()
     home = os.path.abspath(a.home)
@@ -75,8 +78,12 @@ def main():
         else:
             results[f] = {"result": "missing", "note": "no %s in dust/code" % f}
 
+    if a.on is not None:
+        a.instances = max(a.instances, a.on + 1)
     host = NornsHost(home, max_instances=a.instances)
     insts = [host.start(n) for n in range(a.instances)]
+    if a.on is not None:
+        insts = [i for i in insts if i.n == a.on]
     busy = {}  # n -> dict(folder, path, t0, offset, done_t)
     fresh = {}  # n -> the instance_id before the restart for the next script (--fresh)
     last = {}   # n -> the folder that ran last on it (its cleanup runs when the next one loads)
@@ -122,6 +129,17 @@ def main():
                     r = {"result": "timeout" if timed_out else job["state"], "instance": n,
                          "seconds": round((job["done_t"] or now) - job["t0"], 1),
                          "engine": engine[-1] if engine else None, "errors": errors[:8]}
+                    if a.meter and job["done_t"] is not None:
+                        peak = [0.0] * 4
+                        try:
+                            for line in open(a.meter):
+                                v = line.split()
+                                if len(v) == 9 and job["done_t"] <= float(v[0]) <= now:
+                                    for k in range(4):
+                                        peak[k] = max(peak[k], float(v[1 + 2 * k]), float(v[2 + 2 * k]))
+                        except OSError:
+                            pass
+                        r["out_rms"] = [round(x, 5) for x in peak]  # norns 0, 1, 2, 3
                     if r["result"] == "running" and errors:
                         r["result"] = "running with errors"
                     if r["result"] != "running":
