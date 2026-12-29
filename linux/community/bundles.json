@@ -70,6 +70,11 @@
     "port_10111",
     "osc_no_slash",
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/acrostic/01-osc_no_slash.patch",
+    "patches/acrostic/02-port_10111.patch",
+    "patches/acrostic/03-sc_bus0.patch"
    ]
   },
   {
@@ -86,6 +91,12 @@
     "osc_no_slash",
     "sc_bus0",
     "sc_home_we"
+   ],
+   "patches": [
+    "patches/amen/01-osc_no_slash.patch",
+    "patches/amen/02-port_10111.patch",
+    "patches/amen/03-sc_home_we.patch",
+    "patches/amen/04-sc_bus0.patch"
    ]
   },
   {
@@ -122,6 +133,9 @@
    "description": "adventure game as drone sequencer",
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/asterion/01-sc_bus0.patch"
    ]
   },
   {
@@ -158,6 +172,9 @@
    "description": "a haunted drummer companion",
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/bakeneko/01-sc_bus0.patch"
    ]
   },
   {
@@ -234,6 +251,12 @@
     "port_10111",
     "sc_bus0",
     "sc_server_group"
+   ],
+   "patches": [
+    "patches/bloom/01-port_10111.patch",
+    "patches/bloom/02-sc_home_we.patch",
+    "patches/bloom/03-sc_bus0.patch",
+    "patches/bloom/04-sc_server_group.patch"
    ]
   },
   {
@@ -328,6 +351,9 @@
    "description": "record stereo loops while engine loops",
    "fixes": [
     "sc_home_we"
+   ],
+   "patches": [
+    "patches/downtown/01-sc_home_we.patch"
    ]
   },
   {
@@ -352,6 +378,10 @@
    "fixes": [
     "port_10111",
     "sc_home_we"
+   ],
+   "patches": [
+    "patches/dronecaster/01-port_10111.patch",
+    "patches/dronecaster/02-sc_home_we.patch"
    ]
   },
   {
@@ -378,6 +408,9 @@
    "description": "two-voice tone generator for oscilloscope and Lissajous visualization",
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/duatone/01-sc_bus0.patch"
    ]
   },
   {
@@ -414,6 +447,9 @@
    "description": " six-voice sampler and sequencer",
    "fixes": [
     "port_10111"
+   ],
+   "patches": [
+    "patches/eterna/01-port_10111.patch"
    ]
   },
   {
@@ -437,6 +473,9 @@
    "description": "i will show you fear in a handful of dust",
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/fiahod/01-sc_bus0.patch"
    ]
   },
   {
@@ -471,6 +510,10 @@
    "fixes": [
     "port_10111",
     "osc_no_slash"
+   ],
+   "patches": [
+    "patches/glitchlets/01-osc_no_slash.patch",
+    "patches/glitchlets/02-port_10111.patch"
    ]
   },
   {
@@ -501,6 +544,13 @@
     "sc_bus0",
     "sc_server_group",
     "home_we_sh"
+   ],
+   "patches": [
+    "patches/graintopia/01-home_we_sh.patch",
+    "patches/graintopia/02-osc_no_slash.patch",
+    "patches/graintopia/03-port_10111.patch",
+    "patches/graintopia/04-sc_bus0.patch",
+    "patches/graintopia/05-sc_server_group.patch"
    ]
   },
   {
@@ -524,6 +574,9 @@
    "description": "16 track isomorphic grid sequencer for timber and midi",
    "fixes": [
     "port_10111"
+   ],
+   "patches": [
+    "patches/gridstep/01-port_10111.patch"
    ],
    "engines_from": [
     "molly_the_poly"
@@ -572,6 +625,11 @@
     "port_10111",
     "osc_no_slash",
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/icarus/01-osc_no_slash.patch",
+    "patches/icarus/02-port_10111.patch",
+    "patches/icarus/03-sc_bus0.patch"
    ]
   },
   {
@@ -587,6 +645,11 @@
     "port_10111",
     "osc_no_slash",
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/internorns/01-osc_no_slash.patch",
+    "patches/internorns/02-port_10111.patch",
+    "patches/internorns/03-sc_bus0.patch"
    ]
   },
   {
@@ -614,6 +677,10 @@
    "fixes": [
     "sc_bus0",
     "sc_home_we"
+   ],
+   "patches": [
+    "patches/kolor/01-sc_home_we.patch",
+    "patches/kolor/02-sc_bus0.patch"
    ]
   },
   {
@@ -630,6 +697,12 @@
     "osc_no_slash",
     "sc_server_group",
     "sc_home_we"
+   ],
+   "patches": [
+    "patches/l_ll__l/01-osc_no_slash.patch",
+    "patches/l_ll__l/02-port_10111.patch",
+    "patches/l_ll__l/03-sc_home_we.patch",
+    "patches/l_ll__l/04-sc_server_group.patch"
    ]
   },
   {
@@ -654,6 +727,10 @@
    "fixes": [
     "sc_bus0",
     "sc_home_we"
+   ],
+   "patches": [
+    "patches/lemniscate/01-sc_home_we.patch",
+    "patches/lemniscate/02-sc_bus0.patch"
    ]
   },
   {
@@ -677,6 +754,9 @@
    "description": "seeding fields forever",
    "fixes": [
     "sc_open_comment"
+   ],
+   "patches": [
+    "patches/lissadron/01-sc_open_comment.patch"
    ]
   },
   {
@@ -709,6 +789,12 @@
     "port_10111",
     "osc_no_slash",
     "sc_server_group"
+   ],
+   "patches": [
+    "patches/lorenzos-drums/01-osc_no_slash.patch",
+    "patches/lorenzos-drums/02-port_10111.patch",
+    "patches/lorenzos-drums/03-sc_home_we.patch",
+    "patches/lorenzos-drums/04-sc_server_group.patch"
    ]
   },
   {
@@ -790,6 +876,11 @@
     "port_10111",
     "osc_no_slash",
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/moonraker/01-osc_no_slash.patch",
+    "patches/moonraker/02-port_10111.patch",
+    "patches/moonraker/03-sc_bus0.patch"
    ]
   },
   {
@@ -805,6 +896,11 @@
     "port_10111",
     "osc_no_slash",
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/mx.samples/01-osc_no_slash.patch",
+    "patches/mx.samples/02-port_10111.patch",
+    "patches/mx.samples/03-sc_bus0.patch"
    ]
   },
   {
@@ -862,6 +958,10 @@
    "fixes": [
     "port_10111",
     "osc_no_slash"
+   ],
+   "patches": [
+    "patches/o-o-o/01-osc_no_slash.patch",
+    "patches/o-o-o/02-port_10111.patch"
    ]
   },
   {
@@ -888,6 +988,12 @@
     "osc_no_slash",
     "sc_bus0",
     "sc_home_we"
+   ],
+   "patches": [
+    "patches/oooooo/01-osc_no_slash.patch",
+    "patches/oooooo/02-port_10111.patch",
+    "patches/oooooo/03-sc_home_we.patch",
+    "patches/oooooo/04-sc_bus0.patch"
    ]
   },
   {
@@ -971,6 +1077,9 @@
    "description": "livecoding environment",
    "fixes": [
     "port_10111"
+   ],
+   "patches": [
+    "patches/phonotype/01-port_10111.patch"
    ]
   },
   {
@@ -991,6 +1100,12 @@
     "port_10111",
     "osc_no_slash",
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/pirate-radio/01-jack_names.patch",
+    "patches/pirate-radio/02-osc_no_slash.patch",
+    "patches/pirate-radio/03-sc_home_we.patch",
+    "patches/pirate-radio/04-sc_bus0.patch"
    ]
   },
   {
@@ -1024,6 +1139,9 @@
    "description": "generative visual sequencer instrument",
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/pixels/01-sc_bus0.patch"
    ]
   },
   {
@@ -1084,6 +1202,10 @@
    "fixes": [
     "sc_bus0",
     "sc_server_group"
+   ],
+   "patches": [
+    "patches/rachim/01-sc_bus0.patch",
+    "patches/rachim/02-sc_server_group.patch"
    ]
   },
   {
@@ -1107,6 +1229,9 @@
    "description": "textural delay orchestra with multiple tempo-synced lines. port of the original by Bryant Smith.",
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/repeater/01-sc_bus0.patch"
    ]
   },
   {
@@ -1121,6 +1246,9 @@
    "fixes": [
     "port_10111",
     "home_we_sh"
+   ],
+   "patches": [
+    "patches/repl-looper/01-port_10111.patch"
    ]
   },
   {
@@ -1134,6 +1262,9 @@
    "description": "record a sound an play it back at various RPM ratios",
    "fixes": [
     "port_10111"
+   ],
+   "patches": [
+    "patches/rpmate/01-port_10111.patch"
    ]
   },
   {
@@ -1150,6 +1281,9 @@
    ],
    "fixes": [
     "home_we_sh"
+   ],
+   "patches": [
+    "patches/sampswap/01-home_we_sh.patch"
    ]
   },
   {
@@ -1224,6 +1358,10 @@
    "fixes": [
     "jack_names",
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/splnkr/01-jack_names.patch",
+    "patches/splnkr/02-sc_bus0.patch"
    ]
   },
   {
@@ -1250,6 +1388,9 @@
    ],
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/supertonic/01-sc_bus0.patch"
    ]
   },
   {
@@ -1264,6 +1405,10 @@
    "fixes": [
     "port_10111",
     "osc_no_slash"
+   ],
+   "patches": [
+    "patches/synthy/01-osc_no_slash.patch",
+    "patches/synthy/02-port_10111.patch"
    ]
   },
   {
@@ -1288,6 +1433,10 @@
    "fixes": [
     "sc_bus0",
     "sc_server_group"
+   ],
+   "patches": [
+    "patches/tapedeck/01-sc_bus0.patch",
+    "patches/tapedeck/02-sc_server_group.patch"
    ]
   },
   {
@@ -1311,6 +1460,9 @@
    "description": "sample player engine and scripts",
    "fixes": [
     "port_10111"
+   ],
+   "patches": [
+    "patches/timber/01-port_10111.patch"
    ]
   },
   {
@@ -1385,6 +1537,10 @@
    "fixes": [
     "port_10111",
     "osc_no_slash"
+   ],
+   "patches": [
+    "patches/wobblewobble/01-osc_no_slash.patch",
+    "patches/wobblewobble/02-port_10111.patch"
    ]
   },
   {
@@ -1450,6 +1606,9 @@
    "description": "A mod to toggle stereo and mono input",
    "fixes": [
     "jack_names"
+   ],
+   "patches": [
+    "patches/monomaniac/01-jack_names.patch"
    ]
   },
   {
@@ -1463,6 +1622,9 @@
    "description": "",
    "fixes": [
     "jack_names"
+   ],
+   "patches": [
+    "patches/nb_fluid/01-jack_names.patch"
    ]
   },
   {
@@ -1506,6 +1668,9 @@
    "description": "",
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/nb_rudiments/01-sc_bus0.patch"
    ]
   },
   {
@@ -1559,6 +1724,9 @@
    "description": "a norns mod to automatically reload a script after saving",
    "fixes": [
     "home_we_sh"
+   ],
+   "patches": [
+    "patches/warmreload/01-home_we_sh.patch"
    ]
   }
  ],
