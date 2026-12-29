@@ -102,6 +102,16 @@
    ]
   },
   {
+   "folder": "ashsynth",
+   "url": "https://github.com/nunosmash/ashsynth",
+   "commit": "de6f8edb2809568bd3156576d5b719bdc93bde33",
+   "license": "Apache-2.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Norns monophonic synthesizer: dual oscillators, FM, split envelopes, clock-synced delay & reverb"
+  },
+  {
    "folder": "asterion",
    "url": "https://github.com/cachilders/asterion",
    "commit": "e9fb465469aa17e4254009a43585d0e9f0cd66b0",
@@ -112,6 +122,19 @@
    "description": "adventure game as drone sequencer",
    "fixes": [
     "sc_bus0"
+   ]
+  },
+  {
+   "folder": "awake-ashsynth",
+   "url": "https://github.com/nunosmash/awake-ashsynth",
+   "commit": "3149ede10d4096b7be90d9f2134219fff3a39bba",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "Awake dual sequencer with AshSynth \u2014 TIE legato, glide, grid",
+   "engines_from": [
+    "ashsynth"
    ]
   },
   {
@@ -1170,6 +1193,16 @@
    "description": "fork of schicksalslied for use with shbobo shnth"
   },
   {
+   "folder": "sines",
+   "url": "https://github.com/aidanreilly/sines",
+   "commit": "1bed5f0935256a75da51a4f013140e5b04cb8971",
+   "license": "Apache-2.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "16 sine waves"
+  },
+  {
    "folder": "sonde",
    "url": "https://github.com/moapacha/sonde",
    "commit": "4a220ab8d9f9eb5ec3980b4a6be7c371a1023af2",
@@ -1535,13 +1568,6 @@
    "kind": "scripts",
    "why": [
     "embeds nb (no license)"
-   ]
-  },
-  {
-   "folder": "awake-ashsynth",
-   "kind": "scripts",
-   "why": [
-    "needs the engine of a project that isn't bundled: Ash (ashsynth)"
    ]
   },
   {

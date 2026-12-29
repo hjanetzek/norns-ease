@@ -5,12 +5,13 @@
 
 CLONES: a folder with shallow clones (with submodules) of the norns community catalog
 (monome/norns-community community.json, folders named by project) and of EXTRA_MODS below.
-A project goes into a bundle when it is MIT or GPL licensed (a LICENSE/COPYING file at its top),
+A project goes into a bundle when it is MIT, GPL or Apache-2.0 licensed (a LICENSE/COPYING file at its top),
 needs nothing built (no plugin code of its own, no prebuilt binaries but the ARM lib/cjson.so many
 ship, which norns has built in) and carries nothing unlicensed (the nb library, submodules without
 a license). The recipes (EASE's arch-builds and nura-builds) clone each at its commit, drop the
 `strip` files and install mods to share/norns/mods/<folder>, scripts to share/norns/scripts/<folder>;
-norns-run links them into dust/code. Patches for the off-norns fixes go with the recipes.
+norns-run links them into dust/code. The patches for the off-norns fixes are in patches/<folder>/
+(listed per entry as `patches`; patches/README.md).
 """
 import argparse, json, os, re, subprocess, sys, urllib.request
 
@@ -106,8 +107,8 @@ def find_fixes(d):
             fixes.append("jack_names")
     return fixes
 LICENSE_FILE = re.compile(r"^(licen[cs]e|copying)(\.(md|txt|rst))?$|^licen[cs]e[-_.]", re.I)
-WANTED = {"MIT", "GPL-3.0", "GPL-2.0"}
-SPDX = {"MIT": "MIT", "GPL-3.0": "GPL-3.0-or-later", "GPL-2.0": "GPL-2.0-or-later"}
+WANTED = {"MIT", "GPL-3.0", "GPL-2.0", "Apache-2.0"}
+SPDX = {"MIT": "MIT", "GPL-3.0": "GPL-3.0-or-later", "GPL-2.0": "GPL-2.0-or-later", "Apache-2.0": "Apache-2.0"}
 
 
 def classify(text):
@@ -121,6 +122,8 @@ def classify(text):
         return "GPL-3.0" if "version 3" in t else ("GPL-2.0" if "version 2" in t else "GPL")
     if "permission is hereby granted, free of charge" in t:
         return "MIT"
+    if "apache license" in head and "version 2.0" in head:
+        return "Apache-2.0"
     return "other"
 
 
@@ -222,6 +225,11 @@ def main():
             entry["strip"] = strip
         if fixes:
             entry["fixes"] = fixes
+        pdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "patches", name)
+        if os.path.isdir(pdir):
+            patches = sorted(f for f in os.listdir(pdir) if f.endswith(".patch"))
+            if patches:
+                entry["patches"] = ["patches/%s/%s" % (name, f) for f in patches]
         if why:
             if license in WANTED:
                 left_out.append({"folder": name, "kind": kind, "why": why})

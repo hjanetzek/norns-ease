@@ -396,11 +396,9 @@
    ],
    "discussion": "",
    "commit": "de6f8edb2809568bd3156576d5b719bdc93bde33",
-   "license": "other",
+   "license": "Apache-2.0",
    "kind": "script",
-   "not_bundled": [
-    "license: other"
-   ],
+   "bundle": "norns-community-scripts",
    "needs": {}
   },
   {
@@ -502,9 +500,7 @@
    "commit": "3149ede10d4096b7be90d9f2134219fff3a39bba",
    "license": "GPL-3.0-or-later",
    "kind": "script",
-   "not_bundled": [
-    "needs the engine of a project that isn't bundled: Ash (ashsynth)"
-   ],
+   "bundle": "norns-community-scripts",
    "needs": {
     "projects": [
      "ashsynth"
@@ -6991,11 +6987,9 @@
    ],
    "discussion": "https://llllllll.co/t/39292",
    "commit": "1bed5f0935256a75da51a4f013140e5b04cb8971",
-   "license": "other",
+   "license": "Apache-2.0",
    "kind": "script",
-   "not_bundled": [
-    "license: other"
-   ],
+   "bundle": "norns-community-scripts",
    "needs": {
     "packages": [
      "sc3-plugins"
