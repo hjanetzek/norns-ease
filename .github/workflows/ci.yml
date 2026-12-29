@@ -4,8 +4,8 @@ name: ci
 # whose tests pass: the package builds of hjanetzek/arch-builds and hjanetzek/nura-builds
 # (norns-release, with the commit). Their runs are titled "norns-release <sha>":
 #   gh run list -R hjanetzek/arch-builds -w norns-release.yml --json displayTitle,databaseId
-# A push that changes only linux/community/ (the bundles' manifest, patches, generators) builds
-# nothing here and dispatches with "only": "bundles": the builders then rebuild only the
+# A push that changes only linux/community/ (the bundles' manifest, patches, generators; not
+# catalog.json, which norns installs) builds nothing here and dispatches with "only": "bundles": the builders then rebuild only the
 # community bundles, not norns.
 
 on:
@@ -34,7 +34,9 @@ jobs:
               && git cat-file -e "$BEFORE" 2>/dev/null; then
             files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
             echo "$files"
-            if [ -n "$files" ] && ! echo "$files" | grep -qv '^linux/community/'; then
+            # catalog.json is installed with norns: a change to it rebuilds norns
+            if [ -n "$files" ] && ! echo "$files" | grep -qv '^linux/community/' \
+                && ! echo "$files" | grep -qx 'linux/community/catalog.json'; then
               only=true
             fi
           fi
