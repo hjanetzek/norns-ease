@@ -73,7 +73,7 @@ OVERRIDES = {
     "lissadron": {"fixes": ["sc_open_comment"]},
     "schicksalslied": {"fixes": ["plugin_copy"]},
     "shnthsalslied": {"fixes": ["plugin_copy"]},
-    "faeng": {"fixes": ["plugin_copy"]},
+    "faeng": {"fixes": ["plugin_copy", "lattice"]},
     "bitters": {"fixes": ["plugin_copy"]},
 }
 # what a recipe's patches fix (the "fixes" of an entry)
@@ -86,6 +86,7 @@ FIXES = {
     "sc_server_group": "the engine places synths on the whole server (Synth.head/tail(server, ...)) instead of its norns' group context.xg: with a shared server it runs before / after the other norns' engines (a final stage at the server's tail processes their sound). patch: context.xg; goes away with a server per norns",
     "sc_home_we": "the engine opens files at /home/we/... in SuperCollider (samples): the virtual /home/we exists only in norns' Lua. patch: the real path, e.g. from Platform.userHomeDir or an argument the Lua side passes",
     "plugin_copy": "at its first start the script copies a SuperCollider plugin it ships (32-bit ARM) into ~/.local/share/SuperCollider/Extensions and asks for a restart; the plugin comes as a package (supercollider-ptr-plugins). patch: accept the system's plugin (/usr/share/SuperCollider/Extensions) and don't copy",
+    "lattice": "the script uses norns' lattice library from norns 230105 on, expecting methods (reset_phase) that norns' lattice never got; its own lib/lattice.lua has them. patch: always include its own",
     "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */",
 }
 NB_USE = re.compile(r"""(?:include|require)\s*\(?\s*["']nb/lib/nb["']""")

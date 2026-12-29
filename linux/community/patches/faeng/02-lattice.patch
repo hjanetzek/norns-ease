@@ -1,0 +1,20 @@
+faeng: always its own lib/lattice.lua. On norns 230105 and later it took norns' lattice, which
+has no reset_phase (faeng.lua:1099 calls it): "attempt to call a nil value (method 'reset_phase')".
+
+norns-ease: the manifest's fix lattice.
+
+--- a/faeng.lua
++++ b/faeng.lua
+@@ -79,10 +79,8 @@
+ 
+ norns.version.required = 221214
+ 
+-Lattice = require "lattice"
+-if tonumber(norns.version.update) < 230105 then
+-  Lattice = include "lib/lattice"
+-end
++-- faeng's own lattice: it has reset_phase, which norns' lattice (also after 230105) doesn't
++Lattice = include "lib/lattice"
+ local MusicUtil = require "musicutil"
+ Grid = grid.connect()
+ local config = include "lib/init"
