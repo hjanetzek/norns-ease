@@ -4,6 +4,9 @@ name: ci
 # whose tests pass: the package builds of hjanetzek/arch-builds and hjanetzek/nura-builds
 # (norns-release, with the commit). Their runs are titled "norns-release <sha>":
 #   gh run list -R hjanetzek/arch-builds -w norns-release.yml --json displayTitle,databaseId
+# A push that changes only linux/community/ (the bundles' manifest, patches, generators) builds
+# nothing here and dispatches with "only": "bundles": the builders then rebuild only the
+# community bundles, not norns.
 
 on:
   push:
@@ -13,7 +16,34 @@ on:
   workflow_dispatch:
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      only_bundles: ${{ steps.files.outputs.only_bundles }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Only linux/community/ changed?
+        id: files
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          only=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' \
+              && git cat-file -e "$BEFORE" 2>/dev/null; then
+            files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            echo "$files"
+            if [ -n "$files" ] && ! echo "$files" | grep -qv '^linux/community/'; then
+              only=true
+            fi
+          fi
+          echo "only_bundles=$only" >> "$GITHUB_OUTPUT"
+          echo "only the bundles: $only"
+
   build-test:
+    needs: changes
+    if: needs.changes.outputs.only_bundles != 'true'
     runs-on: ubuntu-24.04
     container: archlinux:latest
     steps:
@@ -40,18 +70,27 @@ jobs:
         run: ctest --test-dir build-linux --output-on-failure
 
   packages:
-    needs: build-test
+    needs: [changes, build-test]
     # a push to main, or a run started by hand on main (GitHub runs no push workflows on a fork
-    # until its Actions are enabled once in the web page)
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # until its Actions are enabled once in the web page); after the build's tests, or without
+    # them for a push that changed only linux/community/
+    if: >-
+      always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      (needs.build-test.result == 'success' ||
+       (needs.build-test.result == 'skipped' && needs.changes.outputs.only_bundles == 'true'))
     runs-on: ubuntu-24.04
     steps:
       - name: Dispatch norns-release to arch-builds and nura-builds
         env:
           ARCH_TOKEN: ${{ secrets.ARCH_DISPATCH_TOKEN }}
           NURA_TOKEN: ${{ secrets.NURA_DISPATCH_TOKEN }}
+          ONLY_BUNDLES: ${{ needs.changes.outputs.only_bundles }}
         run: |
-          body="{\"event_type\":\"norns-release\",\"client_payload\":{\"ref\":\"$GITHUB_SHA\"}}"
+          if [ "$ONLY_BUNDLES" = true ]; then
+            body="{\"event_type\":\"norns-release\",\"client_payload\":{\"ref\":\"$GITHUB_SHA\",\"only\":\"bundles\"}}"
+          else
+            body="{\"event_type\":\"norns-release\",\"client_payload\":{\"ref\":\"$GITHUB_SHA\"}}"
+          fi
           for target in "arch-builds:$ARCH_TOKEN" "nura-builds:$NURA_TOKEN"; do
             repo=${target%%:*}
             token=${target#*:}
