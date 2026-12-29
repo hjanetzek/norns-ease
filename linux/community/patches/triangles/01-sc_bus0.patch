@@ -1,0 +1,20 @@
+triangles: the four triangle synths get \out, context.out_b.index (out defaulted to bus 0) and go
+into the engine's group (context.xg); sync on context.server instead of Server.default.
+
+norns-community-recipes.py: the manifest's fix sc_bus0.
+
+diff --git a/lib/Engine_Triangles.sc b/lib/Engine_Triangles.sc
+--- a/lib/Engine_Triangles.sc
++++ b/lib/Engine_Triangles.sc
+@@ -67,9 +67,9 @@
+ 	  \pan_lfo_freq, 1;
+ 	]);
+ 
+-	Server.default.sync;
++	context.server.sync;
+ 
+-	synths = Array.fill(4, {arg i; Synth(\triangle, params.getPairs) });
++	synths = Array.fill(4, {arg i; Synth(\triangle, params.getPairs ++ [\out, context.out_b.index], context.xg) });
+ 
+ 	(0..3).do({arg synth;
+ 	  params.keysDo({ arg key;

@@ -1,0 +1,31 @@
+acid-test: the fx synth (mxfx), lead, bass and drums write to the engine's output bus
+(context.out_b) instead of bus 0: \out for mxfx, \outBus for the others (they were made with an
+\out their SynthDefs don't have, so outBus stayed 0); mxfx goes into the engine's group (context.xg).
+
+norns-community-recipes.py: the manifest's fix sc_bus0.
+
+diff --git a/lib/Engine_AcidTest.sc b/lib/Engine_AcidTest.sc
+--- a/lib/Engine_AcidTest.sc
++++ b/lib/Engine_AcidTest.sc
+@@ -216,10 +216,10 @@
+ 		acidTestBusDelay = Bus.audio(context.server,2);
+ 		acidTestBusReverb = Bus.audio(context.server,2);
+ 		context.server.sync;
+-		acidTestFX = Synth.new("mxfx",[\out,0,\inDelay,acidTestBusDelay,\inReverb,acidTestBusReverb]);
++		acidTestFX = Synth.new("mxfx",[\out,context.out_b.index,\inDelay,acidTestBusDelay,\inReverb,acidTestBusReverb],context.xg);
+ 		context.server.sync;
+-		acidTestSynthLead = Synth.before(acidTestFX,"acidTest",[\amp,0,\out,0,\delayOut,acidTestBusDelay,\reverbOut,acidTestBusReverb]);
+-		acidTestSynthBass = Synth.before(acidTestFX,"acidTest2",[\amp,0,\out,0,\delayOut,acidTestBusDelay,\reverbOut,acidTestBusReverb]);
++		acidTestSynthLead = Synth.before(acidTestFX,"acidTest",[\amp,0,\outBus,context.out_b.index,\delayOut,acidTestBusDelay,\reverbOut,acidTestBusReverb]);
++		acidTestSynthBass = Synth.before(acidTestFX,"acidTest2",[\amp,0,\outBus,context.out_b.index,\delayOut,acidTestBusDelay,\reverbOut,acidTestBusReverb]);
+ 		context.server.sync;
+ 
+ 		// add norns commands
+@@ -257,6 +257,7 @@
+ 		this.addCommand("acidTest_drum","sfff",{ arg msg;
+ 			Synth.before(acidTestFX,msg[1].asString,[
+ 				\amp,msg[2],
++				\outBus,context.out_b.index,
+ 				\delayOut,acidTestBusDelay,
+ 				\delaySend,msg[3],
+ 				\reverbOut,acidTestBusReverb,

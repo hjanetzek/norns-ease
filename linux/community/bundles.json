@@ -52,6 +52,9 @@
    "description": "generative acid basslines.",
    "strip": [
     "lib/cjson.so"
+   ],
+   "patches": [
+    "patches/acid-test/01-sc_bus0.patch"
    ]
   },
   {
@@ -972,7 +975,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "ocean noise generator"
+   "description": "ocean noise generator",
+   "patches": [
+    "patches/ong/01-sc_bus0.patch"
+   ]
   },
   {
    "folder": "oooooo",
@@ -1483,7 +1489,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "4-voice triangle wave drone synth"
+   "description": "4-voice triangle wave drone synth",
+   "patches": [
+    "patches/triangles/01-sc_bus0.patch"
+   ]
   },
   {
    "folder": "tulpamancer",

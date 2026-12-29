@@ -1,0 +1,26 @@
+ong: the waves and foghorn synths get \out, context.out_b.index (their out arg defaulted to bus
+0) and go into the engine's group (context.xg), not the default server's.
+
+norns-community-recipes.py: the manifest's fix sc_bus0.
+
+diff --git a/engine/Engine_Ong.sc b/engine/Engine_Ong.sc
+--- a/engine/Engine_Ong.sc
++++ b/engine/Engine_Ong.sc
+@@ -89,7 +89,7 @@
+ 			FreeSelfWhenDone.kr(Line.kr(vol, 0, dur+2));
+ 		}).add;
+ 
+-		synth = Synth.new(\Ong);
++		synth = Synth.new(\Ong, [\out, context.out_b.index], context.xg);
+ 
+ 		this.addCommand("amp", "f", { arg msg;
+ 			synth.set(\overallAmpl, msg[1]);
+@@ -125,7 +125,7 @@
+ 
+ 		this.addCommand("triggerFoghorn", "f", { arg msg;
+ 			// the Foghorn synthdef is self-freeing
+-			Synth.new(\Foghorn, [\vol, msg[1]]);
++			Synth.new(\Foghorn, [\out, context.out_b.index, \vol, msg[1]], context.xg);
+ 		});
+ 	}
+ 	// define a function that is called when the synth is shut down
