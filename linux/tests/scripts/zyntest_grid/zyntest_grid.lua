@@ -2,7 +2,7 @@
 -- load, everything it does in the log:
 --
 -- grid keys (the virtual grid: the surface or "grid in") light the key and send a note on/off on
--- the "record" device (found by name in midi.devices): note = (x-1) + 16 * (y-1), channel 1.
+-- midi.record (what zynthian records): note = (x-1) + 16 * (y-1), channel 1.
 --   log: ZYNTEST grid <x> <y> <z> -> <note>
 -- MIDI on port 1 ("virtual in": the chain's MIDI, zynseq's playback) lights the key of the note
 -- and counts.  log: ZYNTEST in <note> <vel> (<count>)
@@ -15,10 +15,7 @@ local lit = {}
 local count = 0
 
 local function record_device()
-  for _, d in pairs(midi.devices) do
-    if d.name == "record" then return d end
-  end
-  return nil
+  return midi.record -- norns-ease's engine build: matron-midi-N:record out (no device in midi.devices)
 end
 
 local function key_of(note)
@@ -78,5 +75,5 @@ function init()
 
   redraw_grid()
   redraw()
-  print("ZYNTEST_GRID_READY vport1=" .. tostring(midi.vports[1].name) .. " vport2=" .. tostring(midi.vports[2].name))
+  print("ZYNTEST_GRID_READY vport1=" .. tostring(midi.vports[1].name) .. " record=" .. tostring(midi.record ~= nil))
 end

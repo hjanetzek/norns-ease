@@ -83,16 +83,14 @@ state.resume = function()
   vport.promote_hardware(grid.vports, grid.devices)
   vport.promote_hardware(arc.vports, arc.devices)
 
-  -- NORNS_MIDI=virtual (zynthian routes the MIDI): norns' MIDI devices are port 1 "virtual" (what
-  -- the chain sends) and port 2 "record" (what zynthian records, the engine build), whatever the
-  -- saved state (several norns share it) says
+  -- NORNS_MIDI=virtual (zynthian routes the MIDI): norns' one MIDI device is port 1 "virtual" (what
+  -- the chain sends), whatever the saved state (several norns share it) says. ("record", what
+  -- zynthian records, is no device: midi.record)
   if os.getenv("NORNS_MIDI") == "virtual" then
-    for i = 1, 16 do
-      local n = midi.vports[i].name
-      if n == "virtual" or n == "record" then midi.vports[i].name = "none" end
+    for i = 2, 16 do
+      if midi.vports[i].name == "virtual" then midi.vports[i].name = "none" end
     end
     midi.vports[1].name = "virtual"
-    midi.vports[2].name = "record"
   end
 
   -- update vports

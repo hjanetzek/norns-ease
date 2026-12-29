@@ -466,6 +466,14 @@ end
 -- add a device.
 _norns.midi.add = function(id, name, dev)
    print(string.format("_norns.midi.add: %d, %s, %s",id,name,dev))
+  -- "record" (norns-ease's engine build: matron-midi-N:record out, what zynthian records) is no
+  -- device scripts find in midi.devices or the ports: one that picks the first device would send
+  -- there and think a controller is attached. scripts made for it (a MIDI translation of their
+  -- grid) send to midi.record
+  if name == "record" then
+    Midi.record = Midi.new(id, name, dev)
+    return
+  end
   local d = Midi.new(id, name, dev)
   Midi.devices[id] = d
   Midi.update_devices()
@@ -474,6 +482,10 @@ end
 
 -- remove a device.
 _norns.midi.remove = function(id)
+  if Midi.record and Midi.record.id == id then
+    Midi.record = nil
+    return
+  end
   if Midi.devices[id] then
     Midi.remove(Midi.devices[id])
     if Midi.devices[id].remove then
