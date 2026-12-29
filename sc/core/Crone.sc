@@ -11,6 +11,8 @@ Crone {
 	classvar <>server;
 	// port for sending OSC to matron (instance 0's; N: + 10 * N)
 	classvar <>txPort = 8888;
+	// matron's OSC port for Lua (instance 0's; N: + 10 * N)
+	classvar <>luaPort = 10111;
 	// server port
 	classvar <>serverPort = 57122;
 	// boot completion flag
@@ -212,6 +214,14 @@ CroneInstance {
 		   this.reportCommands;
 		   this.reportPolls;
 		});
+	}
+
+	// the engine's alloc threw: its synths go, Lua hears why (the script stops with an error)
+	engineFailed { arg theEngine, error;
+		var name = theEngine.class.name.asString.replace("Engine_", "");
+		postln("### engine " ++ name ++ " failed to load (norns " ++ index ++ "): " ++ error.errorString);
+		context.xg.freeAll;
+		NetAddr("127.0.0.1", Crone.luaPort + (10 * index)).sendMsg('/engine/error', name, error.errorString);
 	}
 
 	// in a routine

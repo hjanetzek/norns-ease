@@ -117,6 +117,8 @@ _norns.osc.event = function(path, args, from)
     param_handler(path, args)
   elseif util.string_starts(path, "/remote") then
     remote_handler(path, args)
+  elseif path == "/engine/error" then
+    engine.load_failed(args[1], args[2])
   end
 
 

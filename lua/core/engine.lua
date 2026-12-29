@@ -119,6 +119,17 @@ Engine.load = function(name, callback)
   end
 end
 
+--- the engine's alloc failed in SuperCollider (sclang's /engine/error): the load ends with a
+-- script error instead of waiting forever
+-- @param name - the engine's name
+-- @param msg - SuperCollider's error
+Engine.load_failed = function(name, msg)
+  if not Engine.is_loading or name ~= Engine.name then return end
+  Engine.is_loading = false
+  _norns.report.did_engine_load = function() end
+  norns.scripterror("engine " .. tostring(name) .. ": " .. tostring(msg))
+end
+
 --- custom getters.
 -- [] accessor returns a command function;
 -- this allows e.g. engine.hz(100)

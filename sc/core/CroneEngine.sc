@@ -23,10 +23,17 @@ CroneEngine {
 		context = argContext;
 		context.postln;
 		fork {
-			this.alloc;
-			// what alloc sent (SynthDefs, buffers) is on the server before the script plays
-			Crone.server.sync;
-			doneCallback.value(this);
+			var failed = nil;
+			// an error in alloc (a SynthDef that doesn't build, say) would end this routine without
+			// the callback, and the script would wait for its engine forever: say so instead
+			try { this.alloc } { arg error; failed = error };
+			if(failed.notNil, {
+				context.instance.engineFailed(this, failed);
+			}, {
+				// what alloc sent (SynthDefs, buffers) is on the server before the script plays
+				Crone.server.sync;
+				doneCallback.value(this);
+			});
 		};
 	}
 
