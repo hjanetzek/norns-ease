@@ -43,8 +43,17 @@ FIXES = {
     "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
     "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/', and in the script's osc.event where it compares the path exactly",
     "home_we_sh": "a shell script uses /home/we, norns' home on a norns: patch to $HOME (norns-run's HOME is the norns home)",
+    "jack_names": "the script connects norns' JACK ports by their names on a norns (crone:output_5, softcut:...): norns-ease names them per instance (crone-N, softcut-N). patch: the instance's names (os.getenv('NORNS_INSTANCE'), 0 if unset)",
+    "sc_bus0": "the engine writes or reads bus 0 directly (Out.ar(0, ...), In.ar(0, ...)): with several norns on one SuperCollider server that is norns 0's output, so its sound lands in norns 0 whichever norns runs it. patch: context.out_b (an `out` argument set to context.out_b.index); goes away with a server per norns",
+    "sc_server_group": "the engine places synths on the whole server (Synth.head/tail(server, ...)) instead of its norns' group context.xg: with a shared server it runs before / after the other norns' engines (a final stage at the server's tail processes their sound). patch: context.xg; goes away with a server per norns",
+    "sc_home_we": "the engine opens files at /home/we/... in SuperCollider (samples): the virtual /home/we exists only in norns' Lua. patch: the real path, e.g. from Platform.userHomeDir or an argument the Lua side passes",
     "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */",
 }
+NB_USE = re.compile(r"""(?:include|require)\s*\(?\s*["']nb/lib/nb["']""")
+JACK_PLAIN = re.compile(r"""(?<![A-Za-z0-9_-])(crone|softcut):(output|input)_[0-9]""")
+SC_BUS0 = re.compile(r"\b(Out|ReplaceOut|OffsetOut|XOut)\.ar\(\s*0\s*,|\bIn\.ar\(\s*0\s*,")
+SC_SERVER = re.compile(r"Synth(?:\.new)?\.(?:head|tail)\(\s*(?:server|s|context\.server|Server\.default)\b")
+SC_HOME_WE = re.compile(r'"/home/we/')
 PORT = re.compile(r'NetAddr\(\s*"(?:127\.0\.0\.1|localhost)"\s*,\s*10111\s*\)|=\s*10111\b')
 NOSLASH = re.compile(r'sendMsg\(\s*"([^/"#][^"]*)"')
 
@@ -58,8 +67,13 @@ def find_fixes(d):
                 fixes.append("port_10111")
             if "10111" in t and NOSLASH.search(t) and "osc_no_slash" not in fixes:
                 fixes.append("osc_no_slash")
+            for name, pat in (("sc_bus0", SC_BUS0), ("sc_server_group", SC_SERVER), ("sc_home_we", SC_HOME_WE)):
+                if name not in fixes and pat.search(t):
+                    fixes.append(name)
         elif p.endswith(".sh") and "/home/we" in open(p, errors="replace").read() and "home_we_sh" not in fixes:
             fixes.append("home_we_sh")
+        if p.endswith((".lua", ".sh", ".sc")) and "jack_names" not in fixes and JACK_PLAIN.search(open(p, errors="replace").read()):
+            fixes.append("jack_names")
     return fixes
 LICENSE_FILE = re.compile(r"^(licen[cs]e|copying)(\.(md|txt|rst))?$|^licen[cs]e[-_.]", re.I)
 WANTED = {"MIT", "GPL-3.0", "GPL-2.0"}
@@ -136,6 +150,11 @@ def examine(d):
             why.append("submodule %s without a license" % s)
     if os.path.isdir(os.path.join(d, "lib", "nb")) and "embeds nb (no license)" not in why:
         why.append("embeds nb (no license)")
+    elif "embeds nb (no license)" not in why:
+        for p in walk(d):
+            if p.endswith(".lua") and NB_USE.search(open(p, errors="replace").read()):
+                why.append("needs nb in dust/code (no license)")
+                break
     return license, sorted(set(why)), sorted(strip)
 
 

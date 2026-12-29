@@ -4,6 +4,10 @@
   "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
   "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/', and in the script's osc.event where it compares the path exactly",
   "home_we_sh": "a shell script uses /home/we, norns' home on a norns: patch to $HOME (norns-run's HOME is the norns home)",
+  "jack_names": "the script connects norns' JACK ports by their names on a norns (crone:output_5, softcut:...): norns-ease names them per instance (crone-N, softcut-N). patch: the instance's names (os.getenv('NORNS_INSTANCE'), 0 if unset)",
+  "sc_bus0": "the engine writes or reads bus 0 directly (Out.ar(0, ...), In.ar(0, ...)): with several norns on one SuperCollider server that is norns 0's output, so its sound lands in norns 0 whichever norns runs it. patch: context.out_b (an `out` argument set to context.out_b.index); goes away with a server per norns",
+  "sc_server_group": "the engine places synths on the whole server (Synth.head/tail(server, ...)) instead of its norns' group context.xg: with a shared server it runs before / after the other norns' engines (a final stage at the server's tail processes their sound). patch: context.xg; goes away with a server per norns",
+  "sc_home_we": "the engine opens files at /home/we/... in SuperCollider (samples): the virtual /home/we exists only in norns' Lua. patch: the real path, e.g. from Platform.userHomeDir or an argument the Lua side passes",
   "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */"
  },
  "projects": [
@@ -165,7 +169,8 @@
    "bundle": "norns-community-scripts",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ],
    "needs": {
     "packages": [
@@ -196,7 +201,9 @@
    "bundle": "norns-community-scripts",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0",
+    "sc_home_we"
    ],
    "needs": {
     "packages": [
@@ -225,6 +232,8 @@
    "license": "MIT",
    "kind": "script",
    "fixes": [
+    "sc_bus0",
+    "sc_home_we",
     "home_we_sh"
    ],
    "needs": {
@@ -410,6 +419,9 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -596,6 +608,9 @@
    "license": "GPL-3.0-or-later",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -831,7 +846,10 @@
    "kind": "script",
    "bundle": "norns-community-scripts",
    "fixes": [
-    "port_10111"
+    "sc_home_we",
+    "port_10111",
+    "sc_bus0",
+    "sc_server_group"
    ],
    "needs": {
     "hardware": [
@@ -1278,6 +1296,9 @@
    "not_bundled": [
     "license: none"
    ],
+   "fixes": [
+    "jack_names"
+   ],
    "needs": {
     "projects": [
      "otis"
@@ -1667,6 +1688,9 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_home_we"
+   ],
    "needs": {}
   },
   {
@@ -1726,7 +1750,8 @@
    "kind": "script",
    "bundle": "norns-community-scripts",
    "fixes": [
-    "port_10111"
+    "port_10111",
+    "sc_home_we"
    ],
    "needs": {
     "hardware": [
@@ -1765,6 +1790,9 @@
    "license": "GPL-3.0-or-later",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -2065,6 +2093,9 @@
    "license": "GPL-3.0-or-later",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -2532,6 +2563,9 @@
    "not_bundled": [
     "license: none"
    ],
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -2551,7 +2585,8 @@
     "license: none"
    ],
    "fixes": [
-    "port_10111"
+    "port_10111",
+    "sc_home_we"
    ],
    "needs": {
     "optional": [
@@ -2575,6 +2610,8 @@
    "fixes": [
     "port_10111",
     "osc_no_slash",
+    "sc_bus0",
+    "sc_server_group",
     "home_we_sh"
    ],
    "needs": {
@@ -2627,6 +2664,9 @@
    "kind": "script",
    "not_bundled": [
     "license: none"
+   ],
+   "fixes": [
+    "sc_bus0"
    ],
    "needs": {}
   },
@@ -2825,6 +2865,9 @@
    "not_bundled": [
     "license: other"
    ],
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -2998,7 +3041,8 @@
    "bundle": "norns-community-scripts",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ],
    "needs": {
     "packages": [
@@ -3048,6 +3092,9 @@
    "kind": "script",
    "not_bundled": [
     "license: none"
+   ],
+   "fixes": [
+    "sc_bus0"
    ],
    "needs": {
     "projects": [
@@ -3135,7 +3182,8 @@
    "bundle": "norns-community-scripts",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ],
    "needs": {
     "packages": [
@@ -3355,6 +3403,10 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0",
+    "sc_home_we"
+   ],
    "needs": {
     "projects": [
      "tmi"
@@ -3448,7 +3500,9 @@
    "bundle": "norns-community-scripts",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_server_group",
+    "sc_home_we"
    ],
    "needs": {
     "packages": [
@@ -3539,6 +3593,10 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0",
+    "sc_home_we"
+   ],
    "needs": {}
   },
   {
@@ -3677,8 +3735,10 @@
    "kind": "script",
    "bundle": "norns-community-scripts",
    "fixes": [
+    "sc_home_we",
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_server_group"
    ],
    "needs": {
     "optional": [
@@ -4131,7 +4191,9 @@
    "commit": "608f4e0f29d99a22910045ceba1f1768dcf3d059",
    "license": "MIT",
    "kind": "script",
-   "bundle": "norns-community-scripts",
+   "not_bundled": [
+    "needs nb in dust/code (no license)"
+   ],
    "needs": {
     "projects": [
      "nb"
@@ -4277,6 +4339,9 @@
    "license": "GPL-3.0-or-later",
    "kind": "mod",
    "bundle": "norns-community-mods",
+   "fixes": [
+    "jack_names"
+   ],
    "needs": {}
   },
   {
@@ -4295,7 +4360,8 @@
    "bundle": "norns-community-scripts",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ],
    "needs": {
     "packages": [
@@ -4405,7 +4471,8 @@
    "bundle": "norns-community-scripts",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ],
    "needs": {
     "optional": [
@@ -4510,6 +4577,9 @@
    "kind": "script",
    "not_bundled": [
     "license: none"
+   ],
+   "fixes": [
+    "sc_bus0"
    ],
    "needs": {}
   },
@@ -4640,6 +4710,9 @@
    "license": "MIT",
    "kind": "nb voice",
    "bundle": "norns-community-mods",
+   "fixes": [
+    "jack_names"
+   ],
    "needs": {}
   },
   {
@@ -4791,6 +4864,9 @@
    "not_bundled": [
     "license: none"
    ],
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -4819,6 +4895,9 @@
    "license": "MIT",
    "kind": "nb voice",
    "bundle": "norns-community-mods",
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -5360,6 +5439,9 @@
    "not_bundled": [
     "license: none"
    ],
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -5412,7 +5494,9 @@
    "bundle": "norns-community-scripts",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0",
+    "sc_home_we"
    ],
    "needs": {
     "packages": [
@@ -5563,6 +5647,9 @@
    "not_bundled": [
     "license: none"
    ],
+   "fixes": [
+    "jack_names"
+   ],
    "needs": {
     "packages": [
      "sc3-plugins"
@@ -5586,6 +5673,9 @@
    "kind": "script",
    "not_bundled": [
     "license: none"
+   ],
+   "fixes": [
+    "sc_bus0"
    ],
    "needs": {}
   },
@@ -5861,8 +5951,11 @@
    "kind": "script",
    "bundle": "norns-community-scripts",
    "fixes": [
+    "jack_names",
+    "sc_home_we",
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ],
    "needs": {
     "packages": [
@@ -5949,6 +6042,9 @@
    "not_bundled": [
     "embeds nb (no license)"
    ],
+   "fixes": [
+    "sc_server_group"
+   ],
    "needs": {
     "optional": [
      "midigrid"
@@ -5993,6 +6089,9 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {},
    "writes_code": true
   },
@@ -6179,6 +6278,10 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0",
+    "sc_server_group"
+   ],
    "needs": {
     "packages": [
      "sc3-plugins",
@@ -6322,6 +6425,9 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {}
   },
   {
@@ -6563,6 +6669,9 @@
    "kind": "script",
    "not_bundled": [
     "binary ignore/FormantTriPTR_scsynth.so"
+   ],
+   "fixes": [
+    "sc_bus0"
    ],
    "needs": {
     "packages": [
@@ -7007,6 +7116,10 @@
    "license": "GPL-3.0-or-later",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "jack_names",
+    "sc_bus0"
+   ],
    "needs": {
     "packages": [
      "sc3-plugins"
@@ -7199,6 +7312,9 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {
     "packages": [
      "sc3-plugins"
@@ -7334,6 +7450,10 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "sc_bus0",
+    "sc_server_group"
+   ],
    "needs": {
     "packages": [
      "supercollider-portedplugins",
@@ -7415,6 +7535,9 @@
    "not_bundled": [
     "license: none"
    ],
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {
     "packages": [
      "sc3-plugins"
@@ -7436,6 +7559,10 @@
    "not_bundled": [
     "license: none"
    ],
+   "fixes": [
+    "jack_names",
+    "sc_bus0"
+   ],
    "needs": {
     "packages": [
      "sc3-plugins"
@@ -7456,6 +7583,9 @@
    "kind": "script",
    "not_bundled": [
     "license: other"
+   ],
+   "fixes": [
+    "sc_bus0"
    ],
    "needs": {
     "hardware": [
@@ -7482,7 +7612,8 @@
    ],
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ],
    "needs": {
     "packages": [
@@ -7770,6 +7901,9 @@
    "not_bundled": [
     "license: none"
    ],
+   "fixes": [
+    "sc_bus0"
+   ],
    "needs": {
     "hardware": [
      "crow"
@@ -7833,7 +7967,8 @@
     "license: none"
    ],
    "fixes": [
-    "port_10111"
+    "port_10111",
+    "sc_home_we"
    ],
    "needs": {}
   },
@@ -7949,6 +8084,9 @@
    "kind": "script",
    "not_bundled": [
     "license: none"
+   ],
+   "fixes": [
+    "sc_bus0"
    ],
    "needs": {
     "packages": [
@@ -8177,8 +8315,11 @@
     "native code"
    ],
    "fixes": [
+    "sc_server_group",
     "port_10111",
     "osc_no_slash",
+    "sc_bus0",
+    "sc_home_we",
     "home_we_sh"
    ],
    "needs": {

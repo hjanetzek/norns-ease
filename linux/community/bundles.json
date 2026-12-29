@@ -4,6 +4,10 @@
   "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
   "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/', and in the script's osc.event where it compares the path exactly",
   "home_we_sh": "a shell script uses /home/we, norns' home on a norns: patch to $HOME (norns-run's HOME is the norns home)",
+  "jack_names": "the script connects norns' JACK ports by their names on a norns (crone:output_5, softcut:...): norns-ease names them per instance (crone-N, softcut-N). patch: the instance's names (os.getenv('NORNS_INSTANCE'), 0 if unset)",
+  "sc_bus0": "the engine writes or reads bus 0 directly (Out.ar(0, ...), In.ar(0, ...)): with several norns on one SuperCollider server that is norns 0's output, so its sound lands in norns 0 whichever norns runs it. patch: context.out_b (an `out` argument set to context.out_b.index); goes away with a server per norns",
+  "sc_server_group": "the engine places synths on the whole server (Synth.head/tail(server, ...)) instead of its norns' group context.xg: with a shared server it runs before / after the other norns' engines (a final stage at the server's tail processes their sound). patch: context.xg; goes away with a server per norns",
+  "sc_home_we": "the engine opens files at /home/we/... in SuperCollider (samples): the virtual /home/we exists only in norns' Lua. patch: the real path, e.g. from Platform.userHomeDir or an argument the Lua side passes",
   "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */"
  },
  "scripts": [
@@ -64,7 +68,8 @@
    ],
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ]
   },
   {
@@ -78,7 +83,9 @@
    "description": "sampler and mangler of loops",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0",
+    "sc_home_we"
    ]
   },
   {
@@ -99,7 +106,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "adventure game as drone sequencer"
+   "description": "adventure game as drone sequencer",
+   "fixes": [
+    "sc_bus0"
+   ]
   },
   {
    "folder": "awake-ashsynth",
@@ -129,7 +139,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "a haunted drummer companion"
+   "description": "a haunted drummer companion",
+   "fixes": [
+    "sc_bus0"
+   ]
   },
   {
    "folder": "barcode",
@@ -201,7 +214,10 @@
    ],
    "description": "recreation of Eno and Chilvers' 'bloom' app",
    "fixes": [
-    "port_10111"
+    "sc_home_we",
+    "port_10111",
+    "sc_bus0",
+    "sc_server_group"
    ]
   },
   {
@@ -293,7 +309,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "record stereo loops while engine loops"
+   "description": "record stereo loops while engine loops",
+   "fixes": [
+    "sc_home_we"
+   ]
   },
   {
    "folder": "drift",
@@ -315,7 +334,8 @@
    ],
    "description": "cast drones & record whatever returns",
    "fixes": [
-    "port_10111"
+    "port_10111",
+    "sc_home_we"
    ]
   },
   {
@@ -336,7 +356,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "two-voice tone generator for oscilloscope and Lissajous visualization"
+   "description": "two-voice tone generator for oscilloscope and Lissajous visualization",
+   "fixes": [
+    "sc_bus0"
+   ]
   },
   {
    "folder": "Eastwind",
@@ -389,7 +412,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "i will show you fear in a handful of dust"
+   "description": "i will show you fear in a handful of dust",
+   "fixes": [
+    "sc_bus0"
+   ]
   },
   {
    "folder": "fm7",
@@ -450,6 +476,8 @@
    "fixes": [
     "port_10111",
     "osc_no_slash",
+    "sc_bus0",
+    "sc_server_group",
     "home_we_sh"
    ]
   },
@@ -517,7 +545,8 @@
    "description": "supersaw synth with feedback",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ]
   },
   {
@@ -531,7 +560,8 @@
    "description": "a live-coding environment",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ]
   },
   {
@@ -555,6 +585,10 @@
    "description": "grid-based sample sequencer",
    "strip": [
     "lib/cjson.so"
+   ],
+   "fixes": [
+    "sc_bus0",
+    "sc_home_we"
    ]
   },
   {
@@ -568,7 +602,9 @@
    "description": "interact with a musical emission spectrum",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_server_group",
+    "sc_home_we"
    ]
   },
   {
@@ -589,7 +625,11 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "an 8-track-cassette-inspired looper"
+   "description": "an 8-track-cassette-inspired looper",
+   "fixes": [
+    "sc_bus0",
+    "sc_home_we"
+   ]
   },
   {
    "folder": "leslie",
@@ -637,8 +677,10 @@
     "lib/cjson.so"
    ],
    "fixes": [
+    "sc_home_we",
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_server_group"
    ]
   },
   {
@@ -692,16 +734,6 @@
    "description": "two-deck MIDI file DJ: mix .mid files with a crossfader to General MIDI modules or nb voices, with a full 16x8 grid controller"
   },
   {
-   "folder": "midiplayer",
-   "url": "https://github.com/sonocircuit/midiplayer",
-   "commit": "608f4e0f29d99a22910045ceba1f1768dcf3d059",
-   "license": "MIT",
-   "license_files": [
-    "LICENSE"
-   ],
-   "description": "midi file playback for norns"
-  },
-  {
    "folder": "molly_the_poly",
    "url": "https://github.com/markwheeler/molly_the_poly",
    "commit": "76cd4dc86f043546e3525c58e09eba688696172c",
@@ -725,7 +757,8 @@
    ],
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ]
   },
   {
@@ -739,7 +772,8 @@
    "description": "like mr.radar or mr.coffee but for samples",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ]
   },
   {
@@ -820,7 +854,9 @@
    "description": "digital tape loops, x 6",
    "fixes": [
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0",
+    "sc_home_we"
    ]
   },
   {
@@ -919,8 +955,11 @@
     "lib/cjson.so"
    ],
    "fixes": [
+    "jack_names",
+    "sc_home_we",
     "port_10111",
-    "osc_no_slash"
+    "osc_no_slash",
+    "sc_bus0"
    ]
   },
   {
@@ -951,7 +990,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "generative visual sequencer instrument"
+   "description": "generative visual sequencer instrument",
+   "fixes": [
+    "sc_bus0"
+   ]
   },
   {
    "folder": "plonky",
@@ -1004,7 +1046,11 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "a five-piece orchestra sequence synthesizer"
+   "description": "a five-piece orchestra sequence synthesizer",
+   "fixes": [
+    "sc_bus0",
+    "sc_server_group"
+   ]
   },
   {
    "folder": "randomizer_typhon",
@@ -1024,7 +1070,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "textural delay orchestra with multiple tempo-synced lines. port of the original by Bryant Smith."
+   "description": "textural delay orchestra with multiple tempo-synced lines. port of the original by Bryant Smith.",
+   "fixes": [
+    "sc_bus0"
+   ]
   },
   {
    "folder": "repl-looper",
@@ -1127,7 +1176,11 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "an amplitude and frequency tracking effects processor/sampler/sequencer"
+   "description": "an amplitude and frequency tracking effects processor/sampler/sequencer",
+   "fixes": [
+    "jack_names",
+    "sc_bus0"
+   ]
   },
   {
    "folder": "SuperBrain",
@@ -1150,6 +1203,9 @@
    "description": "an introspective drum machine",
    "strip": [
     "lib/cjson.so"
+   ],
+   "fixes": [
+    "sc_bus0"
    ]
   },
   {
@@ -1184,7 +1240,11 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "live tape deck emulation (saturation, distortion, wow/flutter)"
+   "description": "live tape deck emulation (saturation, distortion, wow/flutter)",
+   "fixes": [
+    "sc_bus0",
+    "sc_server_group"
+   ]
   },
   {
    "folder": "taweeet",
@@ -1363,7 +1423,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "A mod to toggle stereo and mono input"
+   "description": "A mod to toggle stereo and mono input",
+   "fixes": [
+    "jack_names"
+   ]
   },
   {
    "folder": "nb_fluid",
@@ -1373,7 +1436,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": ""
+   "description": "",
+   "fixes": [
+    "jack_names"
+   ]
   },
   {
    "folder": "nb_monamie",
@@ -1413,7 +1479,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": ""
+   "description": "",
+   "fixes": [
+    "sc_bus0"
+   ]
   },
   {
    "folder": "nb_sidFM",
@@ -1526,6 +1595,13 @@
    "kind": "mods",
    "why": [
     "embeds nb (no license)"
+   ]
+  },
+  {
+   "folder": "midiplayer",
+   "kind": "scripts",
+   "why": [
+    "needs nb in dust/code (no license)"
    ]
   },
   {
