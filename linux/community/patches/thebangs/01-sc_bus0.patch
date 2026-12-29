@@ -1,0 +1,70 @@
+thebangs: each bang's function-synth wrote Out.ar(0, ...) and its group went into the default
+server's default group; the engine hands Thebangs context.out_b.index (passed per synth as \out)
+and context.xg, and context.server instead of Crone.server.
+
+norns-community-recipes.py: the manifest's fix sc_bus0.
+
+diff --git a/lib/Engine_Thebangs.sc b/lib/Engine_Thebangs.sc
+--- a/lib/Engine_Thebangs.sc
++++ b/lib/Engine_Thebangs.sc
+@@ -9,7 +9,7 @@
+ 	}
+ 
+ 	alloc {
+-		thebangs = Thebangs.new(Crone.server);
++		thebangs = Thebangs.new(context.server, context.out_b.index, context.xg);
+ 
+ 		// TODO: should probably clamp incoming values.
+ 		// or, at minimum, provide a lua layer which does so
+diff --git a/lib/thebangs.sc b/lib/thebangs.sc
+--- a/lib/thebangs.sc
++++ b/lib/thebangs.sc
+@@ -5,6 +5,7 @@
+ 
+ 	var server;
+ 	var group;
++	var outBus;
+ 
+ 	// synth params
+ 	var <>hz1;
+@@ -25,14 +26,15 @@
+ 
+ 	var <voicer;
+ 
+-	*new { arg srv;
+-		^super.new.init(srv);
++	*new { arg srv, out, target;
++		^super.new.init(srv, out, target);
+ 	}
+ 
+ 	init {
+-		arg srv;
++		arg srv, out, target;
+ 		server = srv;
+-		group = Group.new(server);
++		outBus = out;
++		group = Group.new(target);
+ 
+ 		// default parameter values
+ 		hz1 = 330;
+@@ -80,7 +82,7 @@
+ 		fn = {
+ 			var syn;
+ 			syn = {
+-				arg gate=1;
++				arg gate=1, out=0;
+ 				var snd, perc, ender;
+ 
+ 				perc = EnvGen.ar(Env.perc(attack, release), doneAction:Done.freeSelf);
+@@ -88,9 +90,9 @@
+ 				
+ 				snd = Bangs.perform(thebang, hz1, mod1, hz2, mod2, perc);
+ 
+-				Out.ar(0, Pan2.ar(snd * perc * amp * ender, pan));
++				Out.ar(out, Pan2.ar(snd * perc * amp * ender, pan));
+ 
+-			}.play(group);
++			}.play(group, args: [\out, outBus]);
+ 			syn
+ 		};
+ 

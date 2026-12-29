@@ -1565,6 +1565,9 @@
    "description": "one-shot synthesis engine",
    "fixes": [
     "sc_bus0"
+   ],
+   "patches": [
+    "patches/thebangs/01-sc_bus0.patch"
    ]
   },
   {
