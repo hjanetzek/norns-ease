@@ -15,7 +15,8 @@ mod, nb voice), whether it is in a bundle (or why not), the fixes a patch needs,
   build     what it builds on the user's machine on first start (go, make)
   data      URLs it downloads (wget/curl in its Lua or shell scripts)
   hardware  devices it talks to if they are there (crow, ii devices through crow): often optional
-and `writes_code`: it writes into its own folder (downloads, saves, builds), so it needs a writable
+`categories`: its catalog tags merged into the sidebar list CATEGORIES (a host's browser: all of a
+project's categories, or none), and `writes_code`: it writes into its own folder (downloads, saves, builds), so it needs a writable
 copy rather than a read-only one. Detected from the sources; OVERRIDES corrects what can't be seen.
 """
 import argparse, glob, json, os, re, sys, urllib.request
@@ -42,6 +43,16 @@ OVERRIDES = {
 }
 # writes into its own folder in ways the patterns miss (found by EASE's bundle builds)
 WRITES_CODE = {"paracosms", "pirate-radio", "pixels", "ppm_norns", "beets", "warmreload"}
+# the sidebar of a host's script browser (zynthian's Add chain), in this order; catalog tags map onto
+# them (TAG_CATEGORY), the rest are dropped (norns, lib, happyaccident, single uses)
+CATEGORIES = ["synth", "sampler", "drum", "sequencer", "looper", "granulator", "audio_fx", "delay",
+              "drone", "generative", "tracker", "keyboard", "midi", "grid", "arc", "crow", "jf", "w/syn",
+              "nb", "mod", "utility", "art"]
+TAG_CATEGORY = {t: t for t in CATEGORIES}
+TAG_CATEGORY.update({"polysynth": "synth", "synthesizer": "synth", "wavetable": "synth", "additive": "synth",
+                     "engine": "synth", "rompler": "sampler", "utilities": "utility", "clock": "utility",
+                     "w/": "w/syn", "w": "w/syn", "softcut": "looper", "euclidean": "sequencer",
+                     "randomizer": "generative", "noise": "drone", "texture": "drone", "feedback": "audio_fx"})
 GUARD = re.compile(r"""file_exists\s*\(\s*_path\.code\s*\.\.\s*["']([A-Za-z0-9_.-]+)""")
 DEF = re.compile(r"^\s*([A-Z][A-Za-z0-9_]*)(?:\[[a-z0-9]+\])?\s*:\s*[A-Z][A-Za-z0-9_]*\s*\{", re.M)
 DEF2 = re.compile(r"^\s*([A-Z][A-Za-z0-9_]*)\s*\{", re.M)
@@ -97,6 +108,8 @@ def main():
         d = os.path.join(a.clones, name)
         p = {"folder": name, "url": url, "description": e.get("description", ""), "author": e.get("author", ""),
              "tags": e.get("tags", []), "discussion": e.get("discussion_url", "")}
+        cats = {TAG_CATEGORY[t.lower()] for t in p["tags"] if t.lower() in TAG_CATEGORY}
+        p["categories"] = [c for c in CATEGORIES if c in cats]
         if not os.path.isdir(os.path.join(d, ".git")):
             p["status"] = "repository gone" if e else "not cloned"
             out.append(p)
@@ -167,9 +180,14 @@ def main():
         p["needs"] = {k: sorted(v) for k, v in needs.items() if v}
         if writes or name in WRITES_CODE:
             p["writes_code"] = True
+        if kind in ("mod", "nb voice") and "mod" not in p["categories"]:
+            p["categories"] = [c for c in CATEGORIES if c in set(p["categories"]) | {"mod"} | ({"nb"} if kind == "nb voice" else set())]
         out.append(p)
     out.sort(key=lambda p: p["folder"].lower())
-    doc = {"catalog": a.catalog, "fixes": bundles.FIXES, "projects": out}
+    # format 1: projects[].{folder, url, commit, license, kind, description, author, tags, categories,
+    # bundle / not_bundled, fixes, writes_code, needs{packages, projects, optional, build, data,
+    # hardware}}: fields are added, not changed or removed, within a format
+    doc = {"format": 1, "catalog": a.catalog, "categories": CATEGORIES, "fixes": bundles.FIXES, "projects": out}
     json.dump(doc, open(a.output, "w"), indent=1)
     from collections import Counter
     c = Counter()

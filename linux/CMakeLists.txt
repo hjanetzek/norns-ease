@@ -240,6 +240,9 @@ message(STATUS "norns_host: ${NORNS_PYTHON_SITE}")
 install(DIRECTORY ${R}/linux/python/norns_host DESTINATION ${NORNS_PYTHON_SITE} PATTERN __pycache__ EXCLUDE)
 install(DIRECTORY ${R}/doc DESTINATION ${NORNS_SHARE}) # the lua docs maiden serves at /doc
 install(DIRECTORY ${R}/mods DESTINATION ${NORNS_SHARE}) # mods norns-run links into dust/code
+# the community catalog (linux/community/catalog.json: what each script is and needs; format 1), for
+# a host's script browser (zynthian's Add chain)
+install(FILES ${R}/linux/community/catalog.json DESTINATION ${NORNS_SHARE})
 # maiden, if linux/setup-maiden.sh built it: the server in lib/norns, its web app and the script
 # catalog's sources in share/norns/maiden
 set(NORNS_MAIDEN_DIR ${R}/../deps-linux/maiden CACHE PATH "maiden, built by linux/setup-maiden.sh")

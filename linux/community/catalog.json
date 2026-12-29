@@ -1,5 +1,30 @@
 {
+ "format": 1,
  "catalog": "/tmp/claude-norns-community/community.json",
+ "categories": [
+  "synth",
+  "sampler",
+  "drum",
+  "sequencer",
+  "looper",
+  "granulator",
+  "audio_fx",
+  "delay",
+  "drone",
+  "generative",
+  "tracker",
+  "keyboard",
+  "midi",
+  "grid",
+  "arc",
+  "crow",
+  "jf",
+  "w/syn",
+  "nb",
+  "mod",
+  "utility",
+  "art"
+ ],
  "fixes": {
   "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
   "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/', and in the script's osc.event where it compares the path exactly",
@@ -23,6 +48,12 @@
     "noise"
    ],
    "discussion": "https://llllllll.co/t/74435",
+   "categories": [
+    "synth",
+    "sequencer",
+    "drone",
+    "generative"
+   ],
    "commit": "7f088b4797e4075adcd414c25b371740e5c65a31",
    "license": "none",
    "kind": "script",
@@ -40,6 +71,9 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/39622",
+   "categories": [
+    "art"
+   ],
    "commit": "b8b9dc8a10b48d15ada9a9926b04e1bdf4ef516f",
    "license": "MIT",
    "kind": "script",
@@ -58,6 +92,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/42190",
+   "categories": [
+    "midi",
+    "arc",
+    "crow",
+    "utility"
+   ],
    "commit": "e6b41f7248bff4d16bde8a9ef64e1f2bac8a8164",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -80,6 +120,10 @@
     "performance"
    ],
    "discussion": "https://llllllll.co/t/4ccfader/71810",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "9f60877d3d22cf920916bad6a86195da08bfff3e",
    "license": "none",
    "kind": "script",
@@ -97,6 +141,9 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/abacus/37871",
+   "categories": [
+    "sequencer"
+   ],
    "commit": "f4e5eb93886b45c7de30bee61ad086c1c121ec6e",
    "license": "MIT",
    "kind": "script",
@@ -118,6 +165,11 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/acid-test/52201",
+   "categories": [
+    "generative",
+    "midi",
+    "crow"
+   ],
    "commit": "ad3e2f9ef5202c52cb262d11620c240bb7a89a92",
    "license": "MIT",
    "kind": "script",
@@ -139,6 +191,7 @@
    "author": "jah",
    "tags": [],
    "discussion": "",
+   "categories": [],
    "commit": "db44d479f00e897a6687654b75f3a8f6d3952141",
    "license": "none",
    "kind": "script",
@@ -163,6 +216,12 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/acrostic/53027",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "grid",
+    "crow"
+   ],
    "commit": "d3aee8c0937e566df41146835ccb58d0f0cea721",
    "license": "MIT",
    "kind": "script",
@@ -195,6 +254,11 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/amen/43746",
+   "categories": [
+    "sampler",
+    "drum",
+    "looper"
+   ],
    "commit": "630bf8c0a275236353e64a3b106d6d56ffdb77b3",
    "license": "MIT",
    "kind": "script",
@@ -228,6 +292,10 @@
     "sampler"
    ],
    "discussion": "https://llllllll.co/t/amenbreak/60185",
+   "categories": [
+    "sampler",
+    "drum"
+   ],
    "commit": "5f75f5ef65fb0b58e7856ae80a3b21bce6777d8f",
    "license": "MIT",
    "kind": "script",
@@ -270,6 +338,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/animator/28242",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "crow"
+   ],
    "commit": "2a33fa8eabe010f73ed36f3b86c9d00b6a5917dd",
    "license": "none",
    "kind": "script",
@@ -296,6 +370,7 @@
     "lib"
    ],
    "discussion": "https://llllllll.co/t/arcify/22133",
+   "categories": [],
    "commit": "d6b6c98f358735bd048bfc88dcc7064e1c80ea7a",
    "license": "none",
    "kind": "script",
@@ -320,6 +395,16 @@
     "crow"
    ],
    "discussion": "https://l.llllllll.co/arcologies",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "generative",
+    "midi",
+    "grid",
+    "arc",
+    "crow",
+    "jf"
+   ],
    "commit": "06960f3c415bd845f18c38488ee3617fe9058c83",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -343,6 +428,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/the-arp-index/25182",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "5bd7bddc4067769bae16504954c06ecc86b42855",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -366,6 +455,13 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/ash-a-small-collection/21349",
+   "categories": [
+    "synth",
+    "drum",
+    "looper",
+    "grid",
+    "arc"
+   ],
    "commit": "89493c7719cf7e3abadc979e52cf0d3e11150690",
    "license": "none",
    "kind": "script",
@@ -395,6 +491,11 @@
     "grid"
    ],
    "discussion": "",
+   "categories": [
+    "synth",
+    "midi",
+    "grid"
+   ],
    "commit": "de6f8edb2809568bd3156576d5b719bdc93bde33",
    "license": "Apache-2.0",
    "kind": "script",
@@ -414,6 +515,11 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/asterion/66602",
+   "categories": [
+    "synth",
+    "sequencer",
+    "drone"
+   ],
    "commit": "e9fb465469aa17e4254009a43585d0e9f0cd66b0",
    "license": "MIT",
    "kind": "script",
@@ -433,6 +539,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/automs70/39686",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "8fecaed28a75346ce7049b8f2c77c696eca26e51",
    "license": "other",
    "kind": "script",
@@ -453,6 +563,11 @@
     "drone"
    ],
    "discussion": "https://llllllll.co/t/avonlea/71994",
+   "categories": [
+    "drone",
+    "generative",
+    "art"
+   ],
    "commit": "41a726bf829d8d62faa584d6c4c6d63577d457c9",
    "license": "none",
    "kind": "script",
@@ -471,6 +586,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/awake/21022",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "19c68fef950e2d54bee5add49cd5612074a9a99e",
    "license": "none",
    "kind": "script",
@@ -497,6 +616,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/awake/21022",
+   "categories": [
+    "synth",
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "3149ede10d4096b7be90d9f2134219fff3a39bba",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -521,6 +646,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/awake/21022/139",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "ea721d8fd3683b3dd6d082389b713bf92b22c58e",
    "license": "none",
    "kind": "script",
@@ -547,6 +676,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/awake/21022/38",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "d5df0b6a92d215da28e5b94df2f8cc2193c8cfa9",
    "license": "none",
    "kind": "script",
@@ -572,6 +705,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/awed/72603",
+   "categories": [
+    "synth",
+    "drone",
+    "grid"
+   ],
    "commit": "5ad85d90cca4422c25c1449b0a1692d9a8a09ecd",
    "license": "MIT",
    "kind": "script",
@@ -587,6 +725,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/35047",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "1684c80c4c6068bcb475644965137f1a7fbda38a",
    "license": "none",
    "kind": "script",
@@ -606,6 +747,10 @@
     "eduscript"
    ],
    "discussion": "https://l.llllllll.co/bakeneko",
+   "categories": [
+    "drum",
+    "sequencer"
+   ],
    "commit": "c06b368a0aaf6abffbbe52a290f45c86d195774f",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -624,6 +769,9 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/barcode/35297",
+   "categories": [
+    "looper"
+   ],
    "commit": "8287bfec137f1bdb7b06090d0ef0b1b6c2245fa7",
    "license": "MIT",
    "kind": "script",
@@ -643,6 +791,9 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/barycenter/35980",
+   "categories": [
+    "sequencer"
+   ],
    "commit": "6b0a126a58a4d077689f3b24c308f1a7b148f6d6",
    "license": "MIT",
    "kind": "script",
@@ -659,6 +810,10 @@
     "keyboard"
    ],
    "discussion": "https://llllllll.co/t/beacon/",
+   "categories": [
+    "sampler",
+    "keyboard"
+   ],
    "commit": "6b9c171ea36f8106313442dc88674a9bf3b80dd8",
    "license": "none",
    "kind": "script",
@@ -678,6 +833,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/beets/30069",
+   "categories": [
+    "drum",
+    "sequencer",
+    "grid"
+   ],
    "commit": "226c2b892658bf7418555677a6a5aeab6fb3cfc6",
    "license": "MIT",
    "kind": "script",
@@ -698,6 +858,9 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/benjolis/28061",
+   "categories": [
+    "synth"
+   ],
    "commit": "9e1e0d24b7303104bec8b98fcbfa7e60addd64e2",
    "license": "none",
    "kind": "script",
@@ -720,6 +883,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/bistro/45349",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "6a7cd9058f2856521737e158c57820620b3705de",
    "license": "none",
    "kind": "script",
@@ -742,6 +909,10 @@
     "keyboard"
    ],
    "discussion": "https://llllllll.co/t/bitebeet/",
+   "categories": [
+    "synth",
+    "keyboard"
+   ],
    "commit": "6ff322e760b45ab3651b35606fc9eeafdf7befec",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -758,6 +929,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/bitters-norns",
+   "categories": [
+    "synth",
+    "midi"
+   ],
    "commit": "e94dca0217429177fff3b9959f0f304578df26a2",
    "license": "MIT",
    "kind": "script",
@@ -783,6 +958,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/bline",
+   "categories": [
+    "synth",
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "3482894d88a84962c8a8f39a881ec82db43360de",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -808,6 +989,9 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/41107",
+   "categories": [
+    "synth"
+   ],
    "commit": "c6e5cab61d79401e4a988d1614d5a4c1d748c180",
    "license": "none",
    "kind": "script",
@@ -825,6 +1009,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/blndr/35106",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "4fc7c01fe78e0face3a314225a14e76831e26c9f",
    "license": "MIT",
    "kind": "script",
@@ -843,6 +1030,12 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/bloom/65627",
+   "categories": [
+    "generative",
+    "midi",
+    "grid",
+    "crow"
+   ],
    "commit": "7dae4dccfbc8c4efe58d11976b53ad9a041d6deb",
    "license": "MIT",
    "kind": "script",
@@ -870,6 +1063,9 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/blue/64208",
+   "categories": [
+    "art"
+   ],
    "commit": "0fd246bbe0281ead5f38b06d878225c62f27c218",
    "license": "none",
    "kind": "script",
@@ -890,6 +1086,12 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/boingg/26536",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "jf"
+   ],
    "commit": "4ca58fc0469e25b5fc9ac323e505fb5b523ece0f",
    "license": "none",
    "kind": "script",
@@ -913,6 +1115,10 @@
     "delay"
    ],
    "discussion": "https://llllllll.co/t/23336",
+   "categories": [
+    "looper",
+    "delay"
+   ],
    "commit": "51b79505cffa657c8880bee139971866321ccec3",
    "license": "none",
    "kind": "script",
@@ -931,6 +1137,10 @@
     "crow"
    ],
    "discussion": "https://github.com/whimsicalraps/bowering/issues",
+   "categories": [
+    "crow",
+    "utility"
+   ],
    "commit": "6205750e1a27f1ec76ff5e465da52ba0c30215c7",
    "license": "none",
    "kind": "script",
@@ -954,6 +1164,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/breakthrough/39196",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "d1e022d7345004993fa4e1389d8f5d56a14e2e05",
    "license": "none",
    "kind": "script",
@@ -983,6 +1198,16 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/37639",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "generative",
+    "midi",
+    "grid",
+    "arc",
+    "crow",
+    "art"
+   ],
    "commit": "c2450a0a28ea5d7d7c0c81ecce8ac2543234212a",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1003,6 +1228,10 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/caliper/31353",
+   "categories": [
+    "crow",
+    "utility"
+   ],
    "commit": "cb3039717c0105552f66e10d0ac209d37390d44e",
    "license": "none",
    "kind": "script",
@@ -1028,6 +1257,10 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/carters-delay-norns/68307",
+   "categories": [
+    "delay",
+    "art"
+   ],
    "commit": "10aeb5105366c1e432927474df468001854fe78e",
    "license": "none",
    "kind": "script",
@@ -1047,6 +1280,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/66147",
+   "categories": [
+    "midi",
+    "grid",
+    "utility"
+   ],
    "commit": "b49cd7500cd3139833111989749367d7229aff53",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1063,6 +1301,10 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/cccccccc/22271",
+   "categories": [
+    "arc",
+    "utility"
+   ],
    "commit": "c0f88e9c615fb40eb5e2057972299a2f30a39ef1",
    "license": "none",
    "kind": "script",
@@ -1082,6 +1324,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/changes/33799",
+   "categories": [
+    "sequencer",
+    "midi",
+    "utility"
+   ],
    "commit": "3b6fe7611904dc9e7629187d2fefaee409676279",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1104,6 +1351,16 @@
     "jf"
    ],
    "discussion": "https://l.llllllll.co/cheat-codes-2",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "looper",
+    "delay",
+    "midi",
+    "grid",
+    "arc",
+    "jf"
+   ],
    "commit": "7134bd5b275ffc650210742715d277b6d8f3b927",
    "license": "none",
    "kind": "script",
@@ -1134,6 +1391,9 @@
     "mod"
    ],
    "discussion": "https://llllllll.co/t/choukanzu/58844",
+   "categories": [
+    "mod"
+   ],
    "commit": "7da0e9a0de8f3be3567c22c03557a04eeeeec2ce",
    "license": "none",
    "kind": "mod",
@@ -1152,6 +1412,10 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/22951",
+   "categories": [
+    "sequencer",
+    "crow"
+   ],
    "commit": "a711dcd1c19df844fed145f7a0d03b6867d12082",
    "license": "MIT",
    "kind": "script",
@@ -1174,6 +1438,10 @@
     "clock"
    ],
    "discussion": "https://llllllll.co/t/clarck/21251",
+   "categories": [
+    "arc",
+    "utility"
+   ],
    "commit": "efaab38c244ed14434e8c0012538a3548cc6b952",
    "license": "none",
    "kind": "script",
@@ -1191,6 +1459,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/clcks/35732",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "a8081414b2500cc1c47693a5b760cf6e08f927f5",
    "license": "none",
    "kind": "script",
@@ -1208,6 +1479,9 @@
     "sampler"
    ],
    "discussion": "https://llllllll.co/t/47147",
+   "categories": [
+    "sampler"
+   ],
    "commit": "b5c5a8a17b06d64b967f421ef776c1d360ecb9a8",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1226,6 +1500,11 @@
     "mod"
    ],
    "discussion": "https://llllllll.co/t/clockabout/70820",
+   "categories": [
+    "midi",
+    "mod",
+    "utility"
+   ],
    "commit": "420d18a24c15ebe4351761e0af1cac659bc47e55",
    "license": "none",
    "kind": "mod",
@@ -1249,6 +1528,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/50231",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "cc287d8a06b9a85db99e808d7defcbcb771a187c",
    "license": "none",
    "kind": "script",
@@ -1279,6 +1563,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/65187",
+   "categories": [
+    "grid",
+    "mod",
+    "utility"
+   ],
    "commit": "3cbfb8aee132d80de42ff895683a91f3d1384af6",
    "license": "GPL-3.0-or-later",
    "kind": "mod",
@@ -1292,6 +1581,7 @@
    "author": "justmat",
    "tags": [],
    "discussion": "https://llllllll.co/t/27020",
+   "categories": [],
    "commit": "8853fcd9a698f5f7a99f62438758922d5ae873fb",
    "license": "none",
    "kind": "script",
@@ -1323,6 +1613,12 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/compass/25192",
+   "categories": [
+    "sequencer",
+    "looper",
+    "grid",
+    "arc"
+   ],
    "commit": "944f9019b1f76ee46d3a3937c95a6295438f1b59",
    "license": "none",
    "kind": "script",
@@ -1351,6 +1647,13 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/concrete/63575",
+   "categories": [
+    "sampler",
+    "looper",
+    "delay",
+    "grid",
+    "arc"
+   ],
    "commit": "6160647a6b8c83d06e0240a20c978ad0e5cf5218",
    "license": "none",
    "kind": "script",
@@ -1375,6 +1678,12 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/constellations/52225",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "crow"
+   ],
    "commit": "6643aa3c84ff4b4576a44aa8fcd3da918360380a",
    "license": "none",
    "kind": "script",
@@ -1400,6 +1709,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/46227",
+   "categories": [
+    "synth",
+    "generative",
+    "midi",
+    "grid"
+   ],
    "commit": "3cdef327e83bc8dfd4413b54b3367f2e18c22885",
    "license": "none",
    "kind": "script",
@@ -1423,6 +1738,9 @@
     "polysynth"
    ],
    "discussion": "",
+   "categories": [
+    "synth"
+   ],
    "commit": "d79583a73671a6070210c084b7321fe71057a527",
    "license": "MIT",
    "kind": "script",
@@ -1440,6 +1758,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/21207",
+   "categories": [
+    "looper",
+    "delay",
+    "grid"
+   ],
    "commit": "c2f8d475eb3eb3c7b17f02d6a7e44ad06f27a6d1",
    "license": "none",
    "kind": "script",
@@ -1459,6 +1782,11 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/41560",
+   "categories": [
+    "keyboard",
+    "crow",
+    "utility"
+   ],
    "commit": "5fd2fb92d5625e0ee1ac47779853e89c0d58c06e",
    "license": "none",
    "kind": "script",
@@ -1480,6 +1808,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/cryptkeeper/39781",
+   "categories": [
+    "utility"
+   ],
    "commit": "58c02bae7caa4eae0f70e36f1741ab35d5daf792",
    "license": "none",
    "kind": "script",
@@ -1499,6 +1830,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/65000",
+   "categories": [
+    "midi",
+    "mod",
+    "utility"
+   ],
    "commit": "5d8bc681e65d0849bc5e69e2894c5435eece7892",
    "license": "GPL-3.0-or-later",
    "kind": "mod",
@@ -1519,6 +1855,15 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/31648",
+   "categories": [
+    "drum",
+    "sequencer",
+    "midi",
+    "grid",
+    "arc",
+    "crow",
+    "mod"
+   ],
    "commit": "cc99a6d5f0a7f678375e1b0ec30d2cf1c1121f81",
    "license": "GPL-3.0-or-later",
    "kind": "mod",
@@ -1541,6 +1886,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/dd/56504",
+   "categories": [
+    "audio_fx",
+    "midi"
+   ],
    "commit": "23d010c0ddb74ac546f99d0ef9a70f8b3261f321",
    "license": "none",
    "kind": "script",
@@ -1564,6 +1913,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/delar/63767",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "grid"
+   ],
    "commit": "bec747eca501198618cbf073c10e8473d95eb8b6",
    "license": "none",
    "kind": "script",
@@ -1581,6 +1935,9 @@
     "delay"
    ],
    "discussion": "https://llllllll.co/t/40638",
+   "categories": [
+    "delay"
+   ],
    "commit": "7ba2ff3fc0b323e389a58d5489e83bb15b3ef6c6",
    "license": "none",
    "kind": "script",
@@ -1599,6 +1956,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/delinquencer-a-sequencer-but-with-a-mind-of-its-own/",
+   "categories": [
+    "sequencer",
+    "midi"
+   ],
    "commit": "3b6f66732e00d3488f6e99da8e23947fe1161b4b",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1615,6 +1976,10 @@
     "noise"
    ],
    "discussion": "https://llllllll.co/t/demon-core-a-very-simple-noise-module-for-norns-but-with-a-mind-of-its-own/",
+   "categories": [
+    "synth",
+    "drone"
+   ],
    "commit": "89ae13841779d4470c2e13afeb37267755e50bcd",
    "license": "AGPL-3.0",
    "kind": "script",
@@ -1637,6 +2002,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/descartes/58413",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "1b56336e5626add1cd12f4f736a7d274d05f3389",
    "license": "MIT",
    "kind": "script",
@@ -1656,6 +2025,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/dimension-expander/",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "d1e2cfbd67d6ab04610be14584b6644a518c6954",
    "license": "none",
    "kind": "script",
@@ -1671,6 +2043,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "8729b9ceee71d2b07067e89fbef5d8b98d6a0c89",
    "license": "none",
    "kind": "nb voice",
@@ -1688,6 +2064,9 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/downtown/40044",
+   "categories": [
+    "looper"
+   ],
    "commit": "f995734abf106f6967b848408f09615ac33034c7",
    "license": "MIT",
    "kind": "script",
@@ -1710,6 +2089,13 @@
     "nb"
    ],
    "discussion": "http://llllllll.co/t/62607",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "crow",
+    "nb"
+   ],
    "commit": "c279ac2f43a428b52c28e191958da1eb7c3b318e",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1732,6 +2118,9 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/drift/36138",
+   "categories": [
+    "sequencer"
+   ],
    "commit": "ad7150de808362d91e9f0b6ee5b18704512ed743",
    "license": "MIT",
    "kind": "script",
@@ -1749,6 +2138,11 @@
     "generative"
    ],
    "discussion": "https://l.llllllll.co/dronecaster",
+   "categories": [
+    "synth",
+    "drone",
+    "generative"
+   ],
    "commit": "b33edd1793e060e0bc156502cae3aab623cb06e7",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1773,6 +2167,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/23467",
+   "categories": [
+    "drum",
+    "midi"
+   ],
    "commit": "59a8300caa1b1b75548274a4452cfed3436bda4e",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1794,6 +2192,10 @@
     "engine"
    ],
    "discussion": "https://llllllll.co/t/duatone/74866",
+   "categories": [
+    "synth",
+    "utility"
+   ],
    "commit": "271ffde0f4dbccf8fcf359be849d64fd43fd04ba",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -1813,6 +2215,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/dunes/24790",
+   "categories": [
+    "sequencer",
+    "midi"
+   ],
    "commit": "400e23eaac9df21fbccea88e97c6bb3ec572ee2e",
    "license": "none",
    "kind": "script",
@@ -1839,6 +2245,10 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/eastwind/64578",
+   "categories": [
+    "synth",
+    "grid"
+   ],
    "commit": "87812e1820da55e9fb346db025958c5c2b8070a6",
    "license": "MIT",
    "kind": "script",
@@ -1860,6 +2270,10 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/easygrain/21047",
+   "categories": [
+    "granulator",
+    "arc"
+   ],
    "commit": "64e6d8cb8b558f4543df7edad8db98c3546ba266",
    "license": "none",
    "kind": "script",
@@ -1880,6 +2294,12 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/eels/",
+   "categories": [
+    "looper",
+    "delay",
+    "arc",
+    "crow"
+   ],
    "commit": "3d9894dcb2319afa8f4ec8b1497a8acb97566e3d",
    "license": "none",
    "kind": "script",
@@ -1903,6 +2323,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/ekombi/26812",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "7a16ef389a40349a63a2089f3d69d8d030c3f1f9",
    "license": "none",
    "kind": "script",
@@ -1922,6 +2347,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "5ababb191cb66b6d083cb406547f1e956d13746a",
    "license": "none",
    "kind": "nb voice",
@@ -1951,6 +2380,13 @@
     "jf"
    ],
    "discussion": "https://llllllll.co/t/endless-stairs/34799",
+   "categories": [
+    "synth",
+    "sequencer",
+    "grid",
+    "crow",
+    "jf"
+   ],
    "commit": "a162f4e9d006ddfab51ebf5348ac4596dc55ce53",
    "license": "none",
    "kind": "script",
@@ -1973,6 +2409,9 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/esper/67885",
+   "categories": [
+    "sequencer"
+   ],
    "commit": "44cf0530a4d2f86ad514ca6ad8e86d060b3f7b69",
    "license": "MIT",
    "kind": "script",
@@ -1993,6 +2432,10 @@
     "sampler"
    ],
    "discussion": "https://llllllll.co/t/eterna/73584/",
+   "categories": [
+    "sampler",
+    "sequencer"
+   ],
    "commit": "7ce0d835c27fc08e2d47dbb9ad3d295a9f7600a3",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -2016,6 +2459,10 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/eculidigons/36666",
+   "categories": [
+    "synth",
+    "sequencer"
+   ],
    "commit": "118a1c7b81b79a071169d6f41d86bd5995c5b115",
    "license": "none",
    "kind": "script",
@@ -2039,6 +2486,11 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/faeng-is-a-sequencer/57871",
+   "categories": [
+    "sequencer",
+    "grid",
+    "arc"
+   ],
    "commit": "2882d4e2fbabe4a02a7d2df34ef4d3d0fe3ee262",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -2073,6 +2525,13 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/fall-generative-synth-sequencer/48991",
+   "categories": [
+    "synth",
+    "sequencer",
+    "generative",
+    "midi",
+    "crow"
+   ],
    "commit": "3cdbbf7133bcac91c61a39558b89b6743e86151a",
    "license": "MIT",
    "kind": "script",
@@ -2097,6 +2556,10 @@
     "generative"
    ],
    "discussion": "https://l.llllllll.co/fiahod",
+   "categories": [
+    "generative",
+    "art"
+   ],
    "commit": "0e790e5805e448ee5a7243e8dcf3e69e0aa5c376",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -2118,6 +2581,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/fibonacci/54153",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "crow"
+   ],
    "commit": "a454e4d5baa911f6a2f7a088cd39ee9b37f417ed",
    "license": "none",
    "kind": "script",
@@ -2143,6 +2612,10 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/fixed-filter-banking-crisis/71735",
+   "categories": [
+    "audio_fx",
+    "mod"
+   ],
    "commit": "986171262c141533aaa624f385fb5181e4ef3064",
    "license": "GPL-3.0-or-later",
    "kind": "mod",
@@ -2173,6 +2646,15 @@
     "w/"
    ],
    "discussion": "https://llllllll.co/t/40261",
+   "categories": [
+    "synth",
+    "sequencer",
+    "generative",
+    "midi",
+    "crow",
+    "jf",
+    "w/syn"
+   ],
    "commit": "1a708fde8140ccc6861520b7b457ae021d23bc68",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -2201,6 +2683,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/21395",
+   "categories": [
+    "synth",
+    "midi",
+    "grid"
+   ],
    "commit": "21b690f07bc9d6ce3a1ca828fa5fbfffc44082bd",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -2220,6 +2707,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/folio/47053",
+   "categories": [
+    "utility"
+   ],
    "commit": "ddc11893cff3f0a57421e683bf876916d90a2680",
    "license": "none",
    "kind": "script",
@@ -2238,6 +2728,10 @@
     "generative"
    ],
    "discussion": "https://llllllll.co/t/foot-foot/73334",
+   "categories": [
+    "looper",
+    "generative"
+   ],
    "commit": "4cfea20d0aeabfa31c1b9731c78de6863f49b3e7",
    "license": "none",
    "kind": "script",
@@ -2258,6 +2752,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/forge/65656",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "crow"
+   ],
    "commit": "b88c7d09a2d76664ace9cbfb4453ab15a880efdf",
    "license": "MIT",
    "kind": "script",
@@ -2285,6 +2785,12 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/foulplay/21081",
+   "categories": [
+    "drum",
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "952ba47cc798c40239724d84ecac8d051429eaa8",
    "license": "none",
    "kind": "script",
@@ -2309,6 +2815,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/foundry-font-visualizer/33933",
+   "categories": [
+    "utility"
+   ],
    "commit": "71d751c3fb6608a700e8935db4c6b5f4e5da58c0",
    "license": "none",
    "kind": "script",
@@ -2328,6 +2837,11 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/fugarc/34446",
+   "categories": [
+    "sequencer",
+    "grid",
+    "arc"
+   ],
    "commit": "60ef045a1177963e44746666df43edf1445d9075",
    "license": "none",
    "kind": "script",
@@ -2352,6 +2866,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/21033",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "c31a6db11b67239560427a70f04cd0045e5bbaf7",
    "license": "none",
    "kind": "script",
@@ -2371,6 +2889,9 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "mod"
+   ],
    "commit": "143cc75a9e5901a28ec786aec6b564e0e2d0ab28",
    "license": "none",
    "kind": "mod",
@@ -2386,6 +2907,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "e328cd6242abd78c8d60cacc8450db0e71e0f0f5",
    "license": "none",
    "kind": "nb voice",
@@ -2411,6 +2936,10 @@
     "crow"
    ],
    "discussion": "https://l.llllllll.co/gematria",
+   "categories": [
+    "sequencer",
+    "crow"
+   ],
    "commit": "1bdf320474f3132d65b3a3676076365ca809309c",
    "license": "none",
    "kind": "script",
@@ -2433,6 +2962,10 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/gemini/21086",
+   "categories": [
+    "granulator",
+    "arc"
+   ],
    "commit": "6dda3361645d0f37f9630bafdf38a2e4339ebce8",
    "license": "none",
    "kind": "script",
@@ -2450,6 +2983,9 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/get-in-the-sea/45729",
+   "categories": [
+    "midi"
+   ],
    "commit": "985e85a1088587f2e69af1c64db72a2c900227f8",
    "license": "none",
    "kind": "script",
@@ -2476,6 +3012,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/giro/55586",
+   "categories": [
+    "looper",
+    "midi"
+   ],
    "commit": "22c20a6d79a286b4a4f6bd474a46a2951a08d7c9",
    "license": "MIT",
    "kind": "script",
@@ -2491,6 +3031,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/glaciers/45117",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "495389e9825ad1e5f557712647789f7ef990a6ef",
    "license": "none",
    "kind": "script",
@@ -2508,6 +3051,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/glitchlets/37069",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "ffd13cd8cadb1965b89b11b31da6689f6031bc93",
    "license": "MIT",
    "kind": "script",
@@ -2528,6 +3074,10 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/glitch-looper/54014",
+   "categories": [
+    "looper",
+    "audio_fx"
+   ],
    "commit": "140ad7a1bd13482c074122d0e51de37818d78398",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -2548,6 +3098,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/glut/21175",
+   "categories": [
+    "granulator",
+    "grid"
+   ],
    "commit": "f92324261df2603333ea21c8e9850ff98432776f",
    "license": "none",
    "kind": "script",
@@ -2565,6 +3119,9 @@
     "grid"
    ],
    "discussion": "https://l.llllllll.co/goldeneye",
+   "categories": [
+    "grid"
+   ],
    "commit": "4ee39479fb20be3ba3e43f5c940bafb9065ca46b",
    "license": "none",
    "kind": "script",
@@ -2586,6 +3143,10 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/grains/75194",
+   "categories": [
+    "granulator",
+    "audio_fx"
+   ],
    "commit": "480f0fdbe3b0457d8c01b73609d7c8c2fa8c03e8",
    "license": "none",
    "kind": "script",
@@ -2611,6 +3172,9 @@
     "granulator"
    ],
    "discussion": "https://llllllll.co/t/graintopia/62343",
+   "categories": [
+    "granulator"
+   ],
    "commit": "2c7efd88adf1b847cdff00cfdb166fdeb8b6953c",
    "license": "MIT",
    "kind": "script",
@@ -2643,6 +3207,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/granchild/41894",
+   "categories": [
+    "sequencer",
+    "granulator",
+    "grid"
+   ],
    "commit": "124adb1c96d3c59a15d03f5c070610456405d7fb",
    "license": "MIT",
    "kind": "script",
@@ -2667,6 +3236,11 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/grd/33768",
+   "categories": [
+    "sequencer",
+    "generative",
+    "art"
+   ],
    "commit": "8b6a64e5579fd2f4f8ab1162580647c19dbf26b2",
    "license": "none",
    "kind": "script",
@@ -2688,6 +3262,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/31721",
+   "categories": [
+    "synth",
+    "midi"
+   ],
    "commit": "b9111da40f53ff42dd5b199cbe186728c2caad83",
    "license": "none",
    "kind": "script",
@@ -2705,6 +3283,9 @@
     "delay"
    ],
    "discussion": "https://llllllll.co/t/greyhole/27687",
+   "categories": [
+    "delay"
+   ],
    "commit": "3caf14778469850e1035a57eda9d22d8582bc88d",
    "license": "none",
    "kind": "script",
@@ -2727,6 +3308,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/grid-test/29346",
+   "categories": [
+    "grid",
+    "utility"
+   ],
    "commit": "22c7f9848dfb4bdf97802d7e36705391d396e5c0",
    "license": "none",
    "kind": "script",
@@ -2751,6 +3336,14 @@
     "jf"
    ],
    "discussion": "https://llllllll.co/t/52122",
+   "categories": [
+    "generative",
+    "midi",
+    "grid",
+    "arc",
+    "crow",
+    "jf"
+   ],
    "commit": "93c3b8b5622736175f9ba6441d49bef447383fff",
    "license": "none",
    "kind": "script",
@@ -2777,6 +3370,10 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/gridofrings/65138",
+   "categories": [
+    "synth",
+    "grid"
+   ],
    "commit": "50e33dd5e28ea001aa46735c796d1e3e1c0e6d88",
    "license": "none",
    "kind": "script",
@@ -2800,6 +3397,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/38559",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "f6a960b442d93db9d7e02bc368db99f1e5c139a3",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -2828,6 +3430,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/46075",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "grid"
+   ],
    "commit": "af50ca7414acbc2ab85a6d30433a8b0202d306d8",
    "license": "none",
    "kind": "script",
@@ -2852,6 +3460,11 @@
     "euclidean"
    ],
    "discussion": "",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "daf044e3db0c3f456d36facbe9714eebd1e38014",
    "license": "MIT",
    "kind": "script",
@@ -2867,6 +3480,9 @@
     "drum"
    ],
    "discussion": "https://llllllll.co/t/35947",
+   "categories": [
+    "drum"
+   ],
    "commit": "e9d807a0a2f501d2dd62f920b615a77fa1ce309b",
    "license": "other",
    "kind": "script",
@@ -2888,6 +3504,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/hands/75439",
+   "categories": [
+    "generative",
+    "midi"
+   ],
    "commit": "58c59e4db6ecc7b6a9f73e7f7b420d81fc94df2e",
    "license": "none",
    "kind": "script",
@@ -2908,6 +3528,12 @@
     "noise"
    ],
    "discussion": "https://llllllll.co/t/haven/21285",
+   "categories": [
+    "synth",
+    "drone",
+    "midi",
+    "art"
+   ],
    "commit": "f8d859f3bb19f60f78dfe2adbbdae1cc5bd5f177",
    "license": "GPL-2.0-or-later",
    "kind": "script",
@@ -2928,6 +3554,10 @@
     "granulator"
    ],
    "discussion": "https://llllllll.co/t/haze/41781",
+   "categories": [
+    "looper",
+    "granulator"
+   ],
    "commit": "1d91f35d6dc3dcee814919cee1fbf076a62c9036",
    "license": "MIT",
    "kind": "script",
@@ -2945,6 +3575,11 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/here-there/36170",
+   "categories": [
+    "synth",
+    "granulator",
+    "audio_fx"
+   ],
    "commit": "1d0bcf5a6be9e7ac1fafa87e066039f6e150c428",
    "license": "none",
    "kind": "script",
@@ -2962,6 +3597,7 @@
     "eduscript"
    ],
    "discussion": "https://llllllll.co/t/hid-demo/21315",
+   "categories": [],
    "commit": "79ece89ba991f12d0d3611aa0e97691342d84cb4",
    "license": "none",
    "kind": "script",
@@ -2981,6 +3617,10 @@
     "velocity"
    ],
    "discussion": "https://llllllll.co/t/hiswing-script/71720",
+   "categories": [
+    "sequencer",
+    "midi"
+   ],
    "commit": "66be168ca0e1cd65d4ed2dcd00789e050e45dd3f",
    "license": "none",
    "kind": "script",
@@ -3001,6 +3641,11 @@
     "ansible"
    ],
    "discussion": "https://llllllll.co/t/hpns/32689",
+   "categories": [
+    "sequencer",
+    "grid",
+    "crow"
+   ],
    "commit": "2af38ae8f5402631af1164fb2139f67ee38715fa",
    "license": "none",
    "kind": "script",
@@ -3025,6 +3670,13 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/hs010-happy-synthesis-010",
+   "categories": [
+    "synth",
+    "sequencer",
+    "midi",
+    "nb",
+    "mod"
+   ],
    "commit": "b0e5edadd8eb5465372a1f27b606e0f0c9e726f2",
    "license": "MIT",
    "kind": "nb voice",
@@ -3043,6 +3695,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/icarus/43271",
+   "categories": [
+    "synth",
+    "midi"
+   ],
    "commit": "c60ed10bb8f5ae68eeac038e6608cf44c942da51",
    "license": "MIT",
    "kind": "script",
@@ -3071,6 +3727,13 @@
     "mod"
    ],
    "discussion": "https://llllllll.co/t/iiitoii-beta",
+   "categories": [
+    "grid",
+    "arc",
+    "crow",
+    "jf",
+    "mod"
+   ],
    "commit": "ccb05bb7066b522d0376f5683e6fa6a00a9b2b9b",
    "license": "none",
    "kind": "mod",
@@ -3095,6 +3758,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/impact/45247",
+   "categories": [
+    "drum",
+    "sequencer",
+    "grid"
+   ],
    "commit": "d230a5b7b35fff3064737ba457d2fbab5deb8d6f",
    "license": "none",
    "kind": "script",
@@ -3119,6 +3787,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/ingenue-a-modern-responsive-web-interface-for-norns/74794",
+   "categories": [
+    "utility"
+   ],
    "commit": "376601725a14e5b8708594cb11a4f382ddb96263",
    "license": "none",
    "kind": "script",
@@ -3157,6 +3828,12 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/initenere/41193",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "crow"
+   ],
    "commit": "91759ddbcb5ff356eaa4bebe75e1d3b12f2f7dab",
    "license": "none",
    "kind": "script",
@@ -3184,6 +3861,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/internorns/46565",
+   "categories": [
+    "utility"
+   ],
    "commit": "e1eaa29589d7b104286fe6b79e0e24a0e9432462",
    "license": "MIT",
    "kind": "script",
@@ -3216,6 +3896,10 @@
     "engine"
    ],
    "discussion": "https://llllllll.co/t/interpret/46525",
+   "categories": [
+    "synth",
+    "utility"
+   ],
    "commit": "928e35475a01c7c50b35d7eda275cd922ffdb5f6",
    "license": "none",
    "kind": "script",
@@ -3234,6 +3918,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/interval-trainer/61087",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "49a35db647bca67c13695e823a7c6fe5da957bc2",
    "license": "none",
    "kind": "script",
@@ -3254,6 +3942,12 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/islands-0-1/30234",
+   "categories": [
+    "synth",
+    "sequencer",
+    "looper",
+    "grid"
+   ],
    "commit": "5c84d6736656175afbe77efe839e4ee580f1229a",
    "license": "MIT",
    "kind": "script",
@@ -3277,6 +3971,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/isoseq/21026",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "4bdff2549fc2c4e8b2b1f9ab91b686cf27e10a25",
    "license": "none",
    "kind": "script",
@@ -3299,6 +3997,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/jala/41788",
+   "categories": [
+    "sequencer",
+    "midi"
+   ],
    "commit": "93a9088159c17fb6778f2daa7b845a0cb4229cbb",
    "license": "none",
    "kind": "script",
@@ -3320,6 +4022,9 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/jiffy/25475",
+   "categories": [
+    "looper"
+   ],
    "commit": "0d189160b29e57ade08e1256645fbd9ed18bb377",
    "license": "none",
    "kind": "script",
@@ -3341,6 +4046,13 @@
     "jf"
    ],
    "discussion": "https://llllllll.co/t/just-play/33979",
+   "categories": [
+    "midi",
+    "grid",
+    "crow",
+    "jf",
+    "utility"
+   ],
    "commit": "c8dd5ef5e2f3e9405eced12978cc75dc3ae7af74",
    "license": "none",
    "kind": "script",
@@ -3364,6 +4076,11 @@
     "jf"
    ],
    "discussion": "https://llllllll.co/t/justharmonicon",
+   "categories": [
+    "sequencer",
+    "crow",
+    "jf"
+   ],
    "commit": "e2052cfed8b550ee4a39a7559e7e7a2e7b4a1f53",
    "license": "none",
    "kind": "script",
@@ -3388,6 +4105,11 @@
     "generative"
    ],
    "discussion": "https://llllllll.co/t/koiboi2/73410",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "febc0149f5bf313680ee7618ad53c5fb5e29d85a",
    "license": "none",
    "kind": "script",
@@ -3407,6 +4129,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/kolor/40504",
+   "categories": [
+    "drum",
+    "sequencer",
+    "grid"
+   ],
    "commit": "b46f170c9dbd20a1487c257bea5a50ab57a6ef7b",
    "license": "MIT",
    "kind": "script",
@@ -3433,6 +4160,12 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/kreislauf",
+   "categories": [
+    "drum",
+    "sequencer",
+    "midi",
+    "crow"
+   ],
    "commit": "5bd60ba1391ff5a6f59f9955b9749ed6e87f8cf0",
    "license": "none",
    "kind": "script",
@@ -3453,6 +4186,7 @@
    "author": "junklight",
    "tags": [],
    "discussion": "https://llllllll.co/t/21255",
+   "categories": [],
    "commit": "c388e56618826ff233842d5389e4f0bb110cb8c3",
    "license": "none",
    "kind": "script",
@@ -3473,6 +4207,7 @@
    "author": "jaseknighter",
    "tags": [],
    "discussion": "https://llllllll.co/t/54975",
+   "categories": [],
    "commit": "2a76acea3b2478f2ef8aab2affba79dec41856c9",
    "license": "other",
    "kind": "script",
@@ -3502,6 +4237,11 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/l-ll-l/58123",
+   "categories": [
+    "generative",
+    "grid",
+    "crow"
+   ],
    "commit": "18ac17b8f28ebfc73947bc9904e4845ccda09d33",
    "license": "MIT",
    "kind": "script",
@@ -3535,6 +4275,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/lamellae/69409",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "8aeb6aac101663f60cd3decc1871ff5456b99cb6",
    "license": "MIT",
    "kind": "script",
@@ -3552,6 +4297,11 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/lamination/58652",
+   "categories": [
+    "synth",
+    "sequencer",
+    "crow"
+   ],
    "commit": "2f87c2bc9f897c690f90baa2da955217016b7bb1",
    "license": "none",
    "kind": "script",
@@ -3580,6 +4330,11 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/larc/39790",
+   "categories": [
+    "looper",
+    "delay",
+    "arc"
+   ],
    "commit": "0ebb533462fc6c72fb85ff71fc04c02e114a90a7",
    "license": "none",
    "kind": "script",
@@ -3597,6 +4352,9 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/lemniscate/67296",
+   "categories": [
+    "looper"
+   ],
    "commit": "0fae84352aac04109e1c2ba24287b48eefeb7d6b",
    "license": "MIT",
    "kind": "script",
@@ -3617,6 +4375,10 @@
     "engine"
    ],
    "discussion": "",
+   "categories": [
+    "synth",
+    "audio_fx"
+   ],
    "commit": "23c33c7e1da95a165f7d0819903020725b166cb8",
    "license": "MIT",
    "kind": "script",
@@ -3638,6 +4400,15 @@
     "generative"
    ],
    "discussion": "https://l.llllllll.co/less-concepts-norns",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "grid",
+    "crow",
+    "jf",
+    "w/syn"
+   ],
    "commit": "d98bfd9d1cce8a958b0aaaabaeea3700c1b45112",
    "license": "none",
    "kind": "script",
@@ -3665,6 +4436,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/lissadron/32509",
+   "categories": [
+    "synth",
+    "generative",
+    "midi"
+   ],
    "commit": "0d65009f76c275b8969fa8780c8bf0db48b0de98",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -3688,6 +4464,14 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/loom/21091",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "grid",
+    "crow",
+    "jf"
+   ],
    "commit": "25a6459995c3f180cfd12fa75353033a97952115",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -3715,6 +4499,10 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/71465",
+   "categories": [
+    "crow",
+    "utility"
+   ],
    "commit": "1ed3688a54dcbeb22f73f6611a5dca2e780899c6",
    "license": "none",
    "kind": "script",
@@ -3738,6 +4526,10 @@
     "drum"
    ],
    "discussion": "https://llllllll.co/t/lorenzos-drums/52549",
+   "categories": [
+    "drum",
+    "sequencer"
+   ],
    "commit": "f45001518f627e7ffbe33b1996266026b2f4167b",
    "license": "MIT",
    "kind": "script",
@@ -3772,6 +4564,14 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/loud-numbers-data-sonification-with-norns/51353",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "grid",
+    "crow",
+    "utility"
+   ],
    "commit": "7d4390eb58dde03fbdeec301a5e86a0ecdc8d5c4",
    "license": "none",
    "kind": "script",
@@ -3794,6 +4594,10 @@
     "generative"
    ],
    "discussion": "",
+   "categories": [
+    "sequencer",
+    "generative"
+   ],
    "commit": "d469280a4315a6224d17d2e7e0136b304b239caa",
    "license": "other",
    "kind": "script",
@@ -3816,6 +4620,14 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/m18s-now-for-norns/32068",
+   "categories": [
+    "synth",
+    "sequencer",
+    "generative",
+    "midi",
+    "crow",
+    "jf"
+   ],
    "commit": "b749fc0792197c3906e36554816e0cbed1677eab",
    "license": "none",
    "kind": "script",
@@ -3840,6 +4652,11 @@
     "keyboard"
    ],
    "discussion": "https://llllllll.co/t/magnetar/74381",
+   "categories": [
+    "synth",
+    "keyboard",
+    "midi"
+   ],
    "commit": "83a0895fb2363155ae02132bdc2dbd6292f54099",
    "license": "MIT",
    "kind": "script",
@@ -3856,6 +4673,10 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/magpie/67460",
+   "categories": [
+    "midi",
+    "crow"
+   ],
    "commit": "7569e0933c089ce38a55206d8b8131499839bfb8",
    "license": "MIT",
    "kind": "script",
@@ -3876,6 +4697,10 @@
     "drum"
    ],
    "discussion": "https://llllllll.co/t/makebreakbeat/53301",
+   "categories": [
+    "sampler",
+    "drum"
+   ],
    "commit": "f709bafd02dd6b44dc72d31794feeb9d3bae0348",
    "license": "MIT",
    "kind": "script",
@@ -3903,6 +4728,11 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/21066",
+   "categories": [
+    "granulator",
+    "grid",
+    "arc"
+   ],
    "commit": "9c085fdec938c372f23dbbf4afaac3aa52fa35c2",
    "license": "none",
    "kind": "script",
@@ -3924,6 +4754,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/manifold/22098",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "4780c1b1f4dfc7eb9e96aafab1444bbafdcca2e1",
    "license": "none",
    "kind": "script",
@@ -3943,6 +4776,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/marcovaldo/66119",
+   "categories": [
+    "sequencer",
+    "grid",
+    "arc"
+   ],
    "commit": "56ab94c462907035bae089e0ad431d5522813db6",
    "license": "MIT",
    "kind": "script",
@@ -3971,6 +4809,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/massif/",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "3daf8d9e5770612a4e2613f6d286351818712ddc",
    "license": "none",
    "kind": "script",
@@ -3991,6 +4832,10 @@
     "performance"
    ],
    "discussion": "https://llllllll.co/t/machine-drum-randomizer-for-monome-norns/71998",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "77eb251c09ca6b9a7267377887eac3dde650f6f4",
    "license": "none",
    "kind": "script",
@@ -4011,6 +4856,10 @@
     "performance"
    ],
    "discussion": "https://llllllll.co/t/mdscaler/73236",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "aea6e52a0f797330dce5840ccfaae28073c71438",
    "license": "none",
    "kind": "script",
@@ -4033,6 +4882,14 @@
     "jf"
    ],
    "discussion": "https://llllllll.co/t/21185",
+   "categories": [
+    "synth",
+    "drum",
+    "sequencer",
+    "grid",
+    "crow",
+    "jf"
+   ],
    "commit": "8b738351954e32435a2860efe9fa31d485218f0a",
    "license": "none",
    "kind": "script",
@@ -4062,6 +4919,12 @@
     "crow"
    ],
    "discussion": "",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "crow"
+   ],
    "commit": "6f4914723d2fe81b01cdcd177e20caaf611cca86",
    "license": "none",
    "kind": "script",
@@ -4089,6 +4952,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/metronome/72909",
+   "categories": [
+    "midi",
+    "grid",
+    "nb"
+   ],
    "commit": "ae24be83f2776e4236c76d7019b4687ce619370e",
    "license": "none",
    "kind": "script",
@@ -4109,6 +4977,12 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/midarto/75532",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "nb"
+   ],
    "commit": "09f1de502f53811747613bcff820b45e1b7375ce",
    "license": "MIT",
    "kind": "script",
@@ -4125,6 +4999,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/midi-monitor/35036",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "d7c48583ef2f4414f0aa8247e92f79acf98f271d",
    "license": "none",
    "kind": "script",
@@ -4143,6 +5021,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/midi-review/60479",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "49469d8c274551a419f2942d8d4e36568e5a6f3c",
    "license": "none",
    "kind": "script",
@@ -4162,6 +5044,11 @@
     "mod"
    ],
    "discussion": "https://llllllll.co/t/midididi-midi-cc-looper-mod/67129",
+   "categories": [
+    "looper",
+    "midi",
+    "mod"
+   ],
    "commit": "d25b088ef2491a92b3d30dc3eb339b047689cf8d",
    "license": "none",
    "kind": "mod",
@@ -4181,6 +5068,11 @@
     "mod"
    ],
    "discussion": "https://llllllll.co/t/42336",
+   "categories": [
+    "midi",
+    "mod",
+    "utility"
+   ],
    "commit": "beb75e82ce6421c2fd60398e14a26c5bcf5a33b7",
    "license": "GPL-3.0-or-later",
    "kind": "mod",
@@ -4196,6 +5088,9 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/midiplayer/68868",
+   "categories": [
+    "midi"
+   ],
    "commit": "608f4e0f29d99a22910045ceba1f1768dcf3d059",
    "license": "MIT",
    "kind": "script",
@@ -4221,6 +5116,13 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/21145",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "looper",
+    "delay",
+    "grid"
+   ],
    "commit": "1c21309bdfa1a6bdccd5f4fef5aea9768870732f",
    "license": "none",
    "kind": "script",
@@ -4244,6 +5146,15 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/mlre/57371",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "looper",
+    "delay",
+    "grid",
+    "arc",
+    "crow"
+   ],
    "commit": "4dc468f0342114f79e1db000a777b11364825a6f",
    "license": "none",
    "kind": "script",
@@ -4269,6 +5180,10 @@
     "hardware"
    ],
    "discussion": "https://llllllll.co/t/mnmpatch/71750",
+   "categories": [
+    "generative",
+    "midi"
+   ],
    "commit": "0c1905562189953ec1ce0e00528ac26c9bda4137",
    "license": "none",
    "kind": "script",
@@ -4288,6 +5203,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/molly-the-poly/21090",
+   "categories": [
+    "synth",
+    "midi",
+    "grid"
+   ],
    "commit": "76cd4dc86f043546e3525c58e09eba688696172c",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -4303,6 +5223,9 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/moln/21111",
+   "categories": [
+    "synth"
+   ],
    "commit": "c58466610732e1859915f2b4ef5b1f960ac4d03a",
    "license": "none",
    "kind": "script",
@@ -4325,6 +5248,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/23273",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "8a47db5fdaf845fb878c9727c12cfdfc6b2aee01",
    "license": "none",
    "kind": "script",
@@ -4343,6 +5270,10 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/monomaniac-a-mod-to-toggle-stereo-and-mono-input/63892",
+   "categories": [
+    "mod",
+    "utility"
+   ],
    "commit": "9157479aa35406ea130f2ec144f776dd06f9c644",
    "license": "GPL-3.0-or-later",
    "kind": "mod",
@@ -4362,6 +5293,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/moonraker/51803",
+   "categories": [
+    "drum",
+    "grid"
+   ],
    "commit": "02e9278de742a1cc5b59554a718416d4dc118792",
    "license": "MIT",
    "kind": "script",
@@ -4392,6 +5327,15 @@
     "keyboard"
    ],
    "discussion": "https://llllllll.co/t/mosaic/69304",
+   "categories": [
+    "sequencer",
+    "generative",
+    "keyboard",
+    "midi",
+    "grid",
+    "crow",
+    "nb"
+   ],
    "commit": "cd6c44be35ee28d1e7a035f5019801c7f4d93d86",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -4424,6 +5368,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/mouse/41562",
+   "categories": [
+    "sequencer",
+    "keyboard",
+    "grid"
+   ],
    "commit": "581d575dcfb23293e7e4044b2be31d08b2e23e9e",
    "license": "none",
    "kind": "script",
@@ -4451,6 +5400,15 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/muses/75854",
+   "categories": [
+    "sequencer",
+    "looper",
+    "generative",
+    "midi",
+    "grid",
+    "crow",
+    "nb"
+   ],
    "commit": "a1f02f6e463552f767ed6212ab77fbc3d006c4df",
    "license": "MIT",
    "kind": "script",
@@ -4473,6 +5431,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/mx-samples/41400",
+   "categories": [
+    "synth",
+    "midi"
+   ],
    "commit": "7ec2007aeeea20e8922e94b0b39402302faaaf7b",
    "license": "MIT",
    "kind": "script",
@@ -4498,6 +5460,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/mx-synths/49535",
+   "categories": [
+    "synth",
+    "midi"
+   ],
    "commit": "ada23b839db5cda0cc36110b588a999c79a2cef3",
    "license": "MIT",
    "kind": "script",
@@ -4520,6 +5486,12 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/n-kria-0-13-native-norns-kria/60403",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "nb"
+   ],
    "commit": "36c95094ac223a7da7db1eed4546bd10a2b7a389",
    "license": "none",
    "kind": "script",
@@ -4537,6 +5509,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/n16o/28198",
+   "categories": [
+    "utility"
+   ],
    "commit": "329608416ee0090c7adfc545d7613f80ecb71622",
    "license": "none",
    "kind": "script",
@@ -4560,6 +5535,11 @@
     "midi"
    ],
    "discussion": "",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "44a38edd1b7579ab79ba22f258d02f0c5402158a",
    "license": "none",
    "kind": "script",
@@ -4580,6 +5560,11 @@
     "happyaccident"
    ],
    "discussion": "https://llllllll.co/t/nameless-nightmare/68145",
+   "categories": [
+    "granulator",
+    "drone",
+    "art"
+   ],
    "commit": "b0b599a6889a079322d164d31c3cd7de4004301a",
    "license": "none",
    "kind": "script",
@@ -4601,6 +5586,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/narf-quad-sequential-midi-sequencer/74168",
+   "categories": [
+    "sequencer",
+    "midi"
+   ],
    "commit": "eb7c1a28e98f8797b314eed9edb0f12c8a0fbd4b",
    "license": "MIT",
    "kind": "script",
@@ -4614,6 +5603,7 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [],
    "commit": "400e0b3889d44b0f4f989e27e9a34f1ae732e376",
    "license": "none",
    "kind": "script",
@@ -4629,6 +5619,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "46a85dd0db69ed5b80e01fe5cb3e419138b7f492",
    "license": "none",
    "kind": "nb voice",
@@ -4649,6 +5643,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "bac2a6d765e1511588e2f5a774259a8fb5791689",
    "license": "none",
    "kind": "nb voice",
@@ -4674,6 +5672,13 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/nb-drumcrow-norns-mod-that-turns-crow-into-a-4-voice-synth/69066",
+   "categories": [
+    "synth",
+    "drum",
+    "crow",
+    "nb",
+    "mod"
+   ],
    "commit": "892ee538d88a3af20dc77fb3a5fdd070df0dc56f",
    "license": "none",
    "kind": "nb voice",
@@ -4694,6 +5699,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "e849c10af76a8c7bcf9a4b669432ecc97affb815",
    "license": "none",
    "kind": "nb voice",
@@ -4714,6 +5723,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "97f6cbb8d73eb670b873443ec47772c839b67682",
    "license": "MIT",
    "kind": "nb voice",
@@ -4730,6 +5743,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "fc0922feb5f8e91f7732602a3b99716bf7099e78",
    "license": "none",
    "kind": "nb voice",
@@ -4750,6 +5767,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "6a8b04439d9080005f261833a165a797c39e10aa",
    "license": "none",
    "kind": "nb voice",
@@ -4765,6 +5786,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "c0824a613f6194b75925d732320941d6af1d3e8c",
    "license": "GPL-3.0-or-later",
    "kind": "nb voice",
@@ -4778,6 +5803,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "356689c1786e489d619c16631f238a2131b1897c",
    "license": "none",
    "kind": "nb voice",
@@ -4802,6 +5831,11 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/n-b-et-al-v0-1/60374/324?u=sonocircuit",
+   "categories": [
+    "synth",
+    "nb",
+    "mod"
+   ],
    "commit": "89d45cb87e3f6361b0e827cd276b129fddd7d233",
    "license": "MIT",
    "kind": "nb voice",
@@ -4819,6 +5853,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "d14f4184fd94beeceb2fe71ef2a97bd206ab88ee",
    "license": "GPL-3.0-or-later",
    "kind": "nb voice",
@@ -4836,6 +5874,11 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/n-b-et-al-v0-1/60374/324?u=sonocircuit",
+   "categories": [
+    "synth",
+    "nb",
+    "mod"
+   ],
    "commit": "eb9ea9219ae3a8002434ca8934d0455bbfd73968",
    "license": "none",
    "kind": "nb voice",
@@ -4851,6 +5894,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "7880ce9c0666af823238348571f1d9a2e0b2c139",
    "license": "none",
    "kind": "nb voice",
@@ -4866,6 +5913,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "714bd0c5b811f7cb21b7a7b8340891ffee4b5670",
    "license": "none",
    "kind": "nb voice",
@@ -4884,6 +5935,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "229ca0a3e494b16519534727c0302622897817a7",
    "license": "none",
    "kind": "nb voice",
@@ -4899,6 +5954,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "d14ed8a20b21672375067f964ae59548e50dd718",
    "license": "MIT",
    "kind": "nb voice",
@@ -4915,6 +5974,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "c374fca255478b3e6d59b8506376470653ce9bb1",
    "license": "GPL-3.0-or-later",
    "kind": "nb voice",
@@ -4932,6 +5995,11 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/n-b-et-al-v0-1/60374/324?u=sonocircuit",
+   "categories": [
+    "sampler",
+    "nb",
+    "mod"
+   ],
    "commit": "22cd2375b01366834b8160551f935cc3481463c1",
    "license": "MIT",
    "kind": "nb voice",
@@ -4945,6 +6013,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "7d400d651e782f98ca46f1fa845bf0ed0e20a1d4",
    "license": "MIT",
    "kind": "nb voice",
@@ -4962,6 +6034,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "fe6e6a9c1fcc4a25e81efc35c79b92b3be8e2202",
    "license": "none",
    "kind": "nb voice",
@@ -4982,6 +6058,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "29b4f188f5d7306045b57ce0b443ce6f16805273",
    "license": "none",
    "kind": "nb voice",
@@ -5002,6 +6082,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "adb8a9c7ce9a782f00566f78e385cc1be438c0b6",
    "license": "none",
    "kind": "nb voice",
@@ -5022,6 +6106,10 @@
    "author": "",
    "tags": [],
    "discussion": "",
+   "categories": [
+    "nb",
+    "mod"
+   ],
    "commit": "bb08fc58b69680b9b5caa4c7e1256f16419984bc",
    "license": "none",
    "kind": "nb voice",
@@ -5044,6 +6132,9 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/norns-circle-01-drone-in-three-worlds/28582",
+   "categories": [
+    "art"
+   ],
    "commit": "e3a83d6d7189a00b1b34d37eba8556a670568e4f",
    "license": "none",
    "kind": "script",
@@ -5061,6 +6152,9 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/norns-circle-02-rhythm-and-sound/31645",
+   "categories": [
+    "art"
+   ],
    "commit": "c358c4efd21a1a8ea5564bc1be3c1b4a6c2e128e",
    "license": "none",
    "kind": "script",
@@ -5078,6 +6172,9 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/norns-circle-03-dressed-in-sequins/57649",
+   "categories": [
+    "art"
+   ],
    "commit": "1148bcaca5df267a62ab8b9c93ec9a30f541f311",
    "license": "none",
    "kind": "script",
@@ -5099,6 +6196,13 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/ndls/",
+   "categories": [
+    "sampler",
+    "looper",
+    "delay",
+    "grid",
+    "arc"
+   ],
    "commit": "b2857b44a709e4d548a1d5aa52d846026b0ffd87",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5125,6 +6229,9 @@
     "mod"
    ],
    "discussion": "https://llllllll.co/t/nice-tapes-a-norns-mod-for-customised-tape-names",
+   "categories": [
+    "mod"
+   ],
    "commit": "ee8eff72bea95e8c1188a6596d9264cb81a91053",
    "license": "other",
    "kind": "mod",
@@ -5143,6 +6250,10 @@
     "tracker"
    ],
    "discussion": "https://llllllll.co/t/nisp/27596",
+   "categories": [
+    "sequencer",
+    "tracker"
+   ],
    "commit": "b4a2c14fba4e53a1883d64fa4e99bddcf0a41ee6",
    "license": "none",
    "kind": "script",
@@ -5165,6 +6276,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/nmmelodymagic/",
+   "categories": [
+    "sequencer",
+    "midi"
+   ],
    "commit": "00c8583d20d4ab6bc26253df41cd297a6eb607e5",
    "license": "none",
    "kind": "script",
@@ -5190,6 +6305,10 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/nmquadrodubber",
+   "categories": [
+    "looper",
+    "delay"
+   ],
    "commit": "d6ffa75da829d817294dcf5286948afbd10869e9",
    "license": "none",
    "kind": "script",
@@ -5207,6 +6326,9 @@
     "delay"
    ],
    "discussion": "https://llllllll.co/t/nmrain/",
+   "categories": [
+    "delay"
+   ],
    "commit": "95701bff6b15f422b144cd1cb391e96eb845ca72",
    "license": "none",
    "kind": "script",
@@ -5226,6 +6348,11 @@
     "granulator"
    ],
    "discussion": "https://llllllll.co/t/nmsmartypants/",
+   "categories": [
+    "looper",
+    "granulator",
+    "delay"
+   ],
    "commit": "f2883bf43d837cd53aeca2035290cdbed9c8ff2c",
    "license": "none",
    "kind": "script",
@@ -5244,6 +6371,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/noize/61967",
+   "categories": [
+    "synth",
+    "midi"
+   ],
    "commit": "2fc105860781d989510d86c360e8ace951d90c79",
    "license": "none",
    "kind": "script",
@@ -5262,6 +6393,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/noizeop/61966",
+   "categories": [
+    "synth",
+    "midi"
+   ],
    "commit": "a9637068d1125396a10170b9895db3bd1ef820fd",
    "license": "none",
    "kind": "script",
@@ -5280,6 +6415,10 @@
     "polysynth"
    ],
    "discussion": "",
+   "categories": [
+    "synth",
+    "sampler"
+   ],
    "commit": "33973b308364298f9f4be4805a9b3e1cfbfaef6a",
    "license": "MIT",
    "kind": "script",
@@ -5299,6 +6438,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/norman/22606",
+   "categories": [
+    "utility"
+   ],
    "commit": "d3bf236f1f3c90275eb965311cb83fc962e23821",
    "license": "none",
    "kind": "script",
@@ -5316,6 +6458,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/norns-online/38547",
+   "categories": [
+    "utility"
+   ],
    "commit": "6a2fc4300869c2fa872e9852ff1bcfcf788c8b2f",
    "license": "MIT",
    "kind": "script",
@@ -5341,6 +6486,10 @@
     "utility"
    ],
    "discussion": "",
+   "categories": [
+    "utility",
+    "art"
+   ],
    "commit": "196becfa63bdf32b4b8f023cad58ed963606c725",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5360,6 +6509,13 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/nydl/51886",
+   "categories": [
+    "sequencer",
+    "looper",
+    "delay",
+    "grid",
+    "crow"
+   ],
    "commit": "7ec1654636241ba116fdfcbb49ca52e543c72108",
    "license": "none",
    "kind": "script",
@@ -5388,6 +6544,10 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/o-o-o",
+   "categories": [
+    "synth",
+    "sequencer"
+   ],
    "commit": "c96d644c5b4c75d1b62528609fcdce5e8b9f914f",
    "license": "MIT",
    "kind": "script",
@@ -5421,6 +6581,9 @@
     "mod"
    ],
    "discussion": "https://llllllll.co/t/oblique-consult-the-deck/50578",
+   "categories": [
+    "mod"
+   ],
    "commit": "dd1c6b599aa96b5b3d3a5869382e84017d7db600",
    "license": "other",
    "kind": "mod",
@@ -5441,6 +6604,12 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/oilcan-percussion-co/60754",
+   "categories": [
+    "synth",
+    "drum",
+    "nb",
+    "mod"
+   ],
    "commit": "257915f433c7d2c32b2b09c4fe5eed5434a16de5",
    "license": "none",
    "kind": "nb voice",
@@ -5462,6 +6631,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/onehanded/25869",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "c530b8184d0b4e1db71167e7991e3f47b47de865",
    "license": "none",
    "kind": "script",
@@ -5479,6 +6652,9 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/ong-ocean-noise-generator-for-monome-norns/50364/3",
+   "categories": [
+    "art"
+   ],
    "commit": "12b23b3c9d7bc68ea45aa51f2eb51170131e13c2",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5496,6 +6672,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/oooooo",
+   "categories": [
+    "looper",
+    "delay",
+    "grid"
+   ],
    "commit": "67c29d3a3d8eb53e95fe47a20c00b954df2e0023",
    "license": "MIT",
    "kind": "script",
@@ -5529,6 +6710,10 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/orbital-norns/21379",
+   "categories": [
+    "sequencer",
+    "art"
+   ],
    "commit": "f2747a04306be66efa9181f3040f3693e5163129",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5552,6 +6737,17 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/22492",
+   "categories": [
+    "sequencer",
+    "looper",
+    "generative",
+    "tracker",
+    "keyboard",
+    "midi",
+    "grid",
+    "arc",
+    "crow"
+   ],
    "commit": "6d8e38e0ac9a9cb779dfd4553b9f89b98283b7ea",
    "license": "none",
    "kind": "script",
@@ -5579,6 +6775,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/orgn/",
+   "categories": [
+    "synth",
+    "audio_fx",
+    "grid"
+   ],
    "commit": "774e1518992c6fee5d21747da564a18f5f880aac",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5605,6 +6806,13 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/orgn/",
+   "categories": [
+    "synth",
+    "looper",
+    "audio_fx",
+    "delay",
+    "grid"
+   ],
    "commit": "09555fc1e2d6c06486ae2a2bd439884ff0a41f2c",
    "license": "none",
    "kind": "script",
@@ -5632,6 +6840,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/ortf/39694",
+   "categories": [
+    "sampler",
+    "midi",
+    "utility"
+   ],
    "commit": "2de4e5d7089098c58e0509cbebab4b80833bff3f",
    "license": "MIT",
    "kind": "script",
@@ -5649,6 +6862,11 @@
     "sampler"
    ],
    "discussion": "https://llllllll.co/t/22149",
+   "categories": [
+    "sampler",
+    "looper",
+    "delay"
+   ],
    "commit": "2864176aaefa903347a5457e6d83a75f99298d21",
    "license": "none",
    "kind": "script",
@@ -5676,6 +6894,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/overtones/72641",
+   "categories": [
+    "synth",
+    "midi",
+    "grid"
+   ],
    "commit": "536334ffdb8b1721a2457a0f9d033d249e87f99b",
    "license": "none",
    "kind": "script",
@@ -5696,6 +6919,9 @@
     "generative"
    ],
    "discussion": "https://llllllll.co/t/overwintering/58444",
+   "categories": [
+    "generative"
+   ],
    "commit": "f35831b4995648f70f357bc3585d6c5525c8f0c4",
    "license": "GPL-3.0+other",
    "kind": "script",
@@ -5713,6 +6939,9 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/37947",
+   "categories": [
+    "art"
+   ],
    "commit": "57f604030cb03f599fd9c77570f64425e5c964c6",
    "license": "MIT",
    "kind": "script",
@@ -5733,6 +6962,14 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/paracosms/57350",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "tracker",
+    "keyboard",
+    "grid",
+    "crow"
+   ],
    "commit": "bff2e13d1d365fd1339861c73cae687938359099",
    "license": "MIT",
    "kind": "script",
@@ -5762,6 +6999,10 @@
     "norns"
    ],
    "discussion": "https://llllllll.co/t/paranibbles/68052/",
+   "categories": [
+    "sequencer",
+    "midi"
+   ],
    "commit": "783a1b0659e2914ae616a3cbc9b7d2bfd68afcaa",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5777,6 +7018,9 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/53083",
+   "categories": [
+    "crow"
+   ],
    "commit": "65a349085cf73a7999a80a8a72f6492a29575f3e",
    "license": "none",
    "kind": "script",
@@ -5800,6 +7044,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/passersby/21089",
+   "categories": [
+    "synth",
+    "midi",
+    "grid"
+   ],
    "commit": "0869e1473774c0acbcdcac5920bd362145e07a8d",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5817,6 +7066,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/passthrough/31156",
+   "categories": [
+    "midi",
+    "mod",
+    "utility"
+   ],
    "commit": "3ddfdcd852cca9c562e88f7028f4c95392d27248",
    "license": "GPL-2.0-or-later",
    "kind": "mod",
@@ -5838,6 +7092,11 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/patchwork/28800",
+   "categories": [
+    "sequencer",
+    "grid",
+    "crow"
+   ],
    "commit": "6530b5810f61c45d9027ab6a0a7951082cb890c6",
    "license": "none",
    "kind": "script",
@@ -5861,6 +7120,10 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/path-trace-movement-recorder-for-norns-and-crow/66276",
+   "categories": [
+    "crow",
+    "utility"
+   ],
    "commit": "8817ef18ff52999568e27b7805f68e88d9963792",
    "license": "none",
    "kind": "script",
@@ -5884,6 +7147,11 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/31119",
+   "categories": [
+    "audio_fx",
+    "arc",
+    "crow"
+   ],
    "commit": "81f572cd32f72ed01d352b6970de004dc1197a79",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5909,6 +7177,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/49564",
+   "categories": [
+    "generative",
+    "keyboard",
+    "midi"
+   ],
    "commit": "b7cb9f48c691fcaa2944d74f605efb432679e899",
    "license": "MIT",
    "kind": "script",
@@ -5931,6 +7204,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/27988",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "ff0d8985855e960c9964eace31dd437f56dbc64e",
    "license": "none",
    "kind": "script",
@@ -5954,6 +7230,10 @@
     "16n"
    ],
    "discussion": "https://llllllll.co/t/pirate-radio/49013",
+   "categories": [
+    "utility",
+    "art"
+   ],
    "commit": "febf00e7524fdf25d11806aadb4e62bb00563ea1",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -5996,6 +7276,13 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/pit-orchisstra/66521",
+   "categories": [
+    "sequencer",
+    "generative",
+    "keyboard",
+    "grid",
+    "nb"
+   ],
    "commit": "779ad12395f51c86c817409e091f9c0d1c137084",
    "license": "MIT",
    "kind": "script",
@@ -6020,6 +7307,12 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/pitfalls/37795",
+   "categories": [
+    "synth",
+    "midi",
+    "grid",
+    "utility"
+   ],
    "commit": "c5e4074ea91e800806320b8e5db4e9ba040a8ee7",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -6044,6 +7337,13 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/pitter-patter/68944",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "looper",
+    "midi",
+    "grid"
+   ],
    "commit": "393b25fbd1a5d77dd87c7a292130ec64f990c6a2",
    "license": "MIT",
    "kind": "script",
@@ -6074,6 +7374,10 @@
     "sampler"
    ],
    "discussion": "https://llllllll.co/t/piwip/36642",
+   "categories": [
+    "sampler",
+    "looper"
+   ],
    "commit": "5d30b4c14b46d4ebb55cc01d74d805e31fffdb64",
    "license": "MIT",
    "kind": "script",
@@ -6093,6 +7397,13 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/pixels/38762",
+   "categories": [
+    "synth",
+    "sequencer",
+    "generative",
+    "midi",
+    "art"
+   ],
    "commit": "eb211ede0ee531c216ca5ded9ab62b7aa03d26ec",
    "license": "MIT",
    "kind": "script",
@@ -6113,6 +7424,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/plasma/64038",
+   "categories": [
+    "grid",
+    "art"
+   ],
    "commit": "d4e1208614fd7a49bd897e2cd28ff644473f22f5",
    "license": "none",
    "kind": "script",
@@ -6132,6 +7447,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/plonky/42520",
+   "categories": [
+    "sequencer",
+    "keyboard",
+    "grid"
+   ],
    "commit": "2a7234f4c98c3959bb933e5a86da941fd4816f99",
    "license": "MIT",
    "kind": "script",
@@ -6158,6 +7478,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/28320",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "4d2ae537c98e7b9df57791694615af14efb94816",
    "license": "none",
    "kind": "script",
@@ -6181,6 +7504,11 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/ppm/54589",
+   "categories": [
+    "drone",
+    "crow",
+    "art"
+   ],
    "commit": "36bf522e366a23487829e321c1ad67131ae240ee",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -6202,6 +7530,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/23557",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "602fb418ff77c24526db135ed16b2221e5d8e36f",
    "license": "none",
    "kind": "script",
@@ -6221,6 +7553,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/qfwfq",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "15b58334d4d8403ca74b062d998ea8f39e1f4782",
    "license": "MIT",
    "kind": "script",
@@ -6240,6 +7577,13 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/quence/29436",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "grid",
+    "crow"
+   ],
    "commit": "0dd3224c3af8798807a29f9ce325c52406decc41",
    "license": "MIT",
    "kind": "script",
@@ -6263,6 +7607,7 @@
     "lib"
    ],
    "discussion": "",
+   "categories": [],
    "commit": "585ed81e125bab10d31048ad748bfda0f45dcefa",
    "license": "none",
    "kind": "script",
@@ -6282,6 +7627,11 @@
     "drone"
    ],
    "discussion": "https://llllllll.co/t/rachim/66632",
+   "categories": [
+    "sequencer",
+    "drone",
+    "generative"
+   ],
    "commit": "2f70ad47551109846f6b9b66f6eb496c43c78b96",
    "license": "MIT",
    "kind": "script",
@@ -6311,6 +7661,10 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/raft",
+   "categories": [
+    "audio_fx",
+    "delay"
+   ],
    "commit": "9bee5d386e5989cd5b43daf60a2b693661f9e88d",
    "license": "none",
    "kind": "script",
@@ -6331,6 +7685,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/raindrops-simple-generative-synth-sequencer/47633",
+   "categories": [
+    "synth",
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "c84339dab65f2c448446871653d5a5596082f56b",
    "license": "none",
    "kind": "script",
@@ -6352,6 +7712,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/randomizer-typhon/54196",
+   "categories": [
+    "utility"
+   ],
    "commit": "332222020b011885a224ff34f6a2964e235da416",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -6369,6 +7732,11 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/rangl/44673",
+   "categories": [
+    "sampler",
+    "granulator",
+    "arc"
+   ],
    "commit": "4d7deece32c258057af23371739ac121078c59c6",
    "license": "none",
    "kind": "script",
@@ -6390,6 +7758,9 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/23243",
+   "categories": [
+    "sequencer"
+   ],
    "commit": "4dd789476733b79b19dbc8291959a8818b3c185e",
    "license": "none",
    "kind": "script",
@@ -6413,6 +7784,10 @@
     "delay"
    ],
    "discussion": "https://llllllll.co/t/21030",
+   "categories": [
+    "looper",
+    "delay"
+   ],
    "commit": "00ed5a196d511bac81bd8393b8f816a767d5d4fd",
    "license": "none",
    "kind": "script",
@@ -6433,6 +7808,12 @@
     "engine"
    ],
    "discussion": "",
+   "categories": [
+    "synth",
+    "looper",
+    "delay",
+    "drone"
+   ],
    "commit": "1b4375743fb3fcc5d432f49ea5919479624c2973",
    "license": "MIT",
    "kind": "script",
@@ -6454,6 +7835,12 @@
     "keyboard"
    ],
    "discussion": "https://llllllll.co/t/51485",
+   "categories": [
+    "sequencer",
+    "looper",
+    "keyboard",
+    "grid"
+   ],
    "commit": "cb9b42ac71085009f4efbd840c9b449acc671bd6",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -6478,6 +7865,10 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/ribbons/72521",
+   "categories": [
+    "sequencer",
+    "arc"
+   ],
    "commit": "c56b987fe83ae450b0b7b4095903ac9e958ac9f6",
    "license": "none",
    "kind": "script",
@@ -6496,6 +7887,10 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/rpls/",
+   "categories": [
+    "looper",
+    "delay"
+   ],
    "commit": "c331d82a40876f99082a38007afe9532c4c9ee22",
    "license": "none",
    "kind": "script",
@@ -6518,6 +7913,10 @@
     "sampler"
    ],
    "discussion": "https://llllllll.co/t/38542",
+   "categories": [
+    "sampler",
+    "utility"
+   ],
    "commit": "a07521b0a9fa417ef370eaf9f47e078f0453a1b1",
    "license": "MIT",
    "kind": "script",
@@ -6541,6 +7940,10 @@
     "drum"
    ],
    "discussion": "https://llllllll.co/t/31828",
+   "categories": [
+    "drum",
+    "sequencer"
+   ],
    "commit": "80eeb918852720ae452fcb7aa63a149fdc56bc27",
    "license": "none",
    "kind": "script",
@@ -6559,6 +7962,10 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/23943",
+   "categories": [
+    "sampler",
+    "utility"
+   ],
    "commit": "f79feaf23213f9e4aef8656c1bbfa7f1f4097149",
    "license": "none",
    "kind": "script",
@@ -6576,6 +7983,9 @@
     "sampler"
    ],
    "discussion": "https://llllllll.co/t/sampswap/53719",
+   "categories": [
+    "sampler"
+   ],
    "commit": "37e3fb3d14bc49bf459c60a677c4265531a8e80e",
    "license": "MIT",
    "kind": "script",
@@ -6612,6 +8022,10 @@
     "delay"
    ],
    "discussion": "https://llllllll.co/t/34095",
+   "categories": [
+    "looper",
+    "delay"
+   ],
    "commit": "65a34d5f2e73591fe74fa385f5db129bcc389416",
    "license": "none",
    "kind": "script",
@@ -6631,6 +8045,10 @@
     "happyaccident"
    ],
    "discussion": "https://llllllll.co/t/samthree-three-voice-pitched-looper/60482",
+   "categories": [
+    "sampler",
+    "looper"
+   ],
    "commit": "fc82361a860f9f569cae92fa2ed1126b0ab4397b",
    "license": "none",
    "kind": "script",
@@ -6651,6 +8069,10 @@
     "live"
    ],
    "discussion": "https://llllllll.co/t/4-voice-live-looper-with-grid-visualization/74233",
+   "categories": [
+    "looper",
+    "grid"
+   ],
    "commit": "352d95b005919cf132844a2ca71593bea02928c6",
    "license": "none",
    "kind": "script",
@@ -6676,6 +8098,17 @@
     "w/"
    ],
    "discussion": "https://llllllll.co/t/schicksalslied/59227",
+   "categories": [
+    "synth",
+    "sequencer",
+    "generative",
+    "keyboard",
+    "grid",
+    "crow",
+    "jf",
+    "w/syn",
+    "art"
+   ],
    "commit": "fe974108fb1a8d2fd5b6c94709ef7b3e72a13af3",
    "license": "MIT",
    "kind": "script",
@@ -6708,6 +8141,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/scholastic-multitrack-polyrhythmic-sequencer/64232",
+   "categories": [
+    "sequencer",
+    "midi",
+    "nb"
+   ],
    "commit": "69f2a5ff2ef7a33f917cc640132e019104ecce5e",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -6730,6 +8168,10 @@
     "drone"
    ],
    "discussion": "https://llllllll.co/t/scryingstone-norns/70778",
+   "categories": [
+    "drone",
+    "art"
+   ],
    "commit": "7a987683029771ac05678c32baefbc8486569f47",
    "license": "none",
    "kind": "script",
@@ -6748,6 +8190,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/23209",
+   "categories": [
+    "grid",
+    "utility"
+   ],
    "commit": "5882bc6bf190c612f064d2ff2f5d84798eab21b2",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -6767,6 +8213,12 @@
     "crow"
    ],
    "discussion": "",
+   "categories": [
+    "midi",
+    "grid",
+    "arc",
+    "crow"
+   ],
    "commit": "1ba7ae76648ac770c0e28c40aba13682e69826d8",
    "license": "none",
    "kind": "script",
@@ -6796,6 +8248,10 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/62651",
+   "categories": [
+    "mod",
+    "utility"
+   ],
    "status": "repository gone"
   },
   {
@@ -6809,6 +8265,11 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/54492",
+   "categories": [
+    "sequencer",
+    "grid",
+    "crow"
+   ],
    "commit": "a5f392acb5559aa8d931f3adc789c5114ff9c565",
    "license": "none",
    "kind": "script",
@@ -6832,6 +8293,9 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/serialism/68332",
+   "categories": [
+    "midi"
+   ],
    "commit": "b6cbcc2888332d9135539e164ff3e4018a3b64c3",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -6847,6 +8311,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/36759",
+   "categories": [
+    "utility"
+   ],
    "commit": "b42eb0e177a581bf147581505511db9715c94456",
    "license": "none",
    "kind": "script",
@@ -6870,6 +8337,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/26221",
+   "categories": [
+    "sequencer",
+    "grid",
+    "crow"
+   ],
    "commit": "58cb7ee9bdaaa96c9713a744d7bc042b14eecc65",
    "license": "other",
    "kind": "script",
@@ -6899,6 +8371,17 @@
     "w/"
    ],
    "discussion": "https://llllllll.co/t/shnthsalslied/59232",
+   "categories": [
+    "synth",
+    "sequencer",
+    "generative",
+    "keyboard",
+    "grid",
+    "crow",
+    "jf",
+    "w/syn",
+    "art"
+   ],
    "commit": "d8247a4741ca300f67ecfb07925e443b5708413b",
    "license": "MIT",
    "kind": "script",
@@ -6920,6 +8403,9 @@
     "art"
    ],
    "discussion": "https://llllllll.co/t/31622",
+   "categories": [
+    "art"
+   ],
    "commit": "4dccf5db13d97ca1476b00ceace36b2c1f0d6868",
    "license": "none",
    "kind": "script",
@@ -6941,6 +8427,13 @@
     "nb"
    ],
    "discussion": "https://llllllll.co/t/sidvagn/72514",
+   "categories": [
+    "sequencer",
+    "keyboard",
+    "grid",
+    "nb",
+    "mod"
+   ],
    "commit": "d896b47b0ae5ee03e9745ffa132d6e43b434f603",
    "license": "none",
    "kind": "mod",
@@ -6962,6 +8455,13 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/43804",
+   "categories": [
+    "granulator",
+    "audio_fx",
+    "keyboard",
+    "grid",
+    "arc"
+   ],
    "commit": "198364feca6e903898e52128b5e958bd559b0cb5",
    "license": "none",
    "kind": "script",
@@ -6986,6 +8486,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/39292",
+   "categories": [
+    "synth",
+    "drone",
+    "midi"
+   ],
    "commit": "1bed5f0935256a75da51a4f013140e5b04cb8971",
    "license": "Apache-2.0",
    "kind": "script",
@@ -7008,6 +8513,9 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/skylines/38856",
+   "categories": [
+    "sequencer"
+   ],
    "commit": "3eeffc92382e492de34a80c4a1f07c2df7afe159",
    "license": "none",
    "kind": "script",
@@ -7030,6 +8538,10 @@
     "drum"
    ],
    "discussion": "https://llllllll.co/t/smash/48782",
+   "categories": [
+    "drum",
+    "sequencer"
+   ],
    "commit": "a81327f48513d8989c5a03ebb38e5e59da30ed18",
    "license": "none",
    "kind": "script",
@@ -7054,6 +8566,12 @@
     "grid"
    ],
    "discussion": "",
+   "categories": [
+    "synth",
+    "drone",
+    "generative",
+    "grid"
+   ],
    "commit": "4a220ab8d9f9eb5ec3980b4a6be7c371a1023af2",
    "license": "MIT",
    "kind": "script",
@@ -7072,6 +8590,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/spirals/40678",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "grid"
+   ],
    "commit": "7dfd18404abbed7441020994986f5980e946b3a3",
    "license": "none",
    "kind": "script",
@@ -7100,6 +8624,7 @@
     "eduscript"
    ],
    "discussion": "https://l.llllllll.co/splicer",
+   "categories": [],
    "commit": "b1285bf4593298b8aab0cfb35f0c31f5150c841f",
    "license": "none",
    "kind": "script",
@@ -7122,6 +8647,14 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/51191",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "audio_fx",
+    "grid",
+    "crow",
+    "jf"
+   ],
    "commit": "b75e4cb4817cb5134982a99be0fb8a4c10e4768e",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7150,6 +8683,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/35218",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "14ba720d6d50b3474df6e6d167a0ff440cbb3d1f",
    "license": "none",
    "kind": "script",
@@ -7168,6 +8704,10 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/step/21093",
+   "categories": [
+    "sampler",
+    "sequencer"
+   ],
    "commit": "42f767313dabd7c056f599cafc39d6e3aaf915d1",
    "license": "none",
    "kind": "script",
@@ -7191,6 +8731,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/33889",
+   "categories": [
+    "synth",
+    "drone",
+    "midi"
+   ],
    "commit": "05afd6279f3422c7b52ddbb0555eeee8ad9fc452",
    "license": "none",
    "kind": "script",
@@ -7215,6 +8760,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/streams/61436",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "crow"
+   ],
    "commit": "8aa0f9f62586dc49c952fba411dcdcc5c488c849",
    "license": "none",
    "kind": "script",
@@ -7241,6 +8792,12 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/21101",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "5f22b5a1a90ecfc46bc404459cf01afc045d1d4f",
    "license": "none",
    "kind": "script",
@@ -7263,6 +8820,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/21025",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "a22acc930339359ff0831ad47cf5b982f7186d6e",
    "license": "none",
    "kind": "script",
@@ -7287,6 +8848,12 @@
     "arc"
    ],
    "discussion": "https://llllllll.co/t/stwnsh/69125",
+   "categories": [
+    "sampler",
+    "delay",
+    "grid",
+    "arc"
+   ],
    "commit": "8e087026570f3e7fdf6c647b2b23a30dd5e2c220",
    "license": "none",
    "kind": "script",
@@ -7306,6 +8873,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/44781",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "6e6a66b2cb79dfc104a8bc401bbe3056157ffdf9",
    "license": "MIT",
    "kind": "script",
@@ -7322,6 +8894,10 @@
     "drum"
    ],
    "discussion": "https://llllllll.co/t/supertonic/45551",
+   "categories": [
+    "drum",
+    "generative"
+   ],
    "commit": "c6fff47d08c2dfeb7d49d7c5abdff5bf56e8e57d",
    "license": "MIT",
    "kind": "script",
@@ -7348,6 +8924,10 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/sway/21117",
+   "categories": [
+    "audio_fx",
+    "generative"
+   ],
    "commit": "84f82182104adf327e8decc2420367eef22988ab",
    "license": "none",
    "kind": "script",
@@ -7369,6 +8949,9 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/sweet-bees/49272",
+   "categories": [
+    "looper"
+   ],
    "commit": "19c42bfa41662feb85a48771a0216b88839deb31",
    "license": "none",
    "kind": "script",
@@ -7387,6 +8970,10 @@
     "sequencer"
    ],
    "discussion": "https://llllllll.co/t/synthy/48062",
+   "categories": [
+    "synth",
+    "sequencer"
+   ],
    "commit": "43b92d4d64ddf141b618bbbff0f476c37d74234f",
    "license": "MIT",
    "kind": "script",
@@ -7412,6 +8999,7 @@
    "author": "its_your_bedtime",
    "tags": [],
    "discussion": "https://llllllll.co/t/takt/21032",
+   "categories": [],
    "commit": "c74380a93708a8ebffdade4dfe9031ac7e26302e",
    "license": "none",
    "kind": "script",
@@ -7439,6 +9027,12 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/37965",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid",
+    "arc"
+   ],
    "commit": "381a0fe603934217631f670995004ccaccc3e1d1",
    "license": "MIT",
    "kind": "script",
@@ -7460,6 +9054,9 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/tapedeck/51919",
+   "categories": [
+    "audio_fx"
+   ],
    "commit": "7430f65451c831a8d563b6b9ed52986707d03072",
    "license": "MIT",
    "kind": "script",
@@ -7485,6 +9082,9 @@
     "birds"
    ],
    "discussion": "https://llllllll.co/t/69028",
+   "categories": [
+    "art"
+   ],
    "commit": "2d6a81eb997dc00a2ae0db51b996cef6fa921d0e",
    "license": "MIT",
    "kind": "script",
@@ -7505,6 +9105,10 @@
     "engine"
    ],
    "discussion": "https://talk.splines.cc/t/terrarium-splines/16/2",
+   "categories": [
+    "synth",
+    "generative"
+   ],
    "commit": "5baf1da83fd5cf88cb4f3c53f48e236f32e1f881",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7528,6 +9132,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/tetra/68343",
+   "categories": [
+    "synth",
+    "sequencer",
+    "grid"
+   ],
    "commit": "f44dfb01fa09dc13ad812aa882cbb387e0913b61",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7545,6 +9154,9 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/tetrabobo/60112",
+   "categories": [
+    "synth"
+   ],
    "commit": "9fb040999a1a0cc68fabfdd429852e131e6361ec",
    "license": "none",
    "kind": "script",
@@ -7569,6 +9181,9 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/tetrabotis/60216",
+   "categories": [
+    "synth"
+   ],
    "commit": "d5b96eaada6738ad85b37aaad0c909213d61e8fe",
    "license": "none",
    "kind": "script",
@@ -7594,6 +9209,9 @@
     "engine"
    ],
    "discussion": "https://llllllll.co/t/engine-thebangs",
+   "categories": [
+    "synth"
+   ],
    "commit": "d027e9f30598e7541b2e78c2891e1a5219c0b8b5",
    "license": "other",
    "kind": "script",
@@ -7620,6 +9238,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/thirtythree/44702",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "02d91af57f5e709f75fff242f8123fea84954b8c",
    "license": "MIT",
    "kind": "script",
@@ -7659,6 +9281,12 @@
     "generative"
    ],
    "discussion": "https://llllllll.co/t/thorns-a-fractal-sequencer/73644",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi",
+    "grid"
+   ],
    "commit": "4cd1b45d38d3ce79033d1722a783822d6c9410f6",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7681,6 +9309,14 @@
     "w"
    ],
    "discussion": "https://llllllll.co/t/tidbit/52104",
+   "categories": [
+    "synth",
+    "granulator",
+    "midi",
+    "crow",
+    "jf",
+    "w/syn"
+   ],
    "commit": "3647720a8f46a7e5c353fabaa4020766ab737c9f",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7703,6 +9339,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/21407",
+   "categories": [
+    "sampler",
+    "midi"
+   ],
    "commit": "84c98b9e38024f0466f0e56a74704b4fbcad8969",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7729,6 +9369,10 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/time-rhythm/",
+   "categories": [
+    "synth",
+    "drum"
+   ],
    "commit": "7e60c4efd0c9522484f7cdcb0b244f05f6ad101a",
    "license": "none",
    "kind": "script",
@@ -7749,6 +9393,12 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/timeparty/22837",
+   "categories": [
+    "audio_fx",
+    "delay",
+    "grid",
+    "crow"
+   ],
    "commit": "cb5ee70794535d60f8fec55bb11ab4fa7bf8b387",
    "license": "none",
    "kind": "script",
@@ -7771,6 +9421,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/tmi/40818",
+   "categories": [
+    "midi",
+    "utility"
+   ],
    "commit": "c8e5587b1d4725fe8d6a1ced063e073e74d73fd7",
    "license": "MIT",
    "kind": "script",
@@ -7792,6 +9446,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/torii/30476",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "3d2c5c9088dd6a13aa4d4d87784025d2cc9c9298",
    "license": "none",
    "kind": "script",
@@ -7815,6 +9474,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/traffic/21262",
+   "categories": [
+    "sequencer",
+    "midi",
+    "grid"
+   ],
    "commit": "468af752bd0b9f5263b6ee3a7061b9df7c273e88",
    "license": "none",
    "kind": "script",
@@ -7836,6 +9500,9 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/triangles/52662",
+   "categories": [
+    "synth"
+   ],
    "commit": "99a1b541a42373c36aa87df92e135f509dcf060a",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7857,6 +9524,11 @@
     "midi"
    ],
    "discussion": "https://l.llllllll.co/tulpamancer",
+   "categories": [
+    "sequencer",
+    "generative",
+    "midi"
+   ],
    "commit": "709cd372ff9eb00f56e6c41f208a1076d06d9da3",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7872,6 +9544,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/tuner/21088",
+   "categories": [
+    "utility"
+   ],
    "commit": "b016059c14bf24677416550151942e4c64d6b813",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -7888,6 +9563,10 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/tunnels/21973",
+   "categories": [
+    "audio_fx",
+    "delay"
+   ],
    "commit": "ceba64329be4e710e48ab969d749591bd9e3f1e6",
    "license": "none",
    "kind": "script",
@@ -7911,6 +9590,10 @@
     "sampler"
    ],
    "discussion": "https://llllllll.co/t/a-turntable-for-norns-v3-0-1-brings-supercollider-and-crow-to-the-party/67716",
+   "categories": [
+    "sampler",
+    "crow"
+   ],
    "commit": "83dbe3ba5733132267160ed2974067f8b31cae09",
    "license": "none",
    "kind": "script",
@@ -7936,6 +9619,10 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/tviburar/",
+   "categories": [
+    "sequencer",
+    "crow"
+   ],
    "commit": "0c660ba4b0359e8e5c144e6e63ce1a16f1f6cb0b",
    "license": "none",
    "kind": "script",
@@ -7958,6 +9645,9 @@
     "granulator"
    ],
    "discussion": "https://llllllll.co/t/41703",
+   "categories": [
+    "granulator"
+   ],
    "commit": "ff761bb88f8a82cc02b3cd4aa913b9e2591ab740",
    "license": "none",
    "kind": "script",
@@ -7980,6 +9670,10 @@
     "audio_fx"
    ],
    "discussion": "https://llllllll.co/t/twins/71052",
+   "categories": [
+    "granulator",
+    "audio_fx"
+   ],
    "commit": "88ae5abc1a40b7e502c58aea4461bd2f91eb801e",
    "license": "none",
    "kind": "script",
@@ -8001,6 +9695,9 @@
     "utility"
    ],
    "discussion": "https://l.llllllll.co/u",
+   "categories": [
+    "utility"
+   ],
    "commit": "41c99fa68ad4ead8f067a9ab6dbb5fec1505e57f",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -8020,6 +9717,13 @@
     "generative"
    ],
    "discussion": "",
+   "categories": [
+    "drone",
+    "generative",
+    "midi",
+    "crow",
+    "art"
+   ],
    "commit": "9c45f36ba833c7772ca85279cdd5ca034e82652e",
    "license": "none",
    "kind": "script",
@@ -8045,6 +9749,9 @@
     "granulator"
    ],
    "discussion": "https://llllllll.co/t/uhf-norns/21154",
+   "categories": [
+    "granulator"
+   ],
    "commit": "524b56669ac31387da76f40fd752fbcff2e07d5a",
    "license": "none",
    "kind": "script",
@@ -8067,6 +9774,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/vcr/63457",
+   "categories": [
+    "grid",
+    "crow"
+   ],
    "commit": "7df61601dbae7a9eb27450a74bd6e1ef3e5f0945",
    "license": "none",
    "kind": "script",
@@ -8090,6 +9801,11 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/vials/23109",
+   "categories": [
+    "sampler",
+    "sequencer",
+    "grid"
+   ],
    "status": "repository gone"
   },
   {
@@ -8103,6 +9819,10 @@
     "synth"
    ],
    "discussion": "https://llllllll.co/t/vinker-a-ringmodulator-feedback-instrument/75529",
+   "categories": [
+    "synth",
+    "audio_fx"
+   ],
    "commit": "9b22df19f85503e7f3bfad97b2056642dca8dc92",
    "license": "none",
    "kind": "script",
@@ -8127,6 +9847,9 @@
     "mod"
    ],
    "discussion": "https://llllllll.co/t/warmreload/63623",
+   "categories": [
+    "mod"
+   ],
    "commit": "2623fb313dfd3e276d878d25ab0589c2594db65b",
    "license": "MIT",
    "kind": "mod",
@@ -8156,6 +9879,9 @@
     "utility"
    ],
    "discussion": "https://llllllll.co/t/waver/49271",
+   "categories": [
+    "utility"
+   ],
    "commit": "c0085fb977e92b2680515b8b9d5e8f5cf4e7be22",
    "license": "none",
    "kind": "script",
@@ -8173,6 +9899,9 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/window-crowparator/71520",
+   "categories": [
+    "crow"
+   ],
    "commit": "1a02f84cdb8e6141f01ba6e0d71680799b9481b3",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -8194,6 +9923,11 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/wobblewobble/45215",
+   "categories": [
+    "midi",
+    "crow",
+    "utility"
+   ],
    "commit": "46291711266311c083b075a1d05080bdd9ae7bcb",
    "license": "MIT",
    "kind": "script",
@@ -8221,6 +9955,10 @@
     "looper"
    ],
    "discussion": "https://llllllll.co/t/wrms/28954",
+   "categories": [
+    "looper",
+    "delay"
+   ],
    "commit": "41e17ac2b048e8afeb914b611073a2c79657b10d",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -8244,6 +9982,10 @@
     "midi"
    ],
    "discussion": "https://llllllll.co/t/xd1-is-an-fm-synth/59150",
+   "categories": [
+    "synth",
+    "midi"
+   ],
    "commit": "7f3090d2e5e5fafbec9fa08d5b8c9722d82d4e70",
    "license": "none",
    "kind": "script",
@@ -8267,6 +10009,11 @@
     "generative"
    ],
    "discussion": "https://llllllll.co/t/ygg-organismic-norns/74051",
+   "categories": [
+    "drone",
+    "generative",
+    "midi"
+   ],
    "commit": "7c0ef3c123145d6fb6829d64fc3752e04d4b7dc0",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -8285,6 +10032,12 @@
     "keyboard"
    ],
    "discussion": "https://l.llllllll.co/yggdrasil",
+   "categories": [
+    "sequencer",
+    "tracker",
+    "keyboard",
+    "midi"
+   ],
    "commit": "0991adfd46c77886e82a85056f41b03815a01f97",
    "license": "GPL-3.0-or-later",
    "kind": "script",
@@ -8306,6 +10059,10 @@
     "grid"
    ],
    "discussion": "https://llllllll.co/t/zellen/21107",
+   "categories": [
+    "sequencer",
+    "grid"
+   ],
    "commit": "355e576cc02a4d7f4af1cc8135c6510bba927f45",
    "license": "none",
    "kind": "script",
@@ -8332,6 +10089,13 @@
     "crow"
    ],
    "discussion": "https://llllllll.co/t/zxcvbn/59289",
+   "categories": [
+    "sequencer",
+    "tracker",
+    "keyboard",
+    "midi",
+    "crow"
+   ],
    "commit": "a8c3e5dae7aface02229d777c21b114da7bc73c8",
    "license": "GPL-3.0-or-later",
    "kind": "script",
