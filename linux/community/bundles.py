@@ -75,6 +75,8 @@ OVERRIDES = {
     "shnthsalslied": {"fixes": ["plugin_copy"]},
     "faeng": {"fixes": ["plugin_copy", "lattice"]},
     "bitters": {"fixes": ["plugin_copy"]},
+    "splnkr": {"fixes": ["sc_rate"]},
+    "nb_mxsynths": {"fixes": ["sc_rate"]},
 }
 # what a recipe's patches fix (the "fixes" of an entry)
 FIXES = {
@@ -88,6 +90,7 @@ FIXES = {
     "plugin_copy": "at its first start the script copies a SuperCollider plugin it ships (32-bit ARM) into ~/.local/share/SuperCollider/Extensions and asks for a restart; the plugin comes as a package (supercollider-ptr-plugins). patch: accept the system's plugin (/usr/share/SuperCollider/Extensions) and don't copy",
     "lattice": "the script uses norns' lattice library from norns 230105 on, expecting methods (reset_phase) that norns' lattice never got; its own lib/lattice.lua has them. patch: always include its own",
     "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */",
+    "sc_rate": "a SynthDef gives Clip, Fold, Wrap, InRange or Schmidt at audio rate (.ar) a control-rate or constant first input, which SuperCollider 3.14 rejects (\"first input is not audio rate\", the SynthDef isn't built). patch: .kr where the result is a control, K2A.ar around the input where it must be audio",
 }
 NB_USE = re.compile(r"""(?:include|require)\s*\(?\s*["']nb/lib/nb["']""")
 JACK_PLAIN = re.compile(r"""(?<![A-Za-z0-9_-])(crone|softcut):(output|input)_[0-9]""")

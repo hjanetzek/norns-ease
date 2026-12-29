@@ -1,0 +1,17 @@
+splnkr: SplnkrSynth clipped Tartini's control-rate frequency with Clip.ar, which SuperCollider 3.14
+rejects (Clip at audio rate needs an audio-rate first input): Clip.kr, the value only goes to SendReply.kr.
+norns-community-recipes.py: the manifest's fix sc_rate.
+
+diff --git a/lib/Engine_Splnkr.sc b/lib/Engine_Splnkr.sc
+index 921d246..8a8ba49 100755
+--- a/lib/Engine_Splnkr.sc
++++ b/lib/Engine_Splnkr.sc
+@@ -134,7 +134,7 @@ Engine_Splnkr : CroneEngine {
+ 
+       # freq, hasFreq = Tartini.kr(wet);
+ 
+-      freq = Clip.ar(freq, 0.midicps, 127.midicps);
++      freq = Clip.kr(freq, 0.midicps, 127.midicps);
+ 
+       // outputArray to send to polls
+       SendReply.kr(Impulse.kr(10), '/triggerAmpPoll', detectAmp);
