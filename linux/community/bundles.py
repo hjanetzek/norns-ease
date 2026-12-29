@@ -271,7 +271,9 @@ def main():
         bundles[kind].append(entry)
     for k in bundles:
         bundles[k].sort(key=lambda e: e["folder"].lower())
-    out = {"catalog": a.catalog, "fixes": FIXES, "scripts": bundles["scripts"], "mods": bundles["mods"],
+    # the SPDX ids a bundle's entries may carry, in the order a package's license field lists them
+    licenses = [SPDX[k] for k in ("MIT", "GPL-3.0", "GPL-2.0", "Apache-2.0", "Unlicense", "CC0-1.0")]
+    out = {"catalog": a.catalog, "licenses": licenses, "fixes": FIXES, "scripts": bundles["scripts"], "mods": bundles["mods"],
            "left_out": sorted(left_out, key=lambda e: e["folder"].lower())}
     json.dump(out, open(a.output, "w"), indent=1)
     print("%s: %d scripts, %d mods; %d MIT/GPL projects left out" % (a.output, len(out["scripts"]), len(out["mods"]), len(left_out)))

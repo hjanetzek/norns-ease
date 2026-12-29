@@ -1,5 +1,13 @@
 {
  "catalog": "/tmp/claude-norns-community/community.json",
+ "licenses": [
+  "MIT",
+  "GPL-3.0-or-later",
+  "GPL-2.0-or-later",
+  "Apache-2.0",
+  "Unlicense",
+  "CC0-1.0"
+ ],
  "fixes": {
   "port_10111": "the engine answers matron at port 10111: only norns 0 with several norns (zynthian). patch: 10111 + (10 * context.instance.index) when context.respondsTo(\\instance)",
   "osc_no_slash": "the engine sends OSC to matron with a path without '/': liblo >= 0.32 drops it (error 9908). patch: add the '/', and in the script's osc.event where it compares the path exactly",
@@ -735,7 +743,7 @@
   {
    "folder": "kolor",
    "url": "https://github.com/schollz/kolor",
-   "commit": "b46f170c9dbd20a1487c257bea5a50ab57a6ef7b",
+   "commit": "2de676d88a823ae4a63d80a011ba3a15e15478e6",
    "license": "MIT",
    "license_files": [
     "LICENSE"
