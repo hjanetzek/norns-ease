@@ -1337,6 +1337,7 @@
     "plugin_copy"
    ],
    "patches": [
+    "patches/schicksalslied/01-sc_bus0.patch",
     "patches/schicksalslied/02-plugin_copy.patch"
    ]
   },

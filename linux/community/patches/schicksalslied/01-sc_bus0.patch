@@ -1,0 +1,96 @@
+schicksalslied: the six voices write to the engine's output bus (context.out_b) instead of bus 0:
+their SynthDefs get an \out control, each Synth gets \out and goes into the engine's group (context.xg).
+
+norns-community-recipes.py: the manifest's fix sc_bus0.
+
+diff --git a/lib/Engine_LiedMotor.sc b/lib/Engine_LiedMotor.sc
+--- a/lib/Engine_LiedMotor.sc
++++ b/lib/Engine_LiedMotor.sc
+@@ -26,7 +26,7 @@
+ 	var sinsin_signal = Pan2.ar((SinOsc.ar(sinsin_carfreq + (sinsin_index*sinsin_modfreq*SinOsc.ar(sinsin_modfreq)), sinsin_phase, sinsin_amp)*sinsin_env),sinsin_pan);
+ 
+     Out.ar(
+-        0,
++        \out.kr(0),
+         sinsin_signal;
+     )
+ }).add;
+@@ -47,7 +47,7 @@
+ 				var trisin_signal = Pan2.ar((LFTri.ar(trisin_carfreq + (trisin_index*trisin_modfreq*SinOsc.ar(trisin_modfreq)), trisin_phase, trisin_amp)*trisin_env), trisin_pan);
+ 
+     Out.ar(
+-        0,
++        \out.kr(0),
+         trisin_signal;
+     )
+ }).add;
+@@ -63,7 +63,7 @@
+ 	var ringer_signal = Pan2.ar((Ringz.ar(Impulse.ar(0), ringer_freq, ringer_index, ringer_amp)*ringer_env),ringer_pan);
+ 
+     Out.ar(
+-        0,
++        \out.kr(0),
+         ringer_signal;
+     )
+ }).add;
+@@ -87,7 +87,7 @@
+ 	var tritri_signal = Pan2.ar((SineShaper.ar(FormantTriPTR.ar(tritri_carfreq + (tritri_index*tritri_modfreq*FormantTriPTR.ar(tritri_modfreq, tritri_modfreq, tritri_modwidth, tritri_modphase)), tritri_carfreq, tritri_width, tritri_phase, 0.0),1,Pulse.ar(tritri_carfreq))*tritri_env),tritri_pan);
+ 
+     Out.ar(
+-        0,
++        \out.kr(0),
+         tritri_signal;
+     )
+ }).add;
+@@ -103,7 +103,7 @@
+ 	var karplu_signal = Pan2.ar((Pluck.ar(WhiteNoise.ar(0.1), Impulse.kr(0), karplu_freq.reciprocal, karplu_freq.reciprocal, karplu_index, karplu_coef)*karplu_env),karplu_pan);
+ 
+     Out.ar(
+-        0,
++        \out.kr(0),
+         karplu_signal;
+     )
+ }).add;
+@@ -118,7 +118,7 @@
+ 	var resonz_signal = Pan2.ar((Resonz.ar(Impulse.ar(0), resonz_freq, resonz_index, resonz_amp)*resonz_env),resonz_pan);
+ 
+     Out.ar(
+-        0,
++        \out.kr(0),
+         resonz_signal;
+     )
+ }).add;
+@@ -171,27 +171,27 @@
+ 		});
+ 
+ 		this.addCommand("sinsinhz", "f", { arg msg;
+-			firstvoice = Synth.new("sinsin", [\sinsin_carfreq, msg[1]] ++ params.getPairs)
++			firstvoice = Synth.new("sinsin", [\sinsin_carfreq, msg[1], \out, context.out_b.index] ++ params.getPairs, context.xg)
+ 		});
+ 
+ 		this.addCommand("trisinhz", "f", { arg msg;
+-			secondvoice = Synth.new("trisin", [\trisin_carfreq, msg[1]] ++ params.getPairs)
++			secondvoice = Synth.new("trisin", [\trisin_carfreq, msg[1], \out, context.out_b.index] ++ params.getPairs, context.xg)
+ 		});
+ 
+ 		this.addCommand("ringerhz", "f", { arg msg;
+-			thirdvoice = Synth.new("ringer", [\ringer_freq, msg[1]] ++ params.getPairs)
++			thirdvoice = Synth.new("ringer", [\ringer_freq, msg[1], \out, context.out_b.index] ++ params.getPairs, context.xg)
+ 		});
+ 
+ 		this.addCommand("tritrihz", "f", { arg msg;
+-			fourthvoice = Synth.new("tritri", [\tritri_carfreq, msg[1]] ++ params.getPairs)
++			fourthvoice = Synth.new("tritri", [\tritri_carfreq, msg[1], \out, context.out_b.index] ++ params.getPairs, context.xg)
+ 		});
+ 
+ 		this.addCommand("karpluhz", "f", { arg msg;
+-			fifthvoice = Synth.new("karplu", [\karplu_freq, msg[1]] ++ params.getPairs)
++			fifthvoice = Synth.new("karplu", [\karplu_freq, msg[1], \out, context.out_b.index] ++ params.getPairs, context.xg)
+ 		});
+ 
+ 		this.addCommand("resonzhz", "f", { arg msg;
+-			sixthvoice = Synth.new("resonz", [\resonz_freq, msg[1]] ++ params.getPairs)
++			sixthvoice = Synth.new("resonz", [\resonz_freq, msg[1], \out, context.out_b.index] ++ params.getPairs, context.xg)
+ 		});
+ 	}
+ }
