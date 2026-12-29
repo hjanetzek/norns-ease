@@ -33,6 +33,7 @@
   "sc_bus0": "the engine writes or reads bus 0 directly (Out.ar(0, ...), In.ar(0, ...)): with several norns on one SuperCollider server that is norns 0's output, so its sound lands in norns 0 whichever norns runs it. patch: context.out_b (an `out` argument set to context.out_b.index); goes away with a server per norns",
   "sc_server_group": "the engine places synths on the whole server (Synth.head/tail(server, ...)) instead of its norns' group context.xg: with a shared server it runs before / after the other norns' engines (a final stage at the server's tail processes their sound). patch: context.xg; goes away with a server per norns",
   "sc_home_we": "the engine opens files at /home/we/... in SuperCollider (samples): the virtual /home/we exists only in norns' Lua. patch: the real path, e.g. from Platform.userHomeDir or an argument the Lua side passes",
+  "plugin_copy": "at its first start the script copies a SuperCollider plugin it ships (32-bit ARM) into ~/.local/share/SuperCollider/Extensions and asks for a restart; the plugin comes as a package (supercollider-ptr-plugins). patch: accept the system's plugin (/usr/share/SuperCollider/Extensions) and don't copy",
   "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */"
  },
  "projects": [
@@ -296,7 +297,7 @@
     "sampler",
     "drum"
    ],
-   "commit": "5f75f5ef65fb0b58e7856ae80a3b21bce6777d8f",
+   "commit": "e7f278f31b033d2dbecafe64d9cee828b2fcd3fe",
    "license": "MIT",
    "kind": "script",
    "fixes": [
@@ -544,11 +545,9 @@
     "utility"
    ],
    "commit": "8fecaed28a75346ce7049b8f2c77c696eca26e51",
-   "license": "other",
+   "license": "CC0-1.0",
    "kind": "script",
-   "not_bundled": [
-    "license: other"
-   ],
+   "bundle": "norns-community-scripts",
    "needs": {}
   },
   {
@@ -936,9 +935,9 @@
    "commit": "e94dca0217429177fff3b9959f0f304578df26a2",
    "license": "MIT",
    "kind": "script",
-   "not_bundled": [
-    "binary ignore/PulsePTR_scsynth.so",
-    "binary ignore/TrianglePTR_scsynth.so"
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "plugin_copy"
    ],
    "needs": {
     "packages": [
@@ -2494,9 +2493,9 @@
    "commit": "2882d4e2fbabe4a02a7d2df34ef4d3d0fe3ee262",
    "license": "GPL-3.0-or-later",
    "kind": "script",
-   "not_bundled": [
-    "binary lib/ignore/FormantTriPTR_scsynth.so",
-    "binary lib/ignore/PulsePTR_scsynth.so"
+   "bundle": "norns-community-scripts",
+   "fixes": [
+    "plugin_copy"
    ],
    "needs": {
     "packages": [
@@ -3484,11 +3483,9 @@
     "drum"
    ],
    "commit": "e9d807a0a2f501d2dd62f920b615a77fa1ce309b",
-   "license": "other",
+   "license": "CC0-1.0",
    "kind": "script",
-   "not_bundled": [
-    "license: other"
-   ],
+   "bundle": "norns-community-scripts",
    "fixes": [
     "sc_bus0"
    ],
@@ -4599,11 +4596,9 @@
     "generative"
    ],
    "commit": "d469280a4315a6224d17d2e7e0136b304b239caa",
-   "license": "other",
+   "license": "Unlicense",
    "kind": "script",
-   "not_bundled": [
-    "license: other"
-   ],
+   "bundle": "norns-community-scripts",
    "needs": {}
   },
   {
@@ -6233,11 +6228,9 @@
     "mod"
    ],
    "commit": "ee8eff72bea95e8c1188a6596d9264cb81a91053",
-   "license": "other",
+   "license": "CC0-1.0",
    "kind": "mod",
-   "not_bundled": [
-    "license: other"
-   ],
+   "bundle": "norns-community-mods",
    "needs": {}
   },
   {
@@ -6585,11 +6578,9 @@
     "mod"
    ],
    "commit": "dd1c6b599aa96b5b3d3a5869382e84017d7db600",
-   "license": "other",
+   "license": "CC0-1.0",
    "kind": "mod",
-   "not_bundled": [
-    "license: other"
-   ],
+   "bundle": "norns-community-mods",
    "needs": {}
   },
   {
@@ -7458,10 +7449,12 @@
    "bundle": "norns-community-scripts",
    "needs": {
     "projects": [
-     "midigrid"
+     "midigrid",
+     "molly_the_poly"
     ],
     "optional": [
-     "mx.samples"
+     "mx.samples",
+     "thebangs"
     ],
     "hardware": [
      "Just Friends",
@@ -8112,11 +8105,10 @@
    "commit": "fe974108fb1a8d2fd5b6c94709ef7b3e72a13af3",
    "license": "MIT",
    "kind": "script",
-   "not_bundled": [
-    "binary ignore/FormantTriPTR_scsynth.so"
-   ],
+   "bundle": "norns-community-scripts",
    "fixes": [
-    "sc_bus0"
+    "sc_bus0",
+    "plugin_copy"
    ],
    "needs": {
     "packages": [
@@ -8386,7 +8378,13 @@
    "license": "MIT",
    "kind": "script",
    "bundle": "norns-community-scripts",
+   "fixes": [
+    "plugin_copy"
+   ],
    "needs": {
+    "projects": [
+     "schicksalslied"
+    ],
     "hardware": [
      "Just Friends",
      "W/",
@@ -9213,11 +9211,9 @@
     "synth"
    ],
    "commit": "d027e9f30598e7541b2e78c2891e1a5219c0b8b5",
-   "license": "other",
+   "license": "Unlicense",
    "kind": "script",
-   "not_bundled": [
-    "license: other"
-   ],
+   "bundle": "norns-community-scripts",
    "fixes": [
     "sc_bus0"
    ],

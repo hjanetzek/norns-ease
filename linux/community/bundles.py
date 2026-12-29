@@ -5,7 +5,7 @@
 
 CLONES: a folder with shallow clones (with submodules) of the norns community catalog
 (monome/norns-community community.json, folders named by project) and of EXTRA_MODS below.
-A project goes into a bundle when it is MIT, GPL or Apache-2.0 licensed (a LICENSE/COPYING file at its top),
+A project goes into a bundle when it is MIT, GPL, Apache-2.0 or public domain (Unlicense, CC0) licensed (a LICENSE/COPYING file at its top),
 needs nothing built (no plugin code of its own, no prebuilt binaries but the ARM lib/cjson.so many
 ship, which norns has built in) and carries nothing unlicensed (the nb library, submodules without
 a license). The recipes (EASE's arch-builds and nura-builds) clone each at its commit, drop the
@@ -115,8 +115,9 @@ def find_fixes(d):
             fixes.append("jack_names")
     return fixes
 LICENSE_FILE = re.compile(r"^(licen[cs]e|copying)(\.(md|txt|rst))?$|^licen[cs]e[-_.]", re.I)
-WANTED = {"MIT", "GPL-3.0", "GPL-2.0", "Apache-2.0"}
-SPDX = {"MIT": "MIT", "GPL-3.0": "GPL-3.0-or-later", "GPL-2.0": "GPL-2.0-or-later", "Apache-2.0": "Apache-2.0"}
+WANTED = {"MIT", "GPL-3.0", "GPL-2.0", "Apache-2.0", "Unlicense", "CC0-1.0"}
+SPDX = {"MIT": "MIT", "GPL-3.0": "GPL-3.0-or-later", "GPL-2.0": "GPL-2.0-or-later", "Apache-2.0": "Apache-2.0",
+        "Unlicense": "Unlicense", "CC0-1.0": "CC0-1.0"}
 
 
 def classify(text):
@@ -132,6 +133,10 @@ def classify(text):
         return "MIT"
     if "apache license" in head and "version 2.0" in head:
         return "Apache-2.0"
+    if "this is free and unencumbered software released into the public domain" in t:
+        return "Unlicense"
+    if "cc0" in t or "creative commons zero" in t:
+        return "CC0-1.0"
     return "other"
 
 

@@ -143,6 +143,16 @@
    ]
   },
   {
+   "folder": "automs70",
+   "url": "https://github.com/pangrus/automs70",
+   "commit": "8fecaed28a75346ce7049b8f2c77c696eca26e51",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "automate MS-70 CDR parameters"
+  },
+  {
    "folder": "awake-ashsynth",
    "url": "https://github.com/nunosmash/awake-ashsynth",
    "commit": "3149ede10d4096b7be90d9f2134219fff3a39bba",
@@ -637,6 +647,19 @@
    "description": "generative dual-voice MIDI sequencer with Euclidean rhythms and Turing Machine melodies"
   },
   {
+   "folder": "hachi",
+   "url": "https://github.com/pangrus/hachi",
+   "commit": "e9d807a0a2f501d2dd62f920b615a77fa1ce309b",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "euclidean drum machine emulating the TR-808 sound",
+   "fixes": [
+    "sc_bus0"
+   ]
+  },
+  {
    "folder": "haven",
    "url": "https://github.com/tai-studio/haven",
    "commit": "f8d859f3bb19f60f78dfe2adbbdae1cc5bd5f177",
@@ -840,6 +863,16 @@
     "patches/lorenzos-drums/03-sc_home_we.patch",
     "patches/lorenzos-drums/04-sc_server_group.patch"
    ]
+  },
+  {
+   "folder": "luck",
+   "url": "https://github.com/isabelgk/luck",
+   "commit": "d469280a4315a6224d17d2e7e0136b304b239caa",
+   "license": "Unlicense",
+   "license_files": [
+    "LICENSE.md"
+   ],
+   "description": "probabilistic sequencer"
   },
   {
    "folder": "magnetar",
@@ -1192,6 +1225,24 @@
    ]
   },
   {
+   "folder": "plonky",
+   "url": "https://github.com/schollz/plonky",
+   "commit": "2a7234f4c98c3959bb933e5a86da941fd4816f99",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "string-like keyboard and sequencer",
+   "strip": [
+    "lib/cjson.so"
+   ],
+   "engines_from": [
+    "molly_the_poly",
+    "mx.samples",
+    "thebangs"
+   ]
+  },
+  {
    "folder": "ppm_norns",
    "url": "https://github.com/loudnumbers/ppm_norns",
    "commit": "36bf522e366a23487829e321c1ad67131ae240ee",
@@ -1504,6 +1555,19 @@
    ]
   },
   {
+   "folder": "thebangs",
+   "url": "https://github.com/catfact/thebangs.git",
+   "commit": "d027e9f30598e7541b2e78c2891e1a5219c0b8b5",
+   "license": "Unlicense",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "one-shot synthesis engine",
+   "fixes": [
+    "sc_bus0"
+   ]
+  },
+  {
    "folder": "Tidbit",
    "url": "https://github.com/markijzerman/tidbit",
    "commit": "3647720a8f46a7e5c353fabaa4020766ab737c9f",
@@ -1771,6 +1835,26 @@
    "description": ""
   },
   {
+   "folder": "nice-tapes",
+   "url": "https://github.com/MentalSandal/nice-tapes",
+   "commit": "ee8eff72bea95e8c1188a6596d9264cb81a91053",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a norns mod for customised tape names"
+  },
+  {
+   "folder": "oblique",
+   "url": "https://github.com/stvnrlly/oblique",
+   "commit": "dd1c6b599aa96b5b3d3a5869382e84017d7db600",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a mod to insert oblique strategies into the params menu"
+  },
+  {
    "folder": "passthrough",
    "url": "https://github.com/nattog/passthrough",
    "commit": "3ddfdcd852cca9c562e88f7028f4c95392d27248",
@@ -1907,13 +1991,6 @@
    "kind": "scripts",
    "why": [
     "embeds nb (no license)"
-   ]
-  },
-  {
-   "folder": "plonky",
-   "kind": "scripts",
-   "why": [
-    "needs the engine of a project that isn't bundled: Thebangs (thebangs)"
    ]
   },
   {
