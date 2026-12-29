@@ -109,13 +109,15 @@ Poll.register = function(data, count)
   Poll.poll_names = {}
   local props
   for i=1,count do
-    props = {
-      id = data[i][1],
-      name = data[i][2]
-    }
-    -- print(props.id, props.name)
-    Poll.poll_names[props.id] = props.name
-    Poll.polls[props.name] = Poll.new(props)
+    -- an entry an overlapping report left out (two engine loads in quick succession): skipped
+    if data[i] ~= nil and data[i][1] ~= nil and data[i][2] ~= nil then
+      props = {
+        id = data[i][1],
+        name = data[i][2]
+      }
+      Poll.poll_names[props.id] = props.name
+      Poll.polls[props.name] = Poll.new(props)
+    end
   end
 end
 

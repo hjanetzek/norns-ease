@@ -295,29 +295,24 @@ void o_clear_engine_names(void) {
 }
 
 void o_clear_commands(void) {
+    // every entry (see o_clear_polls)
     o_lock_descriptors();
-    for (int i = 0; i < num_commands; i++) {
-        if ((commands[i].name != NULL) && (commands[i].format != NULL)) {
-            free(commands[i].name);
-            free(commands[i].format);
-            commands[i].name = NULL;
-            commands[i].format = NULL;
-        } else {
-            fprintf(stderr, "o_clear_commands: encountered unexpected null entry\n");
-        }
+    for (int i = 0; i < MAX_NUM_DESC; i++) {
+        free(commands[i].name);
+        free(commands[i].format);
+        commands[i].name = NULL;
+        commands[i].format = NULL;
     }
     o_unlock_descriptors();
 }
 
 void o_clear_polls(void) {
+    // every entry, not only the old count's: a report that came in while another was arriving
+    // (two engine loads in quick succession) can have left entries past it
     o_lock_descriptors();
-    for (int i = 0; i < num_polls; i++) {
-        if ((polls[i].name != NULL)) {
-            free(polls[i].name);
-            polls[i].name = NULL;
-        } else {
-            fprintf(stderr, "o_clear_polls: encountered unexpected null entry\n");
-        }
+    for (int i = 0; i < MAX_NUM_DESC; i++) {
+        free(polls[i].name);
+        polls[i].name = NULL;
     }
     o_unlock_descriptors();
 }
@@ -343,11 +338,17 @@ void o_set_engine_name(int idx, const char *name) {
 // set a given entry in command list
 void o_set_command(int idx, const char *name, const char *format) {
     size_t name_len, format_len;
+    if (idx < 0 || idx >= MAX_NUM_DESC) {
+        fprintf(stderr, "command report: index %d out of range\n", idx);
+        return;
+    }
     o_lock_descriptors();
-    if ((commands[idx].name != NULL) || (commands[idx].format != NULL)) {
-        fprintf(stderr, "refusing to allocate command name %d; already exists",
-                idx);
-    } else {
+    // an entry of an overlapping report: the newer one wins
+    free(commands[idx].name);
+    free(commands[idx].format);
+    commands[idx].name = NULL;
+    commands[idx].format = NULL;
+    {
         name_len = strlen(name);
         format_len = strlen(format);
         commands[idx].name = (char *)malloc(name_len + 1);
@@ -366,10 +367,15 @@ void o_set_command(int idx, const char *name, const char *format) {
 // set a given entry in polls list
 void o_set_poll(int idx, const char *name, poll_type_t type) {
     size_t name_len;
+    if (idx < 0 || idx >= MAX_NUM_DESC) {
+        fprintf(stderr, "poll report: index %d out of range\n", idx);
+        return;
+    }
     o_lock_descriptors();
-    if (polls[idx].name != NULL) {
-        fprintf(stderr, "refusing to allocate poll name %d; already exists", idx);
-    } else {
+    // an entry of an overlapping report: the newer one wins
+    free(polls[idx].name);
+    polls[idx].name = NULL;
+    {
         name_len = strlen(name);
         polls[idx].name = (char *)malloc(name_len + 1);
         if ((polls[idx].name == NULL)) {

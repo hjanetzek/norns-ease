@@ -47,9 +47,12 @@ Engine.register_commands = function(data, count)
 -- Engine.numCommands = count;
   Engine.commands = {}
   for i=1,count do
-    name = data[i][1]
-    fmt = data[i][2]
-    Engine.add_command(i, name, fmt)
+    -- an entry an overlapping report left out: skipped (i stays the command's index)
+    if data[i] ~= nil and data[i][1] ~= nil and data[i][2] ~= nil then
+      name = data[i][1]
+      fmt = data[i][2]
+      Engine.add_command(i, name, fmt)
+    end
   end
 end
 
