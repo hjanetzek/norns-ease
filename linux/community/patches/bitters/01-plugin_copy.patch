@@ -1,0 +1,39 @@
+bitters: PulsePTR and TrianglePTR count as installed when the system has them too
+(/usr/share/SuperCollider/Extensions, the supercollider-ptr-plugins package): then the engine loads
+and init neither copies the bundled ARM plugins nor asks for a restart.
+
+norns-community-recipes.py: the manifest's fix plugin_copy.
+
+--- a/bitters.lua
++++ b/bitters.lua
+@@ -13,14 +13,19 @@
+ Graph = require("graph")
+ 
+ local extensions = "/home/we/.local/share/SuperCollider/Extensions"
+-engine.name = util.file_exists(extensions .. "/PulsePTR/PulsePTR.sc") and util.file_exists(extensions .. "/TrianglePTR/TrianglePTR.sc") and "Bitters" or nil
++local system_extensions = "/usr/share/SuperCollider/Extensions"
++local function plugin_installed(name)
++    return util.file_exists(extensions .. "/" .. name .. "/" .. name .. ".sc")
++        or util.file_exists(system_extensions .. "/" .. name .. "/" .. name .. ".sc")
++end
++engine.name = plugin_installed("PulsePTR") and plugin_installed("TrianglePTR") and "Bitters" or nil
+ 
+ function init()
+     Needs_Restart = false
+     local triangle_ptr_files = {"TrianglePTR.sc", "TrianglePTR_scsynth.so"}
+     local pulse_ptr_files = {"PulsePTR.sc", "PulsePTR_scsynth.so"}
+     for _,file in pairs(triangle_ptr_files) do
+-        if not util.file_exists(extensions .. "/TrianglePTR/" .. file) then
++        if not plugin_installed("TrianglePTR") and not util.file_exists(extensions .. "/TrianglePTR/" .. file) then
+             util.os_capture("mkdir " .. extensions .. "/TrianglePTR")
+             util.os_capture("cp " .. norns.state.path .. "/ignore/" .. file .. " " .. extensions .. "/TrianglePTR/" .. file)
+             print("installed " .. file)
+@@ -28,7 +33,7 @@
+         end
+     end
+     for _,file in pairs(pulse_ptr_files) do
+-        if not util.file_exists(extensions .. "/PulsePTR/" .. file) then
++        if not plugin_installed("PulsePTR") and not util.file_exists(extensions .. "/PulsePTR/" .. file) then
+             util.os_capture("mkdir " .. extensions .. "/PulsePTR")
+             util.os_capture("cp " .. norns.state.path .. "/ignore/" .. file .. " " .. extensions .. "/PulsePTR/" .. file)
+             print("installed " .. file)

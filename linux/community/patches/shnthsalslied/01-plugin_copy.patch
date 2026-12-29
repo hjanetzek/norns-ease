@@ -1,0 +1,40 @@
+shnthsalslied: FormantTriPTR counts as installed in the user's or the system's extensions
+(/usr/share/SuperCollider/Extensions, the supercollider-ptr-plugins package); the copy goes, its
+source ignore/ isn't in this repository (it is schicksalslied's): without the plugin it only asks for a restart.
+
+norns-community-recipes.py: the manifest's fix plugin_copy.
+
+--- a/shnthsalslied.lua
++++ b/shnthsalslied.lua
+@@ -13,7 +13,12 @@
+ ---use grid to recall history
+ 
+ local extensions = "/home/we/.local/share/SuperCollider/Extensions"
+-engine.name = util.file_exists(extensions .. "/FormantTriPTR/FormantTriPTR.sc") and 'LiedMotor' or nil
++local system_extensions = "/usr/share/SuperCollider/Extensions"
++local function plugin_installed(name)
++  return util.file_exists(extensions .. "/" .. name .. "/" .. name .. ".sc")
++    or util.file_exists(system_extensions .. "/" .. name .. "/" .. name .. ".sc")
++end
++engine.name = plugin_installed("FormantTriPTR") and 'LiedMotor' or nil
+ UI = require "ui"
+ LiedMotor = include('lib/LiedMotor_engine')
+ MusicUtil = require "musicutil"
+@@ -336,16 +341,7 @@
+ end
+ 
+ function init()
+-  needs_restart = false
+-  local formanttri_files = {"FormantTriPTR.sc", "FormantTriPTR_scsynth.so"}
+-  for _,file in pairs(formanttri_files) do
+-    if not util.file_exists(extensions .. "/FormantTriPTR/" .. file) then
+-      util.os_capture("mkdir " .. extensions .. "/FormantTriPTR")
+-      util.os_capture("cp " .. norns.state.path .. "/ignore/" .. file .. " " .. extensions .. "/FormantTriPTR/" .. file)
+-      print("installed " .. file)
+-      needs_restart = true
+-    end
+-  end
++  needs_restart = not plugin_installed("FormantTriPTR")
+   restart_message = UI.Message.new{"please restart norns"}
+   if needs_restart then redraw() return end
+   LiedMotor.add_params() -- adds params via the `.add params()` function defined in LiedMotor_engine.lua

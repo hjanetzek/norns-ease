@@ -1,0 +1,31 @@
+schicksalslied: FormantTriPTR counts as installed when the system has it too
+(/usr/share/SuperCollider/Extensions, the supercollider-ptr-plugins package): then the engine loads
+and init neither copies the bundled ARM plugin nor asks for a restart; the copy stays for neither.
+
+norns-community-recipes.py: the manifest's fix plugin_copy.
+
+--- a/schicksalslied.lua
++++ b/schicksalslied.lua
+@@ -14,7 +14,12 @@
+ ---version 1.0.9
+ 
+ local extensions = '/home/we/.local/share/SuperCollider/Extensions'
+-engine.name = util.file_exists(extensions .. '/FormantTriPTR/FormantTriPTR.sc') and 'LiedMotor' or nil
++local system_extensions = '/usr/share/SuperCollider/Extensions'
++local function plugin_installed(name)
++  return util.file_exists(extensions .. '/' .. name .. '/' .. name .. '.sc')
++    or util.file_exists(system_extensions .. '/' .. name .. '/' .. name .. '.sc')
++end
++engine.name = plugin_installed('FormantTriPTR') and 'LiedMotor' or nil
+ UI = require "ui"
+ LiedMotor = include 'lib/LiedMotor_engine'
+ MusicUtil = require 'musicutil'
+@@ -557,7 +562,7 @@
+   Needs_Restart = false
+   local formanttri_files = {"FormantTriPTR.sc", "FormantTriPTR_scsynth.so"}
+   for _, file in pairs(formanttri_files) do
+-    if util.file_exists(extensions .. "/FormantTriPTR/" .. file) then goto continue end
++    if plugin_installed("FormantTriPTR") or util.file_exists(extensions .. "/FormantTriPTR/" .. file) then goto continue end
+     util.os_capture("mkdir " .. extensions .. "/FormantTriPTR")
+     util.os_capture("cp " .. norns.state.path .. "/ignore/" .. file .. " " .. extensions .. "/FormantTriPTR/" .. file)
+     print("installed " .. file)

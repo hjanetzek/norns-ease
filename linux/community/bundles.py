@@ -36,7 +36,10 @@ EXCLUDE = {
     "taweeet": "installs nornsLib into dust/code; its hooks stay and break the scripts loaded after it",
 }
 ENGINE_DEF = re.compile(r"^\s*Engine_([A-Za-z0-9_]+)\s*:\s*CroneEngine", re.M)
-ENGINE_USE = re.compile(r"""engine\.name\s*=\s*["']([A-Za-z0-9_]+)["']""")
+ENGINE_USE = re.compile(r"""engine\.name\s*=[^\n]*?["']([A-Za-z0-9_]+)["']""")  # also "= cond and 'X' or nil"
+# prebuilt SuperCollider plugins a system package provides (supercollider-ptr-plugins): stripped,
+# not a reason to leave the project out; its copy-and-restart step gets the fix plugin_copy
+PACKAGED_PLUGIN = re.compile(r"(FormantTriPTR|PulsePTR|TrianglePTR)(_scsynth|_supernova)?\.so$")
 
 
 def engines_defined(d):
@@ -68,6 +71,10 @@ def engine_providers(clones, folders):
 # those found below (FIXES)
 OVERRIDES = {
     "lissadron": {"fixes": ["sc_open_comment"]},
+    "schicksalslied": {"fixes": ["plugin_copy"]},
+    "shnthsalslied": {"fixes": ["plugin_copy"]},
+    "faeng": {"fixes": ["plugin_copy"]},
+    "bitters": {"fixes": ["plugin_copy"]},
 }
 # what a recipe's patches fix (the "fixes" of an entry)
 FIXES = {
@@ -78,6 +85,7 @@ FIXES = {
     "sc_bus0": "the engine writes or reads bus 0 directly (Out.ar(0, ...), In.ar(0, ...)): with several norns on one SuperCollider server that is norns 0's output, so its sound lands in norns 0 whichever norns runs it. patch: context.out_b (an `out` argument set to context.out_b.index); goes away with a server per norns",
     "sc_server_group": "the engine places synths on the whole server (Synth.head/tail(server, ...)) instead of its norns' group context.xg: with a shared server it runs before / after the other norns' engines (a final stage at the server's tail processes their sound). patch: context.xg; goes away with a server per norns",
     "sc_home_we": "the engine opens files at /home/we/... in SuperCollider (samples): the virtual /home/we exists only in norns' Lua. patch: the real path, e.g. from Platform.userHomeDir or an argument the Lua side passes",
+    "plugin_copy": "at its first start the script copies a SuperCollider plugin it ships (32-bit ARM) into ~/.local/share/SuperCollider/Extensions and asks for a restart; the plugin comes as a package (supercollider-ptr-plugins). patch: accept the system's plugin (/usr/share/SuperCollider/Extensions) and don't copy",
     "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */",
 }
 NB_USE = re.compile(r"""(?:include|require)\s*\(?\s*["']nb/lib/nb["']""")
@@ -170,7 +178,7 @@ def examine(d):
         except OSError:
             continue
         if elf:
-            if os.path.basename(rel) == "cjson.so":
+            if os.path.basename(rel) == "cjson.so" or PACKAGED_PLUGIN.search(rel):
                 strip.append(rel)
             else:
                 why.append("binary " + rel)

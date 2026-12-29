@@ -8,6 +8,7 @@
   "sc_bus0": "the engine writes or reads bus 0 directly (Out.ar(0, ...), In.ar(0, ...)): with several norns on one SuperCollider server that is norns 0's output, so its sound lands in norns 0 whichever norns runs it. patch: context.out_b (an `out` argument set to context.out_b.index); goes away with a server per norns",
   "sc_server_group": "the engine places synths on the whole server (Synth.head/tail(server, ...)) instead of its norns' group context.xg: with a shared server it runs before / after the other norns' engines (a final stage at the server's tail processes their sound). patch: context.xg; goes away with a server per norns",
   "sc_home_we": "the engine opens files at /home/we/... in SuperCollider (samples): the virtual /home/we exists only in norns' Lua. patch: the real path, e.g. from Platform.userHomeDir or an argument the Lua side passes",
+  "plugin_copy": "at its first start the script copies a SuperCollider plugin it ships (32-bit ARM) into ~/.local/share/SuperCollider/Extensions and asks for a restart; the plugin comes as a package (supercollider-ptr-plugins). patch: accept the system's plugin (/usr/share/SuperCollider/Extensions) and don't copy",
   "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */"
  },
  "scripts": [
@@ -219,6 +220,26 @@
     "LICENSE"
    ],
    "description": "low-rez live coding"
+  },
+  {
+   "folder": "bitters",
+   "url": "https://github.com/ryleelyman/bitters",
+   "commit": "e94dca0217429177fff3b9959f0f304578df26a2",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "lo-fi FM capable mono/poly",
+   "strip": [
+    "ignore/PulsePTR_scsynth.so",
+    "ignore/TrianglePTR_scsynth.so"
+   ],
+   "fixes": [
+    "plugin_copy"
+   ],
+   "patches": [
+    "patches/bitters/01-plugin_copy.patch"
+   ]
   },
   {
    "folder": "bline",
@@ -453,6 +474,26 @@
    ],
    "patches": [
     "patches/eterna/01-port_10111.patch"
+   ]
+  },
+  {
+   "folder": "faeng",
+   "url": "https://github.com/ryleelyman/faeng",
+   "commit": "2882d4e2fbabe4a02a7d2df34ef4d3d0fe3ee262",
+   "license": "GPL-3.0-or-later",
+   "license_files": [
+    "License"
+   ],
+   "description": "faeng is a sequencer. inspired by kria. powered by timber.",
+   "strip": [
+    "lib/ignore/FormantTriPTR_scsynth.so",
+    "lib/ignore/PulsePTR_scsynth.so"
+   ],
+   "fixes": [
+    "plugin_copy"
+   ],
+   "patches": [
+    "patches/faeng/01-plugin_copy.patch"
    ]
   },
   {
@@ -1151,19 +1192,6 @@
    ]
   },
   {
-   "folder": "plonky",
-   "url": "https://github.com/schollz/plonky",
-   "commit": "2a7234f4c98c3959bb933e5a86da941fd4816f99",
-   "license": "MIT",
-   "license_files": [
-    "LICENSE"
-   ],
-   "description": "string-like keyboard and sequencer",
-   "strip": [
-    "lib/cjson.so"
-   ]
-  },
-  {
    "folder": "ppm_norns",
    "url": "https://github.com/loudnumbers/ppm_norns",
    "commit": "36bf522e366a23487829e321c1ad67131ae240ee",
@@ -1293,6 +1321,26 @@
    ]
   },
   {
+   "folder": "schicksalslied",
+   "url": "https://github.com/williamthazard/schicksalslied",
+   "commit": "fe974108fb1a8d2fd5b6c94709ef7b3e72a13af3",
+   "license": "MIT",
+   "license_files": [
+    "LICENSE"
+   ],
+   "description": "a poetry sequencer",
+   "strip": [
+    "ignore/FormantTriPTR_scsynth.so"
+   ],
+   "fixes": [
+    "sc_bus0",
+    "plugin_copy"
+   ],
+   "patches": [
+    "patches/schicksalslied/02-plugin_copy.patch"
+   ]
+  },
+  {
    "folder": "scholastic",
    "url": "https://github.com/adamstaff/scholastic",
    "commit": "69f2a5ff2ef7a33f917cc640132e019104ecce5e",
@@ -1330,7 +1378,16 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "fork of schicksalslied for use with shbobo shnth"
+   "description": "fork of schicksalslied for use with shbobo shnth",
+   "fixes": [
+    "plugin_copy"
+   ],
+   "patches": [
+    "patches/shnthsalslied/01-plugin_copy.patch"
+   ],
+   "engines_from": [
+    "schicksalslied"
+   ]
   },
   {
    "folder": "sines",
@@ -1748,14 +1805,6 @@
    ]
   },
   {
-   "folder": "bitters",
-   "kind": "scripts",
-   "why": [
-    "binary ignore/PulsePTR_scsynth.so",
-    "binary ignore/TrianglePTR_scsynth.so"
-   ]
-  },
-  {
    "folder": "cyrene",
    "kind": "mods",
    "why": [
@@ -1767,14 +1816,6 @@
    "kind": "scripts",
    "why": [
     "embeds nb (no license)"
-   ]
-  },
-  {
-   "folder": "faeng",
-   "kind": "scripts",
-   "why": [
-    "binary lib/ignore/FormantTriPTR_scsynth.so",
-    "binary lib/ignore/PulsePTR_scsynth.so"
    ]
   },
   {
@@ -1868,10 +1909,10 @@
    ]
   },
   {
-   "folder": "schicksalslied",
+   "folder": "plonky",
    "kind": "scripts",
    "why": [
-    "binary ignore/FormantTriPTR_scsynth.so"
+    "needs the engine of a project that isn't bundled: Thebangs (thebangs)"
    ]
   },
   {

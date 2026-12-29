@@ -1,0 +1,22 @@
+faeng: PulsePTR and FormantTriPTR count as installed when the system has them too
+(/usr/share/SuperCollider/Extensions, the supercollider-ptr-plugins package): then the Turns engine
+loads and setup neither copies the bundled ARM plugins nor asks for a restart.
+
+norns-community-recipes.py: the manifest's fix plugin_copy.
+
+--- a/lib/turns_config.lua
++++ b/lib/turns_config.lua
+@@ -5,7 +5,12 @@
+ DEFAULTS.filter = {-1, -0.5, 0, 0.5, 1}
+ 
+ local extensions = "/home/we/.local/share/SuperCollider/Extensions/"
+-Needs_Restart = not util.file_exists(extensions .. "PulsePTR/PulsePTR.sc") or not util.file_exists(extensions .. "FormantTriPTR/FormantTriPTR.sc")
++local system_extensions = "/usr/share/SuperCollider/Extensions/"
++local function plugin_installed(name)
++  return util.file_exists(extensions .. name .. "/" .. name .. ".sc")
++    or util.file_exists(system_extensions .. name .. "/" .. name .. ".sc")
++end
++Needs_Restart = not plugin_installed("PulsePTR") or not plugin_installed("FormantTriPTR")
+ 
+ local config = {
+   engine = {
