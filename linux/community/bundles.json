@@ -96,7 +96,10 @@
    "license_files": [
     "LICENSE.md"
    ],
-   "description": "check stocks and make music"
+   "description": "check stocks and make music",
+   "engines_from": [
+    "molly_the_poly"
+   ]
   },
   {
    "folder": "asterion",
@@ -110,16 +113,6 @@
    "fixes": [
     "sc_bus0"
    ]
-  },
-  {
-   "folder": "awake-ashsynth",
-   "url": "https://github.com/nunosmash/awake-ashsynth",
-   "commit": "3149ede10d4096b7be90d9f2134219fff3a39bba",
-   "license": "GPL-3.0-or-later",
-   "license_files": [
-    "LICENSE"
-   ],
-   "description": "Awake dual sequencer with AshSynth \u2014 TIE legato, glide, grid"
   },
   {
    "folder": "awed",
@@ -346,7 +339,10 @@
    "license_files": [
     "LICENSE.md"
    ],
-   "description": "midi-controlled drum kits"
+   "description": "midi-controlled drum kits",
+   "engines_from": [
+    "timber"
+   ]
   },
   {
    "folder": "duatone",
@@ -379,7 +375,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "an image sonifier"
+   "description": "an image sonifier",
+   "engines_from": [
+    "mx.synths"
+   ]
   },
   {
    "folder": "eterna",
@@ -502,6 +501,9 @@
    "description": "16 track isomorphic grid sequencer for timber and midi",
    "fixes": [
     "port_10111"
+   ],
+   "engines_from": [
+    "molly_the_poly"
    ]
   },
   {
@@ -662,7 +664,10 @@
    "license_files": [
     "LICENSE.md"
    ],
-   "description": "pattern weaving sequencer for grids"
+   "description": "pattern weaving sequencer for grids",
+   "engines_from": [
+    "molly_the_poly"
+   ]
   },
   {
    "folder": "lorenzos-drums",
@@ -721,7 +726,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "spatial sequencer with cats"
+   "description": "spatial sequencer with cats",
+   "engines_from": [
+    "mx.synths"
+   ]
   },
   {
    "folder": "midarto",
@@ -1036,7 +1044,10 @@
    "license_files": [
     "LICENSE"
    ],
-   "description": "probabilistic 4-track sequencer"
+   "description": "probabilistic 4-track sequencer",
+   "engines_from": [
+    "molly_the_poly"
+   ]
   },
   {
    "folder": "rachim",
@@ -1247,16 +1258,6 @@
    ]
   },
   {
-   "folder": "taweeet",
-   "url": "https://github.com/skibu/taweeet",
-   "commit": "2d6a81eb997dc00a2ae0db51b996cef6fa921d0e",
-   "license": "MIT",
-   "license_files": [
-    "LICENSE"
-   ],
-   "description": "Bird song, and lots of it. And pics, too."
-  },
-  {
    "folder": "Tidbit",
    "url": "https://github.com/markijzerman/tidbit",
    "commit": "3647720a8f46a7e5c353fabaa4020766ab737c9f",
@@ -1394,16 +1395,6 @@
     "LICENSE"
    ],
    "description": "mod to send MIDI notes between Norns over IP"
-  },
-  {
-   "folder": "cyrene",
-   "url": "https://github.com/21echoes/cyrene",
-   "commit": "cc99a6d5f0a7f678375e1b0ec30d2cf1c1121f81",
-   "license": "GPL-3.0-or-later",
-   "license_files": [
-    "LICENSE"
-   ],
-   "description": "a drum sequencer based on Mutable Instruments Grids"
   },
   {
    "folder": "midigrid",
@@ -1547,11 +1538,25 @@
    ]
   },
   {
+   "folder": "awake-ashsynth",
+   "kind": "scripts",
+   "why": [
+    "needs the engine of a project that isn't bundled: Ash (ashsynth)"
+   ]
+  },
+  {
    "folder": "bitters",
    "kind": "scripts",
    "why": [
     "binary ignore/PulsePTR_scsynth.so",
     "binary ignore/TrianglePTR_scsynth.so"
+   ]
+  },
+  {
+   "folder": "cyrene",
+   "kind": "mods",
+   "why": [
+    "needs the engine of a project that isn't bundled: Ack (ack)"
    ]
   },
   {
@@ -1664,6 +1669,13 @@
    "kind": "scripts",
    "why": [
     "binary ignore/FormantTriPTR_scsynth.so"
+   ]
+  },
+  {
+   "folder": "taweeet",
+   "kind": "scripts",
+   "why": [
+    "installs nornsLib into dust/code; its hooks stay and break the scripts loaded after it"
    ]
   },
   {

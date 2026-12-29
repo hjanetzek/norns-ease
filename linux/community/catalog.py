@@ -9,7 +9,8 @@ mod, nb voice), whether it is in a bundle (or why not), the fixes a patch needs,
   packages  system packages: sc3-plugins, supercollider-portedplugins, mi-ugens (from the
             SuperCollider classes its engines use), audiowaveform, aubio, sox, ffmpeg, jack_capture...
             (programs it runs)
-  projects  other catalog projects it loads from dust/code (require/include of their lib), e.g. fx
+  projects  other catalog projects it loads from dust/code (require/include of their lib, e.g. fx)
+            or whose engine it runs (engine.name = "Ash": the project defining Engine_Ash)
   optional  other projects it uses only if they are installed (guarded by util.file_exists)
   build     what it builds on the user's machine on first start (go, make)
   data      URLs it downloads (wget/curl in its Lua or shell scripts)
@@ -90,6 +91,7 @@ def main():
     known = {p[0] for p in projects}
     projects += [(r.split("/")[1], "https://github.com/" + r, {}) for r in bundles.EXTRA_MODS + ["sixolet/fx", "sixolet/nb"] if r.split("/")[1] not in known]
     folders = {p[0] for p in projects}
+    providers = bundles.engine_providers(a.clones, sorted(folders))
     out = []
     for name, url, e in projects:
         d = os.path.join(a.clones, name)
@@ -154,6 +156,9 @@ def main():
                     needs["hardware"].add(II[dev])
             if WRITE.search(t):
                 writes = True
+        for e in bundles.engines_used(d) - bundles.engines_defined(d):
+            if e in providers and providers[e] != name:
+                needs["projects"].add(providers[e])
         needs["optional"] = {m for m in needs["projects"] if m in guarded}
         needs["projects"] -= needs["optional"]
         for k, v in OVERRIDES.get(name, {}).items():

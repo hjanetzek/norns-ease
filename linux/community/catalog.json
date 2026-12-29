@@ -374,7 +374,8 @@
    ],
    "needs": {
     "projects": [
-     "ack"
+     "ack",
+     "glut"
     ],
     "hardware": [
      "Just Friends",
@@ -501,8 +502,13 @@
    "commit": "3149ede10d4096b7be90d9f2134219fff3a39bba",
    "license": "GPL-3.0-or-later",
    "kind": "script",
-   "bundle": "norns-community-scripts",
+   "not_bundled": [
+    "needs the engine of a project that isn't bundled: Ash (ashsynth)"
+   ],
    "needs": {
+    "projects": [
+     "ashsynth"
+    ],
     "hardware": [
      "Just Friends",
      "crow"
@@ -1520,7 +1526,9 @@
    "commit": "cc99a6d5f0a7f678375e1b0ec30d2cf1c1121f81",
    "license": "GPL-3.0-or-later",
    "kind": "mod",
-   "bundle": "norns-community-mods",
+   "not_bundled": [
+    "needs the engine of a project that isn't bundled: Ack (ack)"
+   ],
    "needs": {
     "projects": [
      "ack"
@@ -1773,7 +1781,11 @@
    "license": "GPL-3.0-or-later",
    "kind": "script",
    "bundle": "norns-community-scripts",
-   "needs": {}
+   "needs": {
+    "projects": [
+     "timber"
+    ]
+   }
   },
   {
    "folder": "duatone",
@@ -6367,7 +6379,11 @@
    "not_bundled": [
     "license: none"
    ],
-   "needs": {}
+   "needs": {
+    "projects": [
+     "glut"
+    ]
+   }
   },
   {
    "folder": "rebound",
@@ -7259,7 +7275,11 @@
    "not_bundled": [
     "license: none"
    ],
-   "needs": {}
+   "needs": {
+    "projects": [
+     "awake-rings"
+    ]
+   }
   },
   {
    "folder": "stwnsh",
@@ -7474,7 +7494,9 @@
    "commit": "2d6a81eb997dc00a2ae0db51b996cef6fa921d0e",
    "license": "MIT",
    "kind": "script",
-   "bundle": "norns-community-scripts",
+   "not_bundled": [
+    "installs nornsLib into dust/code; its hooks stay and break the scripts loaded after it"
+   ],
    "needs": {},
    "writes_code": true
   },
@@ -7948,7 +7970,11 @@
    "not_bundled": [
     "license: none"
    ],
-   "needs": {}
+   "needs": {
+    "projects": [
+     "glut"
+    ]
+   }
   },
   {
    "folder": "twins",
@@ -8031,7 +8057,11 @@
    "not_bundled": [
     "license: none"
    ],
-   "needs": {}
+   "needs": {
+    "projects": [
+     "glut"
+    ]
+   }
   },
   {
    "folder": "vcr",

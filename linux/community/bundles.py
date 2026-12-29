@@ -26,13 +26,43 @@ EXTRA_MODS = [
 ]
 # ours, or packaged on their own
 SKIP = {"amenbreak", "grid_labels", "portedplugins"}
-# their SuperCollider classes break sclang's class library, and with it every norns (sclang compiles
-# all of dust): found by compiling all bundled .sc files together with norns' own and the plugins'.
-# left out until fixed (with the reason)
-BREAKS_SCLANG = {
+# left out until fixed, with the reason: what breaks sclang's class library (and with it every
+# norns: sclang compiles all of dust; found by compiling all bundled .sc files together with norns'
+# own and the plugins') or other norns (found by the load test, linux/tests/scripts/load_all.py)
+EXCLUDE = {
     # its mod part (lib/mod.lua, the Fx class) is an effect for sixolet's fx mod: FxBase, no license
-    "fixed-filter-banking-crisis": "needs FxBase from sixolet's fx mod, which has no license",
+    "fixed-filter-banking-crisis": "breaks sclang: needs FxBase from sixolet's fx mod, which has no license",
+    "taweeet": "installs nornsLib into dust/code; its hooks stay and break the scripts loaded after it",
 }
+ENGINE_DEF = re.compile(r"^\s*Engine_([A-Za-z0-9_]+)\s*:\s*CroneEngine", re.M)
+ENGINE_USE = re.compile(r"""engine\.name\s*=\s*["']([A-Za-z0-9_]+)["']""")
+
+
+def engines_defined(d):
+    out = set()
+    for p in walk(d):
+        if p.endswith(".sc"):
+            out |= set(ENGINE_DEF.findall(open(p, errors="replace").read()))
+    return out
+
+
+def engines_used(d):
+    out = set()
+    for p in walk(d):
+        if p.endswith(".lua"):
+            out |= set(ENGINE_USE.findall(open(p, errors="replace").read()))
+    return out
+
+
+def engine_providers(clones, folders):
+    """engine name -> the project folder that defines it (norns' own engines aren't any project's)"""
+    prov = {}
+    for f in folders:
+        d = os.path.join(clones, f)
+        if os.path.isdir(d):
+            for e in engines_defined(d):
+                prov.setdefault(e, f)
+    return prov
 # per project: files the recipe deletes ("strip"), the bundle it goes into, fixes it needs beyond
 # those found below (FIXES)
 OVERRIDES = {
@@ -173,13 +203,15 @@ def main():
     projects += [(r.split("/")[1], "https://github.com/" + r, "") for r in EXTRA_MODS if r.split("/")[1] not in known]
     bundles = {"scripts": [], "mods": []}
     left_out = []
+    providers = engine_providers(a.clones, [p[0] for p in projects])
+    candidates = []
     for name, url, desc in projects:
         d = os.path.join(a.clones, name)
         if name in SKIP or not os.path.isdir(os.path.join(d, ".git")):
             continue
         license, why, strip = examine(d)
-        if name in BREAKS_SCLANG:
-            why = why + ["breaks sclang: " + BREAKS_SCLANG[name]]
+        if name in EXCLUDE:
+            why = why + [EXCLUDE[name]]
         over = OVERRIDES.get(name, {})
         strip = sorted(set(strip) | set(over.get("strip", [])))
         kind = over.get("kind") or ("mods" if os.path.exists(os.path.join(d, "lib", "mod.lua")) else "scripts")
@@ -194,6 +226,26 @@ def main():
             if license in WANTED:
                 left_out.append({"folder": name, "kind": kind, "why": why})
             continue
+        candidates.append((kind, entry, engines_used(d) - engines_defined(d)))
+    # engines from other projects (engine.name = "Ash" of the project ash): only with that project
+    # in a bundle; otherwise the script fails with "missing <engine>". repeated, as leaving one out
+    # can take the engine of another away
+    while True:
+        bundled = {e["folder"] for _, e, _ in candidates}
+        keep = []
+        for kind, entry, used in candidates:
+            missing = sorted("%s (%s)" % (u, providers[u]) for u in used if u in providers and providers[u] not in bundled)
+            if missing:
+                left_out.append({"folder": entry["folder"], "kind": kind,
+                                 "why": ["needs the engine of a project that isn't bundled: " + ", ".join(missing)]})
+            else:
+                if used & set(providers):
+                    entry["engines_from"] = sorted({providers[u] for u in used if u in providers})
+                keep.append((kind, entry, used))
+        if len(keep) == len(candidates):
+            break
+        candidates = keep
+    for kind, entry, _ in candidates:
         bundles[kind].append(entry)
     for k in bundles:
         bundles[k].sort(key=lambda e: e["folder"].lower())
