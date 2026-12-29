@@ -145,9 +145,24 @@ io.popen = function(cmd, mode)
   return setmetatable({f = f}, popen_proxy)
 end
 
---- require: package.path / cpath hold virtual paths (config.lua, scripts adding their lib/)
-local function search(path_list, loader)
+--- require: package.path / cpath hold virtual paths (config.lua, scripts adding their lib/).
+-- a name that is a path itself (require(_path.code .. "bline/lib/data/x")) is tried as it is,
+-- made real: on a norns matron runs in / and lua's "./?.lua" finds it; package.searchpath would
+-- also turn the dots of the real home (~/.local) into slashes
+local function search(path_list, loader, suffixes)
   return function(name)
+    if name:sub(1, 1) == '/' then
+      local real = to_real(name)
+      for _, suffix in ipairs(suffixes) do
+        local f = io.open(real .. suffix, 'r')
+        if f then
+          f:close()
+          local chunk, lerr = loader(real .. suffix, name)
+          if chunk == nil then error(lerr, 0) end
+          return chunk, real .. suffix
+        end
+      end
+    end
     local file, err = package.searchpath(name, to_real(path_list()))
     if file == nil then return '\n\t' .. err end
     local f, lerr = loader(file, name)
@@ -155,10 +170,11 @@ local function search(path_list, loader)
     return f, file
   end
 end
-package.searchers[2] = search(function() return package.path end, function(file) return load_virtual(file) end)
+package.searchers[2] = search(function() return package.path end, function(file) return load_virtual(file) end,
+  {'.lua', '/init.lua'})
 package.searchers[3] = search(function() return package.cpath end, function(file, name)
-  return package.loadlib(file, 'luaopen_' .. name:gsub('%.', '_'))
-end)
+  return package.loadlib(file, 'luaopen_' .. name:match('[^/]*$'):gsub('%.', '_'))
+end, {'.so'})
 
 -- lua-cjson is built into matron (global _json); scripts that bring a linux cjson.so
 -- get the built-in one
