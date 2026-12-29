@@ -154,6 +154,18 @@ def git(d, *args):
     return subprocess.run(["git", "-C", d] + list(args), capture_output=True, text=True).stdout.strip()
 
 
+def upstream_commit(d):
+    """The commit of the clone's upstream branch (origin/HEAD): what the recipes can download. A local
+    commit (a branch of ours checked out) isn't on GitHub, and the files examined are the working
+    tree's, so that must be the upstream commit too"""
+    up = git(d, "rev-parse", "--verify", "-q", "refs/remotes/origin/HEAD") or git(d, "rev-parse", "HEAD")
+    head = git(d, "rev-parse", "HEAD")
+    if head != up:
+        sys.stderr.write("warning: %s is checked out at %s, not its upstream %s: check it out (git checkout %s)\n"
+                         % (d, head[:8], up[:8], up[:8]))
+    return up
+
+
 def walk(d):
     for base, dirs, files in os.walk(d):
         dirs[:] = [x for x in dirs if x != ".git"]
@@ -233,7 +245,7 @@ def main():
         strip = sorted(set(strip) | set(over.get("strip", [])))
         kind = over.get("kind") or ("mods" if os.path.exists(os.path.join(d, "lib", "mod.lua")) else "scripts")
         fixes = find_fixes(d) + [f for f in over.get("fixes", []) if f not in find_fixes(d)]
-        entry = {"folder": name, "url": url, "commit": git(d, "rev-parse", "HEAD"), "license": SPDX.get(license, license),
+        entry = {"folder": name, "url": url, "commit": upstream_commit(d), "license": SPDX.get(license, license),
                  "license_files": sorted(f for f in os.listdir(d) if LICENSE_FILE.match(f)), "description": desc}
         if strip:
             entry["strip"] = strip
