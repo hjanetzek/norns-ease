@@ -12,6 +12,10 @@
 #include <array>
 #include <cmath>
 #include <sndfile.hh>
+#include <algorithm>
+#include <cstdint>
+#include <sys/mman.h>
+#include <unistd.h>
 #include <utility>
 
 #include "BufDiskWorker.h"
@@ -176,6 +180,17 @@ void BufDiskWorker::clearBuffer(BufDesc &buf, float start, float dur) {
         frB = frA + secToFrame(dur);
     }
     clamp(frB, buf.frames);
+    // the whole pages in the range go back to the kernel: they read as zeros again and take no
+    // memory until something is written there (softcut's 2 x 64 MB buffers were all resident in
+    // every norns once a script load had cleared them). the parts before and after: zeros
+    const auto page = static_cast<uintptr_t>(sysconf(_SC_PAGESIZE));
+    const auto a = reinterpret_cast<uintptr_t>(buf.data + frA), b = reinterpret_cast<uintptr_t>(buf.data + frB);
+    const uintptr_t pa = (a + page - 1) & ~(page - 1), pb = b & ~(page - 1);
+    if (pb > pa && madvise(reinterpret_cast<void *>(pa), pb - pa, MADV_DONTNEED) == 0) {
+        std::fill(buf.data + frA, reinterpret_cast<float *>(pa), 0.f);
+        std::fill(reinterpret_cast<float *>(pb), buf.data + frB, 0.f);
+        return;
+    }
     for (size_t i = frA; i < frB; ++i) {
         buf.data[i] = 0.f;
     }
