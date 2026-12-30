@@ -503,7 +503,7 @@ class NornsHost:
 	NORNS_HEADLESS=1 (headless), NORNS_MIDI=virtual and NORNS_AUTOCONNECT=0 unless env says otherwise.
 	output: where norns-run's output goes (DEVNULL; its logs are in home)"""
 
-	def __init__(self, home, max_instances=4, env=None, headless=True, program=names.PROGRAM,
+	def __init__(self, home, max_instances=16, env=None, headless=True, program=names.PROGRAM,
 	             output=subprocess.DEVNULL):
 		self.home = os.path.abspath(home)
 		self.max_instances = max(1, min(names.MAX_INSTANCES, int(max_instances)))

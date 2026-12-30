@@ -237,6 +237,24 @@ CroneInstance {
 
 	freeEngine { fork { this.freeEngineNow } }
 
+	// its norns ended (matron's /engine/kill, also sent by norns-run --instance when its norns
+	// goes, crashed or not): the engine, the polls and the audio context go; a norns that starts
+	// on this slot gets new ones (/ready)
+	stop {
+		// (not while its context is being made: that norns is starting, not ending)
+		if(starting.not, {
+			fork {
+				this.freeEngineNow;
+				polls.clear;
+				if(context.notNil, {
+					postln("crone: norns " ++ index ++ " ended, its audio context goes");
+					context.free;
+					context = nil;
+				});
+			}
+		});
+	}
+
 	// start a thread to continuously send a named report with a given interval
 	startPoll { arg idx;
 		var poll = polls.getPollFromIndex(idx);
@@ -353,6 +371,12 @@ CroneInstance {
 				}, '/report/polls', recvPort: port),
 
 				// @function /engine/free
+				// @function /engine/kill
+				// its norns ends: engine, polls and audio context go
+				'/engine/kill':OSCFunc.new({
+					this.stop;
+				}, '/engine/kill', recvPort: port),
+
 				'/engine/free':OSCFunc.new({
 					this.freeEngine;
 				}, '/engine/free', recvPort: port),

@@ -6,7 +6,7 @@
 #   norns-run          installed (cmake --install); home ${XDG_DATA_HOME:-~/.local/share}/norns
 #
 # several norns sharing one SuperCollider (zynthian's chains; README "Several norns"):
-#   norns-run --server        sclang and scsynth only, for NORNS_INSTANCES norns (4), and maiden
+#   norns-run --server        sclang and scsynth only, for NORNS_INSTANCES norns (16), and maiden
 #   norns-run --instance [N]  norns N alone (matron, crone, softcut; N or NORNS_INSTANCE), on the
 #                             running server. its ports are + 10 * N, its JACK clients crone-N...
 #   norns-run                 both: a server for one norns, and norns 0 (the window, a desktop)
@@ -21,8 +21,9 @@
 #   NORNS_INSTANCE     which norns (0): its ports, JACK names, shared memory, log
 #   NORNS_MODS         the mods this norns loads, "name1,name2" ("" none), instead of the home's
 #                      dust/data/system.mods; SYSTEM > MODS then saves to system.mods.<N>
-#   NORNS_INSTANCES    --server: how many norns it serves (4; 1 without --server). scsynth has
-#                      a stereo pair in and out for each; more means starting the server again
+#   NORNS_INSTANCES    --server: how many norns it serves (16, the most; 1 without --server).
+#                      scsynth has a stereo pair in and out for each, fixed while it runs; a slot
+#                      no norns uses costs next to nothing (its synths come with its norns)
 #   NORNS_AUDIO_LINKS  folders for scripts' samples: name=path[:name=path...], each linked as
 #                      dust/audio/<name> (a link pointing elsewhere is moved; a real folder of
 #                      that name is left alone). zynthian: capture=<my-data>/capture:...
@@ -50,7 +51,7 @@ export NORNS_INSTANCE="$INSTANCE"
 SUFFIX="-$INSTANCE"
 export NORNS_MARK_SUFFIX="$SUFFIX" # SYSTEM > RESTART and SLEEP: .norns-restart-N (system_cmd.cc)
 if [ "$MODE" = server ]; then
-    export NORNS_INSTANCES="${NORNS_INSTANCES:-4}"
+    export NORNS_INSTANCES="${NORNS_INSTANCES:-16}"
     export NORNS_STARTUP_SOUND=0 # an engine's server starts in silence
 else
     export NORNS_INSTANCES="${NORNS_INSTANCES:-1}"
@@ -253,10 +254,11 @@ start_server() {
     server=$!
     pids+=("$server")
 }
-# a norns on a shared server: let sclang free its engine when it goes (OSC /engine/free, no
-# arguments, on its port 57120 + 10 * N)
+# a norns on a shared server: let sclang free its engine and audio context when it goes, crashed
+# or not (OSC /engine/kill, no arguments, on its port 57120 + 10 * N; matron sends it too when it
+# ends cleanly)
 free_engine() {
-    printf '/engine/free\0\0\0\0,\0\0\0' >"/dev/udp/127.0.0.1/$((57120 + 10 * INSTANCE))" 2>/dev/null
+    printf '/engine/kill\0\0\0\0,\0\0\0' >"/dev/udp/127.0.0.1/$((57120 + 10 * INSTANCE))" 2>/dev/null
 }
 
 if [ "$MODE" = server ]; then

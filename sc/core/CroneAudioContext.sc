@@ -172,6 +172,14 @@ CroneAudioContext {
 		^ret;
 	}
 
+	// its norns ended: its synths and buses go (the engine has gone before; out_b is the
+	// server's output pair, not allocated)
+	free {
+		(in_s ++ amp_in_s ++ amp_out_s ++ pitch_in_s).do({ arg s; s.free });
+		[og, xg, ig].do({ arg g; g.free });
+		(in_b ++ amp_in_b ++ amp_out_b ++ pitch_in_b).do({ arg b; b.free });
+	}
+
 	initPolls {
 		postln("AudioContext: initPolls");
 		this.registerPoll(\cpu_peak, { server.peakCPU });

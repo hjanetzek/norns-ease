@@ -125,7 +125,7 @@ SYSTEM > SLEEP stops Noodles (it does not power off the PC), RESTART starts it a
 
 Several norns share one SuperCollider (sclang and scsynth): zynthian's chains, each a norns.
 
-    NORNS_INSTANCES=4 norns-run --server      # sclang + scsynth for 4 norns, maiden
+    norns-run --server                        # sclang + scsynth for 16 norns (NORNS_INSTANCES), maiden
     NORNS_INSTANCE=0 norns-run --instance     # norns 0: matron, crone, softcut (one process)
     NORNS_INSTANCE=1 norns-run --instance     # norns 1 ...
 
@@ -154,7 +154,10 @@ for norns 0 alone. Norns N:
 - shared: the norns home (scripts installed once; `system.state` is the last one's: start each
   with `NORNS_SCRIPT`), the sclang REPL (5556) and maiden (norns 0's REPL), and sclang itself: an
   engine that hangs it stops all of them, and a new engine needs the server started again.
-  `NORNS_INSTANCES` is fixed while it runs (scsynth has a stereo pair in and out for each)
+  `NORNS_INSTANCES` is fixed while it runs (scsynth has a stereo pair in and out for each). A slot
+  no norns uses costs next to nothing (measured: scsynth 0.5 % CPU with 1 slot, 0.7 % with 16): a
+  norns' synths and buses come when it starts (`/ready`) and go, with its engine, when it stops
+  (`/engine/kill`, which `norns-run --instance` also sends when its norns ends)
 
 ## What the plugin sees
 
