@@ -1,0 +1,57 @@
+bline: position and play state follow JACK transport on the host clock. On norns-ease's "host"
+clock source bline plays only while the transport rolls (asked every step: clock.host_playing, so
+also when it rolled already at load or the source changed since), and each step comes from the
+transport's beat (16ths from its start): a start, a locate or a loop lands on the right step.
+
+norns-community-recipes.py: the manifest's fix transport_sync.
+
+--- a/bline.lua
++++ b/bline.lua
+@@ -129,6 +129,11 @@
+ 
+ -- Master Step clock ---------------------
+ 
++-- norns-ease: the clock source is JACK transport ("host", norns-ease's clock.host_playing)
++function host_clock()
++	return clock.host_playing ~= nil and params:string("clock_source") == "host"
++end
++
+ function sequencer_clock()
+ 	-- Sleep while loading animation plays
+ 	clock.sleep(5)
+@@ -136,6 +141,9 @@
+     while true do
+         -- Sync clock to 1/8th note
+         clock.sync(1 / 2)
++		-- norns-ease: on the host clock (JACK transport) bline plays while the transport rolls, also
++		-- when it rolled already at load or the source changed since (the callbacks tell changes only)
++		if host_clock() then RUNNING = clock.host_playing() end
+ 		-- Send reset signal to pattern-generator if 'RESET' flag set
+ 		if (RESET == true) then
+ 			pattern_generator.resetCounters()
+@@ -149,6 +157,8 @@
+ 			pattern_generator.allNotesOff()
+ 		else
+ 			-- Else send signal to pattern-generator to execute step
++			-- norns-ease: on the host clock the steps follow the transport's position
++			if host_clock() then pattern_generator.syncToBeat(clock.get_beats()) end
+ 			pattern_generator.tick()
+ 		end
+     end
+--- a/lib/modules/mod_pattern_generator.lua
++++ b/lib/modules/mod_pattern_generator.lua
+@@ -545,6 +545,14 @@
+ -- Reset Master Counter --------------------------
+ --------------------------------------------------
+ 
++-- norns-ease: the counters at a beat of the transport (16th steps from its start), so a start,
++-- a locate or a loop lands on the step that belongs there
++function PatternGenerator.syncToBeat(beat)
++    local step = math.floor(beat * 4 + 0.5)
++    PatternGenerator.barCounter = step % 16 + 1
++    PatternGenerator.masterStepCounter = step % PatternGenerator.loopLength + 1
++end
++
+ function PatternGenerator.resetCounters()
+ 
+     PatternGenerator.barCounter = 1
