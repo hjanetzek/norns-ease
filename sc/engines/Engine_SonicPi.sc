@@ -51,7 +51,7 @@ SonicPiDefs {
 		if(loaded, { ^true });
 		files = (dir +/+ "synthdefs/*.scsyndef").pathMatch ++ (dir +/+ "synthdefs/gated/*.scsyndef").pathMatch;
 		if(files.isEmpty, {
-			postln("SonicPi: ERROR no Sonic Pi SynthDefs in " ++ dir ++ "/synthdefs (set NORNS_SONICPI)");
+			postln("SonicPi: ERROR no Sonic Pi SynthDefs in " ++ dir ++ "/synthdefs: install the package norns-sonicpi-assets (or set NORNS_SONICPI)");
 			^false
 		});
 		controls = IdentityDictionary.new;
@@ -240,11 +240,12 @@ Engine_SonicPi : CroneEngine {
 	// the assets are there and the def exists
 	check { arg name;
 		if(ready.not, {
-			postln("SonicPi: ERROR no Sonic Pi assets in " ++ dir ++ " (set NORNS_SONICPI)");
+			postln("SonicPi: ERROR no Sonic Pi assets in " ++ dir ++ ": install the package norns-sonicpi-assets (or set NORNS_SONICPI)");
 			^false
 		});
 		if(SonicPiDefs.controls[name.asSymbol].isNil, {
-			postln("SonicPi: ERROR unknown synth, sample player or FX: " ++ name);
+			postln("SonicPi: ERROR unknown synth, sample player or FX: " ++ name
+				++ if(name.beginsWith("sc808"), { " (the SC-808 drums: the package norns-sonicpi-assets-sc808)" }, { "" }));
 			^false
 		});
 		^true
