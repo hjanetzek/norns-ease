@@ -15,6 +15,7 @@
 // Sonic Pi's run mixer (basic_mixer at 0.3) and a copy of its main mixer (sonicpi_main, Limiter
 // instead of SuperSonic's SPLimiter2), into this norns' outputs. Times are in seconds (Sonic Pi at
 // 60 bpm); notes are MIDI numbers.
+// The per-norns part is SonicPiPlayer (below), which the nb_sonicpi mod (mods/nb_sonicpi) uses too.
 //
 // Commands (opts: one string "key value key value ..."):
 //   synth(name, opts)           a synth ("tb303", "prophet", "sc808_bassdrum", ...)
@@ -151,7 +152,11 @@ SonicPiDefs {
 	}
 }
 
-Engine_SonicPi : CroneEngine {
+// the per-norns part: Sonic Pi's studio for one norns (synths -> FX slots 1..4 -> run mixer ->
+// main mixer -> that norns' outputs), in one group of its own placed at target/addAction in the
+// norns' groups. Engine_SonicPi plays through one (in context.xg), the nb_sonicpi mod through
+// another (in context.og, so that it goes with the norns' audio context). new: in a routine
+SonicPiPlayer {
 	classvar numSlots = 4;
 	// sound.rb's simple_sampler_args: a sample with only these opts plays on the basic players
 	classvar simpleSampleArgs = #[\amp, \amp_slide, \amp_slide_shape, \amp_slide_curve, \pan, \pan_slide,
@@ -160,26 +165,38 @@ Engine_SonicPi : CroneEngine {
 		\hpf_slide_curve, \rate, \slide, \beat_stretch, \rpitch, \attack, \decay, \sustain, \release,
 		\attack_level, \decay_level, \sustain_level, \env_curve];
 
-	var ready = false, dir;
+	var <context, <group, <ready = false, dir, <>name;
 	var synthGroup, fxGroups, mixGroup;
 	var fxBuses, runBus, mainBus, silentBus, synthOut;
 	var mixer, main, randBuf;
 	var fxNodes, fxKill, notes, samples, waiting;
-	var currentSynth = "beep", synthDefaults, bpm = 60, verbose = false;
+	var <>currentSynth = "beep", <>synthDefaults, bpm = 60, <>verbose = false;
 
-	*new { arg context, doneCallback;
-		^super.new(context, doneCallback);
+	*new { arg context, target, addAction = \addToTail, name = "SonicPi";
+		^super.new.init(context, target, addAction, name);
 	}
 
-	alloc {
-		var server = context.server;
+	// "key value key value" -> IdentityDictionary, values as floats (true/false as 1/0)
+	*parse { arg str;
+		var words = str.asString.split($ ).reject(_.isEmpty), opts = IdentityDictionary.new;
+		words.pairsDo({ arg k, v;
+			opts[k.asSymbol] = switch(v, "true", { 1.0 }, "false", { 0.0 }, { v.asFloat });
+		});
+		^opts
+	}
+
+	init { arg argContext, target, addAction, argName;
+		var server;
+		context = argContext;
+		name = argName;
+		server = context.server;
 		dir = SonicPiDefs.dir;
 		ready = SonicPiDefs.load(server);
 
-		// synths -> FX slots 1..4 (those in use) -> run mixer -> main mixer -> the norns' outputs
-		synthGroup = Group.tail(context.xg);
-		fxGroups = Array.fill(numSlots, { Group.tail(context.xg) });
-		mixGroup = Group.tail(context.xg);
+		group = Group(target, addAction);
+		synthGroup = Group.tail(group);
+		fxGroups = Array.fill(numSlots, { Group.tail(group) });
+		mixGroup = Group.tail(group);
 		fxBuses = Array.fill(numSlots, { Bus.audio(server, 2) });
 		runBus = Bus.audio(server, 2);
 		mainBus = Bus.audio(server, 2);
@@ -199,71 +216,30 @@ Engine_SonicPi : CroneEngine {
 			mixer = Synth.tail(mixGroup, 'sonic-pi-basic_mixer', [\in_bus, runBus.index, \out_bus, mainBus.index, \amp, 0.3]);
 			main = Synth.tail(mixGroup, \sonicpi_main, [\in_bus, mainBus.index, \out_bus, context.out_b.index]);
 		});
-
-		this.addCommand("synth", "ss", { arg msg; this.playSynth(msg[1].asString, this.parse(msg[2])) });
-		this.addCommand("use_synth", "s", { arg msg;
-			var name = msg[1].asString;
-			if(this.check(name), { currentSynth = name });
-		});
-		this.addCommand("synth_defaults", "s", { arg msg; synthDefaults = this.parse(msg[1]) });
-		this.addCommand("play", "f", { arg msg; this.playSynth(currentSynth, IdentityDictionary[\note -> msg[1]]) });
-		this.addCommand("play_opts", "fs", { arg msg;
-			this.playSynth(currentSynth, this.parse(msg[2]).put(\note, msg[1]));
-		});
-		this.addCommand("sample", "ss", { arg msg; this.playSample(msg[1].asString, this.parse(msg[2])) });
-		this.addCommand("note_on", "iss", { arg msg; this.noteOn(msg[1], msg[2].asString, this.parse(msg[3])) });
-		this.addCommand("note_set", "is", { arg msg;
-			notes[msg[1]] !? { arg node; node.set(*this.resolve(node.defName.asString.replace("sonic-pi-", ""), this.parse(msg[2]), false)) };
-		});
-		this.addCommand("note_off", "i", { arg msg;
-			notes.removeAt(msg[1]) !? { arg node; node.set(\gate, 0) };
-		});
-		this.addCommand("fx", "iss", { arg msg; this.setFx(msg[1] - 1, msg[2].asString, this.parse(msg[3])) });
-		this.addCommand("fx_set", "is", { arg msg;
-			var slot = msg[1] - 1, node = fxNodes[slot];
-			if(node.notNil, {
-				node.set(*this.resolve(node.defName.asString.replace("sonic-pi-", ""), this.parse(msg[2]), false));
-				this.report("fx_set " ++ msg[1] ++ " " ++ msg[2]);
-			});
-		});
-		this.addCommand("volume", "f", { arg msg; main !? { main.set(\amp, msg[1]) } });
-		this.addCommand("drive", "f", { arg msg; main !? { main.set(\pre_amp, msg[1]) } });
-		this.addCommand("bpm", "f", { arg msg; bpm = msg[1].max(1) });
-		this.addCommand("stop", "", { arg msg; synthGroup.freeAll; notes.clear });
-		this.addCommand("verbose", "i", { arg msg; verbose = msg[1] != 0 });
-	}
-
-	// "key value key value" -> IdentityDictionary, values as floats (true/false as 1/0)
-	parse { arg str;
-		var words = str.asString.split($ ).reject(_.isEmpty), opts = IdentityDictionary.new;
-		words.pairsDo({ arg k, v;
-			opts[k.asSymbol] = switch(v, "true", { 1.0 }, "false", { 0.0 }, { v.asFloat });
-		});
-		^opts
 	}
 
 	// the assets are there and the def exists
-	check { arg name;
+	check { arg def;
 		if(ready.not, {
-			postln("SonicPi: ERROR no Sonic Pi assets in " ++ dir ++ ": install the package norns-sonicpi-assets (or set NORNS_SONICPI)");
+			postln(name ++ ": ERROR no Sonic Pi assets in " ++ dir ++ ": install the package norns-sonicpi-assets (or set NORNS_SONICPI)");
 			^false
 		});
-		if(SonicPiDefs.controls[name.asSymbol].isNil, {
-			postln("SonicPi: ERROR unknown synth, sample player or FX: " ++ name
-				++ if(name.beginsWith("sc808"), { " (the SC-808 drums: the package norns-sonicpi-assets-sc808)" }, { "" }));
+		if(SonicPiDefs.controls[def.asSymbol].isNil, {
+			postln(name ++ ": ERROR unknown synth, sample player or FX: " ++ def
+				++ if(def.beginsWith("sc808"), { " (the SC-808 drums: the package norns-sonicpi-assets-sc808)" }, { "" }));
 			^false
 		});
 		^true
 	}
 
 	report { arg str;
-		if(verbose, { postln("SonicPi[" ++ context.instance.index ++ "]: " ++ str) });
+		if(verbose, { postln(name ++ "[" ++ context.instance.index ++ "]: " ++ str) });
 	}
 
 	// what sound.rb does to the opts before /s_new: a flat [key, value, ...] array. start: not a
 	// /n_set (out_bus, rand_buf)
-	resolve { arg name, opts, start = true;
-		var ctl = SonicPiDefs.controls[name.asSymbol], args;
+	resolve { arg def, opts, start = true;
+		var ctl = SonicPiDefs.controls[def.asSymbol], args;
 		opts = opts.copy;
 		if(opts[\pitch].notNil && ctl[\note].notNil, {
 			opts[\note] = (opts[\note] ? ctl[\note]) + opts.removeAt(\pitch);
@@ -285,44 +261,59 @@ Engine_SonicPi : CroneEngine {
 		^args
 	}
 
-	playSynth { arg name, opts;
-		var args;
-		if(this.check(name).not, { ^nil });
-		synthDefaults.keysValuesDo({ arg k, v; if(opts[k].isNil, { opts[k] = v }) });
-		args = this.resolve(name, opts);
-		this.report("synth " ++ name ++ " " ++ args);
-		^Synth.tail(synthGroup, "sonic-pi-" ++ name, args);
+	useSynth { arg def; if(this.check(def), { currentSynth = def }) }
+
+	play { arg note, opts;
+		^this.playSynth(currentSynth, (opts ?? { IdentityDictionary.new }).put(\note, note));
 	}
 
-	noteOn { arg id, name, opts;
-		var node, gated = name ++ "_gated";
+	playSynth { arg def, opts;
+		var args;
+		if(this.check(def).not, { ^nil });
+		synthDefaults.keysValuesDo({ arg k, v; if(opts[k].isNil, { opts[k] = v }) });
+		args = this.resolve(def, opts);
+		this.report("synth " ++ def ++ " " ++ args);
+		^Synth.tail(synthGroup, "sonic-pi-" ++ def, args);
+	}
+
+	// a held note on def's gated version, until noteOff(id)
+	noteOn { arg id, def, opts;
+		var node, gated = def ++ "_gated";
 		if(this.check(gated).not, { ^nil });
 		notes.removeAt(id) !? { arg old; old.set(\gate, 0) };
 		synthDefaults.keysValuesDo({ arg k, v; if(opts[k].isNil, { opts[k] = v }) });
 		node = Synth.tail(synthGroup, "sonic-pi-" ++ gated, this.resolve(gated, opts));
 		node.onFree({ if(notes[id] === node, { notes.removeAt(id) }) });
 		notes[id] = node;
-		this.report("note_on " ++ id ++ " " ++ gated);
+		this.report("note_on " ++ id ++ " " ++ gated ++ " " ++ opts.asSortedArray.flatten);
 	}
 
-	playSample { arg name, opts;
+	noteSet { arg id, opts;
+		notes[id] !? { arg node; node.set(*this.resolve(node.defName.asString.replace("sonic-pi-", ""), opts, false)) };
+	}
+
+	noteOff { arg id;
+		notes.removeAt(id) !? { arg node; node.set(\gate, 0); this.report("note_off " ++ id) };
+	}
+
+	playSample { arg sample, opts;
 		var path, buf;
-		if(ready.not, { ^this.check(name) });
-		buf = samples[name];
-		if(buf.notNil and: { buf.numChannels.notNil }, { ^this.startSample(name, buf, opts) });
+		if(ready.not, { ^this.check(sample) });
+		buf = samples[sample];
+		if(buf.notNil and: { buf.numChannels.notNil }, { ^this.startSample(sample, buf, opts) });
 		// loaded on first use; what comes while it loads plays when it's there
 		if(buf.isNil, {
-			path = if(name.includes($/), { name }, { dir +/+ "samples" +/+ name ++ ".flac" });
-			if(File.exists(path).not, { postln("SonicPi: ERROR no sample " ++ path); ^nil });
-			waiting[name] = List.new;
-			samples[name] = Buffer.read(context.server, path, action: { arg b;
-				waiting.removeAt(name).do({ arg o; this.startSample(name, b, o) });
+			path = if(sample.includes($/), { sample }, { dir +/+ "samples" +/+ sample ++ ".flac" });
+			if(File.exists(path).not, { postln(name ++ ": ERROR no sample " ++ path); ^nil });
+			waiting[sample] = List.new;
+			samples[sample] = Buffer.read(context.server, path, action: { arg b;
+				waiting.removeAt(sample).do({ arg o; this.startSample(sample, b, o) });
 			});
 		});
-		waiting[name].add(opts);
+		waiting[sample].add(opts);
 	}
 
-	startSample { arg name, buf, opts;
+	startSample { arg sample, buf, opts;
 		var player, args, dur = buf.numFrames / buf.sampleRate;
 		// the players by sound.rb's rule: the basic ones if only simple opts are given
 		player = if(opts.keys.every({ arg k; simpleSampleArgs.includes(k) }), { "basic_" }, { "" })
@@ -337,24 +328,25 @@ Engine_SonicPi : CroneEngine {
 		};
 		opts.removeAt(\rpitch) !? { arg semis; opts[\rate] = semis.midiratio * (opts[\rate] ? 1) };
 		args = this.resolve(player, opts) ++ [\buf, buf.bufnum];
-		this.report("sample " ++ name ++ " (" ++ player ++ ") " ++ args);
+		this.report("sample " ++ sample ++ " (" ++ player ++ ") " ++ args);
 		Synth.tail(synthGroup, "sonic-pi-" ++ player, args);
 	}
 
 	// how long Sonic Pi keeps a replaced FX for its tail (synthinfo.rb's kill_delay)
-	killDelay { arg name, opts;
-		var ctl = SonicPiDefs.controls[name.asSymbol];
-		^switch(name,
+	killDelay { arg def, opts;
+		var ctl = SonicPiDefs.controls[def.asSymbol];
+		^switch(def,
 			"fx_reverb", { min((opts[\room] ? ctl[\room]) * 10 + 1, 11) },
 			"fx_gverb", { opts[\release] ? ctl[\release] },
 			"fx_echo", { opts[\decay] ? ctl[\decay] },
 			{ 1 });
 	}
 
-	setFx { arg slot, name, opts;
-		var old, fxName = "fx_" ++ name;
-		if(slot < 0 || slot >= numSlots, { postln("SonicPi: ERROR fx slot " ++ (slot + 1) ++ ": 1.." ++ numSlots); ^nil });
-		if(name != "none" and: { this.check(fxName).not }, { ^nil });
+	// slot 0..3; fx "reverb", "echo", ... or "none"
+	setFx { arg slot, fx, opts;
+		var old, fxName = "fx_" ++ fx;
+		if(slot < 0 || slot >= numSlots, { postln(name ++ ": ERROR fx slot " ++ (slot + 1) ++ ": 1.." ++ numSlots); ^nil });
+		if(fx != "none" and: { this.check(fxName).not }, { ^nil });
 		old = fxNodes[slot];
 		// the replaced FX hears nothing more and is freed when its tail is over
 		if(old.notNil, {
@@ -363,7 +355,7 @@ Engine_SonicPi : CroneEngine {
 		});
 		fxNodes[slot] = nil;
 		context.server.makeBundle(nil, {
-			if(name != "none", {
+			if(fx != "none", {
 				fxNodes[slot] = Synth.head(fxGroups[slot], "sonic-pi-" ++ fxName,
 					this.resolve(fxName, opts) ++ [\in_bus, fxBuses[slot].index]);
 				NodeWatcher.register(fxNodes[slot], true);
@@ -371,7 +363,15 @@ Engine_SonicPi : CroneEngine {
 			});
 			this.route;
 		});
-		this.report("fx " ++ (slot + 1) ++ " " ++ name ++ " " ++ opts.asSortedArray.flatten);
+		this.report("fx " ++ (slot + 1) ++ " " ++ fx ++ " " ++ opts.asSortedArray.flatten);
+	}
+
+	fxSet { arg slot, opts;
+		var node = fxNodes[slot];
+		if(node.notNil, {
+			node.set(*this.resolve(node.defName.asString.replace("sonic-pi-", ""), opts, false));
+			this.report("fx_set " ++ (slot + 1) ++ " " ++ opts.asSortedArray.flatten);
+		});
 	}
 
 	// each FX in use writes to the next one in use, the last to the run mixer; the synths (those
@@ -385,12 +385,53 @@ Engine_SonicPi : CroneEngine {
 		synthGroup.set(\out_bus, out);
 	}
 
+	volume { arg amp; main !? { main.set(\amp, amp) } }
+	drive { arg amp; main !? { main.set(\pre_amp, amp) } }
+	bpm_ { arg b; bpm = b.max(1) }
+
+	// every synth goes (not the FX)
+	stop { synthGroup.freeAll; notes.clear }
+
+	// once (CroneInstance can free an engine twice when a script goes)
 	free {
-		synthGroup.free;
-		fxGroups.do(_.free);
-		mixGroup.free;
+		if(group.isNil, { ^this });
+		group.free;
+		group = nil;
 		(fxBuses ++ [runBus, mainBus, silentBus]).do(_.free);
 		randBuf !? _.free;
 		samples.do(_.free);
+		notes.clear;
 	}
+}
+
+Engine_SonicPi : CroneEngine {
+	var player;
+
+	*new { arg context, doneCallback;
+		^super.new(context, doneCallback);
+	}
+
+	alloc {
+		var p = SonicPiPlayer.parse(_);
+		player = SonicPiPlayer(context, context.xg, \addToTail);
+
+		this.addCommand("synth", "ss", { arg msg; player.playSynth(msg[1].asString, p.(msg[2])) });
+		this.addCommand("use_synth", "s", { arg msg; player.useSynth(msg[1].asString) });
+		this.addCommand("synth_defaults", "s", { arg msg; player.synthDefaults = p.(msg[1]) });
+		this.addCommand("play", "f", { arg msg; player.play(msg[1]) });
+		this.addCommand("play_opts", "fs", { arg msg; player.play(msg[1], p.(msg[2])) });
+		this.addCommand("sample", "ss", { arg msg; player.playSample(msg[1].asString, p.(msg[2])) });
+		this.addCommand("note_on", "iss", { arg msg; player.noteOn(msg[1], msg[2].asString, p.(msg[3])) });
+		this.addCommand("note_set", "is", { arg msg; player.noteSet(msg[1], p.(msg[2])) });
+		this.addCommand("note_off", "i", { arg msg; player.noteOff(msg[1]) });
+		this.addCommand("fx", "iss", { arg msg; player.setFx(msg[1] - 1, msg[2].asString, p.(msg[3])) });
+		this.addCommand("fx_set", "is", { arg msg; player.fxSet(msg[1] - 1, p.(msg[2])) });
+		this.addCommand("volume", "f", { arg msg; player.volume(msg[1]) });
+		this.addCommand("drive", "f", { arg msg; player.drive(msg[1]) });
+		this.addCommand("bpm", "f", { arg msg; player.bpm = msg[1] });
+		this.addCommand("stop", "", { arg msg; player.stop });
+		this.addCommand("verbose", "i", { arg msg; player.verbose = msg[1] != 0 });
+	}
+
+	free { player !? _.free }
 }
