@@ -1,0 +1,26 @@
+bline: its splash in a clock of its own. redraw played it with clock.sleep, which needs a coroutine:
+the first redraw comes from the menu at the end of the script's init, outside one ("attempt to
+yield from outside a coroutine"), and the splash did not play.
+
+norns-community-recipes.py: the manifest's fix splash_clock.
+
+--- a/lib/ui/mod_ui.lua
++++ b/lib/ui/mod_ui.lua
+@@ -7,6 +7,7 @@
+ 
+ -- Splashscreen-playing flag
+ local splash_playing = true
++local splash_clock = nil -- norns-ease: the splash plays in a clock of its own
+ 
+ -- Splashscreen animation frames table
+ local loading_anim_frames = include("lib/ui/loading_anim")
+@@ -588,7 +589,8 @@
+ 	-- Play splash animation if flag set
+ 	if (splash_playing == true) then
+ 
+-		UI.playSplash()
++		-- norns-ease: clock.sleep needs a coroutine, and redraw also comes from the menu (outside one)
++		if splash_clock == nil then splash_clock = clock.run(UI.playSplash) end
+ 
+ 	else
+ 		-- Else display UI
