@@ -247,6 +247,14 @@ stop_maiden() {
 }
 # the shared server: sclang (with scsynth) and its REPL on 5556
 start_server() {
+    # SynthDef files an older SuperCollider stored (dust engines' SynthDef.store) go when the version
+    # changes: 3.15 crashes on 3.14's with LocalOut in them; engines write them again when they load
+    local sc_version stamp="$NORNS_HOME/.local/share/SuperCollider/norns-sc-version"
+    sc_version="$(scsynth -v 2>/dev/null | head -n 1)"
+    if [ -n "$sc_version" ] && [ "$(cat "$stamp" 2>/dev/null)" != "$sc_version" ]; then
+        rm -f "$NORNS_HOME"/.local/share/SuperCollider/synthdefs/*.scsyndef
+        mkdir -p "$(dirname "$stamp")" && printf '%s\n' "$sc_version" >"$stamp"
+    fi
     # sclang is built with Qt; norns needs none of its windows, and with no display Qt would abort.
     # no display at all: scsynth's UI UGens (MouseX...) open $DISPLAY, and Xlib ends scsynth when
     # that display goes away (zynthian's UI restarting), which left norns without sound

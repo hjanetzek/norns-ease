@@ -66,9 +66,10 @@ SonicPiDefs {
 				});
 			});
 		});
-		// scsynth 3.14 reads SynthDef files up to version 2: fx_autotuner, fx_flanger, fx_ping_pong
-		// are version 3 (to be rebuilt from their sources)
-		if(old.notEmpty, { postln("SonicPi: not loaded (SynthDef version > 2): " ++ old.join(" ")) });
+		// scsynth reads SynthDef files up to version 2 before 3.15: fx_autotuner, fx_flanger and
+		// fx_ping_pong are version 3
+		if(old.notEmpty, { postln("SonicPi: not loaded (SynthDef version " ++ this.maxVersion ++ " at most on SuperCollider "
+			++ Main.version ++ "): " ++ old.join(" ")) });
 		this.sendMain(server);
 		server.sync;
 		postln("SonicPi: " ++ controls.size ++ " Sonic Pi SynthDefs loaded from " ++ dir);
@@ -76,7 +77,10 @@ SonicPiDefs {
 		^true
 	}
 
-	// the controls and their defaults from a SynthDef file (version 1 or 2), nil for another version
+	// the SynthDef file versions this SuperCollider's scsynth reads (3 from 3.15 on)
+	*maxVersion { ^if(Main.versionAtLeast(3, 15), { 3 }, { 2 }) }
+
+	// the controls and their defaults from a SynthDef file, nil for a version the server can't read
 	*readControls { arg path;
 		var file = File(path, "rb"), result;
 		if(file.isOpen.not, { ^nil });
@@ -89,9 +93,10 @@ SonicPiDefs {
 		var version, int, params, names = IdentityDictionary.new;
 		if(file.getInt32 != 0x53436766, { ^nil }); // "SCgf"
 		version = file.getInt32;
-		if(version > 2, { ^nil });
-		int = if(version == 2, { { file.getInt32 } }, { { file.getInt16 } });
+		if(version > this.maxVersion, { ^nil });
+		int = if(version >= 2, { { file.getInt32 } }, { { file.getInt16 } });
 		file.getInt16; // number of defs: one in each of Sonic Pi's files
+		if(version >= 3, { file.getInt32 }); // the def's size
 		file.getPascalString; // its name
 		file.seek(int.value * 4, 1); // constants
 		params = Array.fill(int.value, { file.getFloat });
