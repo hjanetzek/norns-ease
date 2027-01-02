@@ -145,6 +145,8 @@ CroneInstance {
 	var <context, <>engine, <polls;
 	var <oscfunc;
 	var starting = false, waiting;
+	// the Condition of a free in progress (freeEngineNow)
+	var freeing;
 
 	*new { arg index; ^super.new.init(index) }
 
@@ -224,14 +226,20 @@ CroneInstance {
 		NetAddr("127.0.0.1", Crone.luaPort + (10 * index)).sendMsg('/engine/error', name, error.errorString);
 	}
 
-	// in a routine
+	// in a routine. the engine is taken out first: a second caller (a script's cleanup sends
+	// /engine/free, and the next script's /engine/load/name follows at once) waits for this free
+	// instead of freeing the same engine again
 	freeEngineNow {
-		if(engine.notNil, {
-			var cond = Condition.new(false);
-			postln("free engine: " ++ engine ++ " (norns " ++ index ++ ")");
-			engine.deinit({ cond.test = true; cond.signal; });
-			cond.wait;
+		var old = engine, cond;
+		if(old.notNil, {
 			engine = nil;
+			cond = freeing = Condition.new(false);
+			postln("free engine: " ++ old ++ " (norns " ++ index ++ ")");
+			old.deinit({ cond.test = true; cond.signal; });
+			cond.wait;
+			if(freeing === cond, { freeing = nil });
+		}, {
+			freeing !? { arg c; c.wait };
 		});
 	}
 
