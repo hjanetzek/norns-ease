@@ -94,16 +94,30 @@ indices, so a replayer that loads the same font file puts every glyph where norn
 Text in norns' bitmap fonts (`bmp/*.bdf`, `.pcf`) comes as a `MASK` of it drawn at 1x instead:
 they have no outlines to scale.
 
+`TEXT_INFO` (0x32) comes right before every `TEXT` and every text `MASK`: what it shows, for a host
+that draws norns' text in a font of its own (the level and operator as the state has them). Such a
+host draws the text from it and skips the op it names; the others draw that op and skip this one.
+
+| Type | Field | |
+| --- | --- | --- |
+| `f32` | x, y | the pen position (user coordinates, baseline) |
+| `f32` | size | the font size (user units) |
+| `u32` | face | norns' font number, 0-based: `screen.font_face(n)` is face `n - 1` (`screen.font_face_names`) |
+| `u32` | describes | the op that follows with this text: `0x30` (`TEXT`) or `0x31` (`MASK`) |
+| `f32` | x bearing, y bearing, width, height, x advance | the text's extents as norns measured them (`screen.text_extents`): a replacement font can be fitted to the same box |
+| `u32` | text length | bytes of the text |
+| `u8[]` | text | the text as the script gave it (UTF-8), padded to 4 |
+
 ### Pixels
 
 | Op | Code | Payload |
 | --- | --- | --- |
 | `MASK` | 0x31 | `f32 x, y, w, h` (canvas pixels, no matrix), `u32 pw, ph`, then `pw * ph` alpha bytes (padded to 4): painted in the level's colour with the operator, nearest neighbour |
 | `BITMAP` | 0x40 | `f32 x, y, w, h` (canvas pixels, no matrix), `u32 pw, ph, format`, then the pixels: format 1, cairo's ARGB32 (premultiplied, a `u32` per pixel), rows top to bottom; drawn with `SOURCE`, nearest neighbour |
+| `IMAGE` | 0x41 | an image a script drew (`screen.display_png`, `display_image`, `display_image_region`): as `BITMAP`, but `x, y, w, h` in user coordinates (through the matrix) and drawn with the state's operator, nearest neighbour |
 
 `screen.poke` comes as a `BITMAP` of the pixels it set. A frame that cannot be recorded
-exactly - one with an image drawn (`screen.display_png`, `display_image`), the saturate or HSL
-blend modes, more than 4096 ops, more than the block holds, or drawn on before the first
+exactly - one with the saturate or HSL blend modes, more than 4096 ops, more than the block holds, or drawn on before the first
 `screen.clear()` (what was there is not known) - is one `BITMAP` of the whole canvas at 1x, with
 the header's `BITMAP` flag; recording starts again at the next `screen.clear()`.
 

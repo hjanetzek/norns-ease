@@ -157,8 +157,28 @@ static void text_mask(cairo_t *cr, const char *utf8) {
     cairo_surface_destroy(m);
 }
 
+// what the next TEXT or MASK shows, for a host that draws the text its own way: the pen
+// position, norns' font and size, the extents as screen.text_extents gives them, the text
+static void text_info(cairo_t *cr, const char *utf8, int face, int next) {
+    double x, y;
+    cairo_get_current_point(cr, &x, &y);
+    cairo_matrix_t fm;
+    cairo_get_font_matrix(cr, &fm);
+    cairo_text_extents_t e;
+    cairo_text_extents(cr, utf8, &e);
+    size_t len = strlen(utf8);
+    size_t at = begin(DL_TEXT_INFO);
+    put_f32(x), put_f32(y), put_f32(fm.yy);
+    put_u32((uint32_t)face), put_u32((uint32_t)next);
+    put_f32(e.x_bearing), put_f32(e.y_bearing), put_f32(e.width), put_f32(e.height), put_f32(e.x_advance);
+    put_u32((uint32_t)len);
+    put(utf8, len);
+    end(at);
+}
+
 void dl_text(cairo_t *cr, const char *utf8, int face, const char *file, int bitmap) {
     if (!recording() || !cairo_has_current_point(cr) || !utf8 || !*utf8) return;
+    text_info(cr, utf8, face, bitmap ? DL_MASK : DL_TEXT);
     if (bitmap) {
         text_mask(cr, utf8);
         return;
@@ -190,6 +210,27 @@ void dl_text(cairo_t *cr, const char *utf8, int face, const char *file, int bitm
     put(file, file_len);
     end(at);
     cairo_glyph_free(glyphs);
+}
+
+void dl_image(cairo_surface_t *img, double left, double top, double w, double h, double x, double y) {
+    int pw = (int)ceil(w), ph = (int)ceil(h);
+    if (!recording() || pw <= 0 || ph <= 0) return;
+    // the region as ARGB32 (the image may be RGB24 or A8)
+    cairo_surface_t *argb = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, pw, ph);
+    cairo_t *c = cairo_create(argb);
+    cairo_set_operator(c, CAIRO_OPERATOR_SOURCE);
+    cairo_set_source_surface(c, img, -left, -top);
+    cairo_paint(c);
+    cairo_destroy(c);
+    cairo_surface_flush(argb);
+    const uint8_t *data = cairo_image_surface_get_data(argb);
+    int stride = cairo_image_surface_get_stride(argb);
+    size_t at = begin(DL_IMAGE);
+    put_f32(x), put_f32(y), put_f32(w), put_f32(h);
+    put_u32((uint32_t)pw), put_u32((uint32_t)ph), put_u32(1);
+    for (int j = 0; j < ph; j++) put(data + j * stride, (size_t)pw * 4);
+    end(at);
+    cairo_surface_destroy(argb);
 }
 
 void dl_pixels(cairo_surface_t *canvas, int x, int y, int w, int h) {

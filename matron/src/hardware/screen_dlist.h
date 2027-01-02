@@ -35,7 +35,9 @@ enum {
     DL_FILL = 0x21,
     DL_TEXT = 0x30,
     DL_MASK = 0x31,
+    DL_TEXT_INFO = 0x32,
     DL_BITMAP = 0x40,
+    DL_IMAGE = 0x41,
 };
 
 #define DL_MAX_OPS 4096
@@ -55,6 +57,9 @@ void dl_matrix(cairo_t *cr);
 // text at cr's current point, before cairo_show_text draws it: its glyphs (an outline font),
 // or a mask of it drawn at 1x (bitmap: a bitmap font, whose file is "bmp/...")
 void dl_text(cairo_t *cr, const char *utf8, int face, const char *file, int bitmap);
+// an image (display_png, a screen surface) drawn at x, y (user coordinates) with cr's operator:
+// the region left, top, w, h of it
+void dl_image(cairo_surface_t *img, double left, double top, double w, double h, double x, double y);
 // canvas pixels as they are now (what screen.poke set)
 void dl_pixels(cairo_surface_t *canvas, int x, int y, int w, int h);
 // the frame so far to the shared memory: the list, or the canvas as one bitmap

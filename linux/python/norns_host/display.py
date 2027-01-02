@@ -30,7 +30,7 @@ OP_LEVEL, OP_LINE_WIDTH, OP_LINE_CAP, OP_LINE_JOIN = 0x05, 0x06, 0x07, 0x08
 OP_MITER_LIMIT, OP_ANTIALIAS, OP_OPERATOR, OP_FONT = 0x09, 0x0A, 0x0B, 0x0C
 OP_MOVE, OP_LINE, OP_CURVE, OP_ARC, OP_RECT, OP_CLOSE = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
 OP_STROKE, OP_FILL = 0x20, 0x21
-OP_TEXT, OP_MASK, OP_BITMAP = 0x30, 0x31, 0x40
+OP_TEXT, OP_MASK, OP_TEXT_INFO, OP_BITMAP, OP_IMAGE = 0x30, 0x31, 0x32, 0x40, 0x41
 
 _NAMES = {
 	OP_SAVE: "save", OP_RESTORE: "restore", OP_MATRIX: "matrix", OP_CLEAR: "clear",
@@ -38,7 +38,7 @@ _NAMES = {
 	OP_MITER_LIMIT: "miterLimit", OP_ANTIALIAS: "antialias", OP_OPERATOR: "operator", OP_FONT: "font",
 	OP_MOVE: "move", OP_LINE: "line", OP_CURVE: "curve", OP_ARC: "arc", OP_RECT: "rect",
 	OP_CLOSE: "close", OP_STROKE: "stroke", OP_FILL: "fill", OP_TEXT: "text", OP_MASK: "mask",
-	OP_BITMAP: "bitmap",
+	OP_BITMAP: "bitmap", OP_TEXT_INFO: "textInfo", OP_IMAGE: "image",
 }
 
 # the payloads of the fixed-size ops: struct layout and field names
@@ -124,6 +124,17 @@ def _bitmap(p):
 		"pixels": bytes(p[28:28 + pw * ph * 4])}
 
 
+# TEXT_INFO: the pen position, size, face, the op it describes, extents, the text
+def _text_info(p):
+	if len(p) < 44:
+		return None
+	x, y, size, face, nxt, xb, yb, w, h, adv, n = struct.unpack_from("<3f2I5fI", p, 0)
+	if n > len(p) - 44:
+		return None
+	return {"x": x, "y": y, "size": size, "face": face, "describes": nxt, "xBearing": xb, "yBearing": yb,
+		"width": w, "height": h, "xAdvance": adv, "text": p[44:44 + n].decode("utf-8", "replace")}
+
+
 def decode(data):
 	"""The list in data (bytes) as a DisplayList; DisplayListError for one that is not a
 	display list of a known version."""
@@ -158,7 +169,11 @@ def decode(data):
 			f = _mask(payload)
 			if f:
 				ops.append(Op(opcode, f))
-		elif opcode == OP_BITMAP:
+		elif opcode == OP_TEXT_INFO:
+			f = _text_info(payload)
+			if f:
+				ops.append(Op(opcode, f))
+		elif opcode in (OP_BITMAP, OP_IMAGE):
 			f = _bitmap(payload)
 			if f:
 				ops.append(Op(opcode, f))
@@ -515,6 +530,15 @@ def _replay(QtCore, QtGui, p, dl, scale, levels, antialias, fonts_dir):
 			p.setCompositionMode(_enum(QtGui, "QPainter", "CompositionMode_Source"))
 			p.drawImage(QtCore.QRectF(f["x"], f["y"], f["w"], f["h"]), image)
 			apply()
+		elif o == OP_IMAGE:  # in user coordinates, with the operator (apply: the state as it is)
+			w, h = f["pixelWidth"], f["pixelHeight"]
+			if f["format"] != 1 or w <= 0 or h <= 0:
+				continue
+			image = QtGui.QImage(f["pixels"], w, h, w * 4, _enum(QtGui, "QImage", "Format_ARGB32_Premultiplied"))
+			p.setRenderHint(smooth, False)
+			p.drawImage(QtCore.QRectF(f["x"], f["y"], f["w"], f["h"]), image)
+			apply()
+		# TEXT_INFO: this replayer draws the TEXT / MASK it describes
 		# anything else: an op of a newer format, skipped
 
 

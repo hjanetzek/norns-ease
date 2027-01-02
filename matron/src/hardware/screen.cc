@@ -632,7 +632,7 @@ void screen_display_png(const char *filename, double x, double y) {
     img_w = cairo_image_surface_get_width(image);
     img_h = cairo_image_surface_get_height(image);
 
-    if (REC) dl_spoil(); // an image: the frame goes as a bitmap
+    if (REC) dl_image(image, 0, 0, img_w, img_h, x, y);
     cairo_save(cr);
     cairo_set_source_surface(cr, image, x, y);
     cairo_rectangle(cr, x, y, img_w, img_h);
@@ -756,7 +756,7 @@ void screen_surface_display(screen_surface_t *s, double x, double y) {
     int width = cairo_image_surface_get_width(image);
     int height = cairo_image_surface_get_height(image);
 
-    if (REC) dl_spoil();
+    if (REC) dl_image(image, 0, 0, width, height, x, y);
     cairo_save(cr);
     cairo_set_source_surface(cr, image, x, y);
     cairo_rectangle(cr, x, y, width, height);
@@ -768,7 +768,7 @@ void screen_surface_display_region(screen_surface_t *s,
                                    double left, double top, double width, double height,
                                    double x, double y) {
     cairo_surface_t *image = (cairo_surface_t *)s;
-    if (REC) dl_spoil();
+    if (REC) dl_image(image, left, top, width, height, x, y);
     cairo_save(cr);
     cairo_set_source_surface(cr, image, -left + x, -top + y);
     cairo_rectangle(cr, x, y, width, height);
