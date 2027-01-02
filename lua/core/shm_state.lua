@@ -39,8 +39,11 @@ hook.script_pre_init:register("shm_state", function() publish(LOADING, norns.sta
 
 local init_done = norns.init_done
 norns.init_done = function(status, ...)
-  local r = init_done(status, ...)
+  -- the menu's part can fail in the script's redraw (bline's splash calls clock.sleep outside a
+  -- coroutine): the state follows init's status all the same, and the error goes on as before
+  local ok, r = pcall(init_done, status, ...)
   publish(status == true and RUNNING or ERROR, norns.state.script)
+  if not ok then error(r, 0) end
   return r
 end
 
