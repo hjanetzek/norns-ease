@@ -382,8 +382,11 @@ def _replay(QtCore, QtGui, p, dl, scale, levels, antialias, fonts_dir):
 
 	caps = (Qt.PenCapStyle.FlatCap, Qt.PenCapStyle.RoundCap, Qt.PenCapStyle.SquareCap) if hasattr(Qt, "PenCapStyle") \
 		else (Qt.FlatCap, Qt.RoundCap, Qt.SquareCap)
-	joins = (Qt.PenJoinStyle.MiterJoin, Qt.PenJoinStyle.RoundJoin, Qt.PenJoinStyle.BevelJoin) if hasattr(Qt, "PenJoinStyle") \
-		else (Qt.MiterJoin, Qt.RoundJoin, Qt.BevelJoin)
+	# cairo's miter join becomes a bevel past the miter limit; Qt's MiterJoin clips the miter at the
+	# limit instead (a closed 2-point line, as bline draws its bars, then grows past both ends):
+	# SvgMiterJoin falls back to a bevel as cairo does
+	joins = (Qt.PenJoinStyle.SvgMiterJoin, Qt.PenJoinStyle.RoundJoin, Qt.PenJoinStyle.BevelJoin) if hasattr(Qt, "PenJoinStyle") \
+		else (Qt.SvgMiterJoin, Qt.RoundJoin, Qt.BevelJoin)
 	winding = Qt.FillRule.WindingFill if hasattr(Qt, "FillRule") else Qt.WindingFill
 	aa_hint = _enum(QtGui, "QPainter", "Antialiasing")
 	text_hint = _enum(QtGui, "QPainter", "TextAntialiasing")
