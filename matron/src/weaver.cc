@@ -25,6 +25,7 @@
 // norns
 #include "clock.h"
 #include "clocks/clock_crow.h"
+#include "clocks/clock_host.h"
 #include "clocks/clock_internal.h"
 #include "clocks/clock_link.h"
 #include "clocks/clock_scheduler.h"
@@ -333,6 +334,7 @@ static int _clock_link_get_number_of_peers(lua_State *l);
 #endif
 static int _clock_set_source(lua_State *l);
 static int _clock_get_time_beats(lua_State *l);
+static int _clock_host_get_state(lua_State *l);
 static int _clock_get_tempo(lua_State *l);
 
 // audio performance
@@ -668,6 +670,7 @@ void w_init(void) {
 #endif
     lua_register_norns("clock_set_source", &_clock_set_source);
     lua_register_norns("clock_get_time_beats", &_clock_get_time_beats);
+    lua_register_norns("clock_host_get_state", &_clock_host_get_state);
     lua_register_norns("clock_get_tempo", &_clock_get_tempo);
 
     lua_register_norns("audio_get_cpu_load", &_audio_get_cpu_load);
@@ -2366,6 +2369,12 @@ int _clock_set_source(lua_State *l) {
 
 int _clock_get_time_beats(lua_State *l) {
     lua_pushnumber(l, clock_get_beats());
+    return 1;
+}
+
+// JACK transport as the host clock sees it: CLOCK_HOST_CONNECTED | CLOCK_HOST_PLAYING bits
+int _clock_host_get_state(lua_State *l) {
+    lua_pushinteger(l, clock_host_get_state());
     return 1;
 }
 

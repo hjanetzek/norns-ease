@@ -119,6 +119,13 @@ clock.set_source = function(source)
   end
 end
 
+--- norns-ease: whether JACK transport (the "host" source) rolls now. the transport callbacks only
+-- tell changes: a script that loads while it rolls asks here
+-- @treturn boolean
+clock.host_playing = function()
+  return (_norns.clock_host_get_state() & 2) ~= 0
+end
+
 --- get current time in beats.
 clock.get_beats = function()
   return _norns.clock_get_time_beats()
