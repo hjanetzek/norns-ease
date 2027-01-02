@@ -1,0 +1,267 @@
+nb_tonic: with several norns on one SuperCollider server every norns' hits played in the server's
+default group into bus 0 (norns 0's output). the Lua (mod.lua, fs_tonic.lua) sends to its norns'
+port (57120 + 10 * NORNS_INSTANCE), the SC side keeps a group (at the head of that norns' og),
+voices and params per norns and plays into its out_b; ~sendA/~sendB only for norns 0.
+
+norns-community-recipes.py: the manifest's fix nb_instance.
+
+diff --git a/lib/fs_tonic.lua b/lib/fs_tonic.lua
+index 1c41f80..cd5f182 100644
+--- a/lib/fs_tonic.lua
++++ b/lib/fs_tonic.lua
+@@ -6,6 +6,8 @@
+ -- buchered for tonic preview @sonoCircuit
+ 
+ local fs = {}
++-- norns-ease: several norns on one SuperCollider server, norns N's sclang listens on 57120 + 10 * N
++local sc_dest = {'localhost', 57120 + 10 * (tonumber(os.getenv('NORNS_INSTANCE') or '0') or 0)}
+ 
+ local MIN_PREVIEW_INTERVAL = 0.1 -- seconds between preview restarts
+ 
+@@ -123,7 +125,7 @@ end
+ local function stop()
+   if fs.previewing then
+     fs.previewing = nil
+-    osc.send({'localhost', 57120}, '/nb_tonic/preview_stop')
++    osc.send(sc_dest, '/nb_tonic/preview_stop')
+     -- allow a brief cleanup window before another preview can start
+     if fs.preview_debounce_clock then
+       clock.cancel(fs.preview_debounce_clock)
+@@ -163,7 +165,7 @@ local function start()
+           table.insert(msg, k)
+           table.insert(msg, v)
+         end
+-        osc.send({'localhost', 57120}, '/nb_tonic/preview_start', msg)
++        osc.send(sc_dest, '/nb_tonic/preview_start', msg)
+       end
+     elseif filetype == "tkit" then
+       local kit = tab.load(file)
+@@ -178,7 +180,7 @@ local function start()
+               table.insert(msg, k)
+               table.insert(msg, v)
+             end
+-            osc.send({'localhost', 57120}, '/nb_tonic/preview_start', msg)
++            osc.send(sc_dest, '/nb_tonic/preview_start', msg)
+             clock.sleep(0.4)
+           end
+         end)
+diff --git a/lib/mod.lua b/lib/mod.lua
+index 2a45246..c2a1569 100644
+--- a/lib/mod.lua
++++ b/lib/mod.lua
+@@ -4,6 +4,8 @@ local tx = require 'textentry'
+ local mu = require 'musicutil'
+ local md = require 'core/mods'
+ local fs = include 'nb_tonic/lib/fs_tonic'
++-- norns-ease: several norns on one SuperCollider server, norns N's sclang listens on 57120 + 10 * N
++local sc_dest = {'localhost', 57120 + 10 * (tonumber(os.getenv('NORNS_INSTANCE') or '0') or 0)}
+ 
+ 
+ local kit_path = "/home/we/dust/data/nb_tonic/tonic_kits"
+@@ -34,29 +36,29 @@ local voice_params = {
+ ---------------- osc msgs ----------------
+ 
+ local function init_nb_tonic()
+-  osc.send({'localhost', 57120}, '/nb_tonic/init')
++  osc.send(sc_dest, '/nb_tonic/init')
+ end
+ 
+ local function trig_tonic(vox, vel)
+   local chk = choke[vox + 1]
+-  osc.send({'localhost', 57120}, '/nb_tonic/trig', {vox, vel, chk})
++  osc.send(sc_dest, '/nb_tonic/trig', {vox, vel, chk})
+ end
+ 
+ local function set_param(i, key, val)
+   local vox = i - 1
+-  osc.send({'localhost', 57120}, '/nb_tonic/set_param', {vox, key, val})
++  osc.send(sc_dest, '/nb_tonic/set_param', {vox, key, val})
+ end
+ 
+ local function set_main_amp(val)
+-  osc.send({'localhost', 57120}, '/nb_tonic/set_main_amp', {val})
++  osc.send(sc_dest, '/nb_tonic/set_main_amp', {val})
+ end
+ 
+ local function set_cutoff(val)
+-  osc.send({'localhost', 57120}, '/nb_tonic/set_cutoff', {val})
++  osc.send(sc_dest, '/nb_tonic/set_cutoff', {val})
+ end
+ 
+ local function set_resonance(val)
+-  osc.send({'localhost', 57120}, '/nb_tonic/set_resonance', {val})
++  osc.send(sc_dest, '/nb_tonic/set_resonance', {val})
+ end
+ 
+ 
+diff --git a/lib/nb_tonic.sc b/lib/nb_tonic.sc
+index fe63733..e0bde56 100644
+--- a/lib/nb_tonic.sc
++++ b/lib/nb_tonic.sc
+@@ -4,14 +4,31 @@ NB_tonic {
+ 	
+ 	*initClass {
+ 		
+-		var voxs, voxPrev, voxParams, tonicGroup, nozBuf;
++		var voxParams, nozBuf, norns, state, osc, env;
+ 		var numVoxs = 8;
+ 		
+ 		StartUp.add {
+ 			
+-			var s = Server.default;
++			// norns-ease: several norns on one SuperCollider server, each its own group (at the head
++			// of its og: into its out_b), voices and params; the norns is the port a message came in
++			// on (norns N sends to sclang's port + 10 * N; a stock norns: 0)
++			norns = IdentityDictionary.new;
++			state = { |recvPort|
++				var i = (recvPort - NetAddr.langPort) div: 10;
++				var ctx = if (i == 0) { Crone.context } { Crone.instance(i) !? _.context };
++				if (ctx.isNil) { ("nb_tonic: no norns on port" + recvPort).postln; nil } {
++					if (norns[i].isNil or: { norns[i][\ctx] !== ctx }) {
++						norns[i] = (ctx: ctx, index: i, params: voxParams.collect(_.copy), voxs: Array.newClear(numVoxs));
++					};
++					norns[i]
++				}
++			};
++			osc = { |func, path|
++				OSCFunc.new({ |msg, time, addr, recvPort| state.(recvPort) !? { |st| func.(msg, st) } }, path)
++			};
++			// the fx mods' buses (~sendA, ~sendB) are the server's, not a norns': norns 0's only
++			env = { |st, key| if (st[\index] == 0) { currentEnvironment[key] } };
+ 			
+-			voxs = Array.newClear(numVoxs);
+ 			voxParams = Array.fill(numVoxs, {
+ 				Dictionary.newFrom([
+ 					\main_amp, 1,
+@@ -45,13 +62,14 @@ NB_tonic {
+ 				]);
+ 			});
+ 			
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				
+-				if (tonicGroup.isNil) {
++				if (st[\group].isNil) {
+ 					
+-					tonicGroup = Group.new(s);
++					st[\group] = Group.new(st[\ctx].og, \addToHead);
+ 					
+-					nozBuf = Buffer.loadCollection(s, FloatArray.fill(96000, { if(2.rand > 0) {1.0} {-1.0} }));
++					// the noise buffer: one, for every norns
++					nozBuf = nozBuf ?? { Buffer.loadCollection(st[\ctx].server, FloatArray.fill(96000, { if(2.rand > 0) {1.0} {-1.0} })) };
+ 					
+ 					SynthDef(\tonic,{
+ 						arg outBus, sendABus, sendBBus, nBuf,
+@@ -154,11 +172,11 @@ NB_tonic {
+ 			}, "/nb_tonic/init");
+ 			
+ 			
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var idx = msg[1].asInteger;
+ 				var vel = msg[2].asFloat;
+ 				var chk = msg[3].asInteger;
+-				var syn;
++				var syn, voxs = st[\voxs];
+ 				
+ 				if (voxs[chk].notNil) { voxs[chk].release(0.05) }; // 50ms release time
+ 				
+@@ -166,9 +184,10 @@ NB_tonic {
+ 					[
+ 						\vel, vel,
+ 						\nBuf, nozBuf,
+-						\sendABus, (~sendA ? s.outputBus),
+-						\sendBBus, (~sendB ? s.outputBus)
+-					] ++ voxParams[idx].getPairs
++						\outBus, st[\ctx].out_b,
++						\sendABus, (env.(st, \sendA) ? st[\ctx].out_b),
++						\sendBBus, (env.(st, \sendB) ? st[\ctx].out_b)
++					] ++ st[\params][idx].getPairs, st[\group] ?? { st[\ctx].og }, \addToHead
+ 				);
+ 				
+ 				syn.onFree {
+@@ -179,63 +198,64 @@ NB_tonic {
+ 				
+ 			}, "/nb_tonic/trig");
+ 			
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var syn;
+ 				
+-				if (voxPrev.notNil) { voxPrev.release(0.05) };
++				if (st[\prev].notNil) { st[\prev].release(0.05) };
+ 				
+ 				syn = Synth.new(\tonic,
+ 					[
+-						\main_amp, voxParams[0][\main_amp],
++						\main_amp, st[\params][0][\main_amp],
+ 						\lpf_cut, 20000,
+ 						\lpf_rez, 0,
+ 						\vel, 1,
+ 						\nBuf, nozBuf,
+-						\sendABus, (~sendA ? s.outputBus),
+-						\sendBBus, (~sendB ? s.outputBus)
+-					] ++ msg[1..]
++						\outBus, st[\ctx].out_b,
++						\sendABus, (env.(st, \sendA) ? st[\ctx].out_b),
++						\sendBBus, (env.(st, \sendB) ? st[\ctx].out_b)
++					] ++ msg[1..], st[\group] ?? { st[\ctx].og }, \addToHead
+ 				);
+ 				
+ 				syn.onFree {
+-					if (voxPrev.notNil && voxPrev === syn) { voxPrev = nil }
++					if (st[\prev].notNil && st[\prev] === syn) { st[\prev] = nil }
+ 				};
+ 				
+-				voxPrev = syn;
++				st[\prev] = syn;
+ 				
+ 			}, "/nb_tonic/preview_start");
+ 			
+-			OSCFunc.new({ |msg|
+-				if (voxPrev.notNil) {
+-					voxPrev.free;
+-					voxPrev = nil;
++			osc.({ |msg, st|
++				if (st[\prev].notNil) {
++					st[\prev].free;
++					st[\prev] = nil;
+ 				}
+ 			}, "/nb_tonic/preview_stop");
+ 			
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var idx = msg[1].asInteger;
+ 				var key = msg[2].asSymbol;
+ 				var val = msg[3].asFloat;
+-				voxParams[idx][key] = val;
++				st[\params][idx][key] = val;
+ 			}, "/nb_tonic/set_param");
+ 			
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var val = msg[1].asFloat;
+ 				numVoxs.do{ |idx|
+-					voxParams[idx][\main_amp] = val
++					st[\params][idx][\main_amp] = val
+ 				};
+ 			}, "/nb_tonic/set_main_amp");
+ 			
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var val = msg[1].asFloat;
+ 				numVoxs.do{ |idx|
+-					voxParams[idx][\lpf_cut] = val
++					st[\params][idx][\lpf_cut] = val
+ 				};
+ 			}, "/nb_tonic/set_cutoff");
+ 			
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var val = msg[1].asFloat;
+ 				numVoxs.do{ |idx|
+-					voxParams[idx][\lpf_rez] = val
++					st[\params][idx][\lpf_rez] = val
+ 				};
+ 			}, "/nb_tonic/set_resonance");
+ 			

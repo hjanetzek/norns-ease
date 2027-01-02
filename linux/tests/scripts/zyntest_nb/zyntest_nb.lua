@@ -1,6 +1,8 @@
 -- zyntest_nb: a test script for nb voices (the nb_sonicpi mod: NORNS_MODS=nb_sonicpi).
--- plays a short phrase on the nb voice "sonicpi 1" in a loop, with the mod's FX on from bar 2.
--- nb itself is not in the repository: copy it (github.com/sixolet/nb) to lib/nb of this folder.
+-- plays a short phrase on an nb voice in a loop: ZYNTEST_NB_VOICE (default "sonicpi 1", the
+-- nb_sonicpi mod's; its FX on from bar 2). ZYNTEST_NB_PARAMS "id=value;id=value": params set
+-- before the first bar (e.g. a sample to load). nb itself is not in the repository: copy it
+-- (github.com/sixolet/nb) to lib/nb of this folder.
 -- in norns' log:
 --   ZYNTEST_NB_READY            init done
 --   ZYNTEST_NB bar <n> <voice>  each bar, and the voice's name (none: the mod isn't loaded)
@@ -8,7 +10,8 @@
 
 local nb = include("zyntest_nb/lib/nb/lib/nb")
 
-local VOICE = "sonicpi 1"
+local VOICE = os.getenv("ZYNTEST_NB_VOICE") or "sonicpi 1"
+local PARAMS = os.getenv("ZYNTEST_NB_PARAMS") or ""
 local bar = 0
 
 local function try(f, ...)
@@ -37,6 +40,10 @@ function init()
   params:set("voice_hidden_string", VOICE)
   zt_loop = clock.run(function()
     clock.sleep(1.2) -- nb picks the player a second after add_param
+    for id, v in PARAMS:gmatch("([^=;]+)=([^;]*)") do
+      try(params.set, params, id, tonumber(v) or v)
+    end
+    if PARAMS ~= "" then clock.sleep(1) end
     while true do play_bar() end
   end)
   print("ZYNTEST_NB_READY")

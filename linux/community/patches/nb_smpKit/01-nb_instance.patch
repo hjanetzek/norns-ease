@@ -1,0 +1,347 @@
+nb_smpKit: with several norns on one SuperCollider server every norns shared one group, buffers and
+voices (Group.new(Server.default)) and played into bus 0 (norns 0's output). the Lua sends to its
+norns' port (57120 + 10 * NORNS_INSTANCE), the SC side keeps group (at the head of that norns' og),
+voices, buffers, load queue and params per norns, into its out_b; ~sendA/~sendB only for norns 0.
+
+norns-community-recipes.py: the manifest's fix nb_instance.
+
+diff --git a/lib/mod.lua b/lib/mod.lua
+index a2294db..98b8ce2 100644
+--- a/lib/mod.lua
++++ b/lib/mod.lua
+@@ -5,6 +5,8 @@ local tx = require 'textentry'
+ local mu = require 'musicutil'
+ local md = require 'core/mods'
+ local vx = require 'voice'
++-- norns-ease: several norns on one SuperCollider server, norns N's sclang listens on 57120 + 10 * N
++local sc_dest = { "localhost", 57120 + 10 * (tonumber(os.getenv("NORNS_INSTANCE") or "0") or 0) }
+ 
+ 
+ local preset_path = "/home/we/dust/data/nb_smpkit/smpkit_kits"
+@@ -46,51 +48,51 @@ local modparamlist = {
+ --------------------------- osc msgs ---------------------------
+ 
+ local function init_smpkit()
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/init")
++  osc.send(sc_dest, "/nb_smpkit/init")
+ end
+ 
+ local function reset_queue()
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/reset_loadqueue")
++  osc.send(sc_dest, "/nb_smpkit/reset_loadqueue")
+ end
+ 
+ local function load_buffer(i, path)
+   local vox = i - 1
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/load_buffer", {vox, path})
++  osc.send(sc_dest, "/nb_smpkit/load_buffer", {vox, path})
+ end
+ 
+ local function clear_buffer(i)
+   local vox = i - 1
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/clear_buffer", {vox})
++  osc.send(sc_dest, "/nb_smpkit/clear_buffer", {vox})
+   params:set("nb_smpkit_load_sample_"..i, audio_path)
+ end
+ 
+ local function free_buffers()
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/free_buffers")
++  osc.send(sc_dest, "/nb_smpkit/free_buffers")
+ end
+ 
+ local function trig_voice(vox, vel, oct)
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/trig", {vox, vel})
++  osc.send(sc_dest, "/nb_smpkit/trig", {vox, vel})
+ end
+ 
+ local function play_voice(vox, buf, oct, vel)
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/play", {vox, buf, oct, vel})
++  osc.send(sc_dest, "/nb_smpkit/play", {vox, buf, oct, vel})
+ end
+ 
+ local function stop_voice(vox)
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/stop", {vox})
++  osc.send(sc_dest, "/nb_smpkit/stop", {vox})
+ end
+ 
+ local function dont_panic()
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/panic")
++  osc.send(sc_dest, "/nb_smpkit/panic")
+ end
+ 
+ local function set_glb_param(key, val)
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/set_glb_param", {key, val})
++  osc.send(sc_dest, "/nb_smpkit/set_glb_param", {key, val})
+ end
+ 
+ local function set_param(i, key, val)
+   local vox = i - 1
+-  osc.send({ "localhost", 57120 }, "/nb_smpkit/set_param", {vox, key, val})
++  osc.send(sc_dest, "/nb_smpkit/set_param", {vox, key, val})
+ end
+ 
+ 
+diff --git a/lib/nb_smpkit.sc b/lib/nb_smpkit.sc
+index 1408755..1acf65a 100644
+--- a/lib/nb_smpkit.sc
++++ b/lib/nb_smpkit.sc
+@@ -2,14 +2,13 @@
+ 
+ NB_smpKit {
+ 
+-	classvar <kitGroup, <kitVoices, <kitBuffers;
+-	classvar <loadQueue, <loadingSamples = false;
++	// norns-ease: st, a norns' state (group:, voices:, buffers:, queue:, loading:, params:) in its
++	// audio context (ctx:)
++	*addPlayer { arg st;
+ 
+-	*addPlayer {
++		if (st[\group].isNil) {
+ 
+-		if (kitGroup.isNil) {
+-
+-			kitGroup = Group.new(Server.default);
++			st[\group] = Group.new(st[\ctx].og, \addToHead);
+ 
+ 			SynthDef(\smpkit_mono, {
+ 				arg out, sendABus, sendBBus,
+@@ -177,15 +176,16 @@ NB_smpKit {
+ 
+ 	}
+ 
+-	*queueLoadSample { arg vox, path;
++	*queueLoadSample { arg st, vox, path;
+ 		var t = (vox: vox, path: path);
+-		loadQueue = loadQueue.addFirst(t);
+-		if (loadingSamples.not) { NB_smpKit.loadSample() };
++		st[\queue] = st[\queue].addFirst(t);
++		if (st[\loading].not) { NB_smpKit.loadSample(st) };
+ 	}
+ 
+-	*clearSample { arg vox;
+-		if (kitGroup.notNil) {
+-			if (kitVoices[vox].notNil) { kitVoices[vox].set(\gate, -1) };
++	*clearSample { arg st, vox;
++		var kitBuffers = st[\buffers];
++		if (st[\group].notNil) {
++			if (st[\voices][vox].notNil) { st[\voices][vox].set(\gate, -1) };
+ 		};
+ 		if (kitBuffers[vox].notNil) {
+ 			if (kitBuffers[vox].bufnum.notNil) { kitBuffers[vox].free };
+@@ -193,25 +193,50 @@ NB_smpKit {
+ 		};
+ 	}
+ 
+-	*loadSample {
++	*loadSample { arg st;
+ 		var t;
+-		if (loadQueue.notEmpty) {
+-			t = loadQueue.pop;
+-			loadingSamples = true;
++		if (st[\queue].notEmpty) {
++			t = st[\queue].pop;
++			st[\loading] = true;
+ 			("loading..." + t.vox + t.path).postln;
+-			NB_smpKit.clearSample(t.vox);
+-			kitBuffers[t.vox] = Buffer.read(Server.default, t.path, action: { NB_smpKit.loadSample() });
++			NB_smpKit.clearSample(st, t.vox);
++			st[\buffers][t.vox] = Buffer.read(st[\ctx].server, t.path, action: { NB_smpKit.loadSample(st) });
+ 		}{
+-			loadingSamples = false;
++			st[\loading] = false;
+ 		};
+ 	}
+ 
+ 	*initClass {
+ 
+ 		var voiceParams, numVoices = 12;
++		var norns, state, osc, env;
+ 
+ 		StartUp.add {
+ 
++			// norns-ease: several norns on one SuperCollider server, each its own group (at the head
++			// of its og: into its out_b), voices, buffers and params; the norns is the port a message
++			// came in on (norns N sends to sclang's port + 10 * N; a stock norns: 0)
++			norns = IdentityDictionary.new;
++			state = { |recvPort|
++				var i = (recvPort - NetAddr.langPort) div: 10;
++				var ctx = if (i == 0) { Crone.context } { Crone.instance(i) !? _.context };
++				if (ctx.isNil) { ("smpkit: no norns on port" + recvPort).postln; nil } {
++					if (norns[i].isNil or: { norns[i][\ctx] !== ctx }) {
++						// a new norns on this slot: the buffers of the one before go
++						norns[i] !? { |old| old[\buffers].do { |b| b !? { b.free } } };
++						norns[i] = (ctx: ctx, index: i, params: voiceParams.collect(_.copy),
++							voices: Array.newClear(numVoices), buffers: Array.newClear(numVoices),
++							queue: Array.new(numVoices), loading: false);
++					};
++					norns[i]
++				}
++			};
++			osc = { |func, path|
++				OSCFunc.new({ |msg, time, addr, recvPort| state.(recvPort) !? { |st| func.(msg, st) } }, path)
++			};
++			// the fx mods' buses (~sendA, ~sendB) are the server's, not a norns': norns 0's only
++			env = { |st, key| if (st[\index] == 0) { currentEnvironment[key] } };
++
+ 			voiceParams = Array.fill(numVoices, {
+ 				Dictionary.newFrom([
+ 					\mainAmp, 1,
+@@ -247,22 +272,18 @@ NB_smpKit {
+ 				]);
+ 			});
+ 
+-			kitVoices = Array.newClear(numVoices);
+-			kitBuffers = Array.newClear(numVoices);
+-			loadQueue = Array.new(numVoices);
+-
+ 			// osc functions
+-			OSCFunc.new({ |msg|
+-				if (kitGroup.isNil) {
+-					NB_smpKit.addPlayer();
++			osc.({ |msg, st|
++				if (st[\group].isNil) {
++					NB_smpKit.addPlayer(st);
+ 					"smpkit initialzed".postln;
+ 				};
+ 			}, "/nb_smpkit/init");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var vox = msg[1].asInteger;
+ 				var vel = msg[2].asFloat;
+-				var syn;
++				var syn, kitVoices = st[\voices], kitBuffers = st[\buffers];
+ 				if (kitBuffers[vox].notNil) {
+ 					var def = if (kitBuffers[vox].numChannels > 1) {\smpkit_stereo} {\smpkit_mono};
+ 					if (kitVoices[vox].notNil) { kitVoices[vox].set(\gate, -1.05) };
+@@ -270,21 +291,22 @@ NB_smpKit {
+ 						[
+ 							\bfr, kitBuffers[vox],
+ 							\vel, vel,
+-							\sendABus, ~sendA ? Server.default.outputBus,
+-							\sendBBus, ~sendB ? Server.default.outputBus,
+-						] ++ voiceParams[vox].getPairs, target: kitGroup
++							\out, st[\ctx].out_b,
++							\sendABus, env.(st, \sendA) ? st[\ctx].out_b,
++							\sendBBus, env.(st, \sendB) ? st[\ctx].out_b,
++						] ++ st[\params][vox].getPairs, target: st[\group]
+ 					);
+ 					kitVoices[vox] = syn;
+ 					syn.onFree({ if (kitVoices[vox] === syn) {kitVoices[vox] = nil} });
+ 				};
+ 			}, "/nb_smpkit/trig");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var vox = msg[1].asInteger;
+ 				var buf = msg[2].asInteger;
+ 				var oct = msg[3].asInteger;
+ 				var vel = msg[4].asFloat;
+-				var syn;
++				var syn, kitVoices = st[\voices], kitBuffers = st[\buffers];
+ 				if (kitBuffers[buf].notNil) {
+ 					var def = if (kitBuffers[buf].numChannels > 1) {\smpkit_stereo} {\smpkit_mono};
+ 					if (kitVoices[vox].notNil) { kitVoices[vox].set(\gate, -1.05) };
+@@ -293,73 +315,75 @@ NB_smpKit {
+ 							\bfr, kitBuffers[buf],
+ 							\vel, vel,
+ 							\oct, oct,
+-							\sendABus, ~sendA ? Server.default.outputBus,
+-							\sendBBus, ~sendB ? Server.default.outputBus,
+-						] ++ voiceParams[vox].getPairs, target: kitGroup
++							\out, st[\ctx].out_b,
++							\sendABus, env.(st, \sendA) ? st[\ctx].out_b,
++							\sendBBus, env.(st, \sendB) ? st[\ctx].out_b,
++						] ++ st[\params][vox].getPairs, target: st[\group]
+ 					);
+ 					kitVoices[vox] = syn;
+ 					syn.onFree({ if (kitVoices[vox] === syn) {kitVoices[vox] = nil} });
+ 				};
+ 			}, "/nb_smpkit/play");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var vox = msg[1].asInteger;
+-				if (kitVoices[vox].notNil) { kitVoices[vox].set(\gate, 0) }
++				if (st[\voices][vox].notNil) { st[\voices][vox].set(\gate, 0) }
+ 			}, "/nb_smpkit/stop");
+ 
+-			OSCFunc.new({ |msg|
+-				if (kitGroup.notNil) { kitGroup.set(\gate, -1.05) }
++			osc.({ |msg, st|
++				if (st[\group].notNil) { st[\group].set(\gate, -1.05) }
+ 			}, "/nb_smpkit/panic");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var key = msg[1].asSymbol;
+ 				var val = msg[2].asFloat;
+-				if (kitGroup.notNil) {
+-					kitGroup.set(key, val);
++				if (st[\group].notNil) {
++					st[\group].set(key, val);
+ 				};
+ 				numVoices.do({ |vox|
+-					voiceParams[vox][key] = val;
++					st[\params][vox][key] = val;
+ 				});
+ 			}, "/nb_smpkit/set_glb_param");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var vox = msg[1].asInteger;
+ 				var key = msg[2].asSymbol;
+ 				var val = msg[3].asFloat;
+-				if (kitGroup.notNil) {
+-					kitVoices[vox].set(key, val);
++				if (st[\group].notNil) {
++					st[\voices][vox].set(key, val);
+ 				};
+-				voiceParams[vox][key] = val;
++				st[\params][vox][key] = val;
+ 			}, "/nb_smpkit/set_param");
+ 
+-			OSCFunc.new({ |msg|
+-				loadQueue = Array.new(numVoices);
+-				loadingSamples = false;
++			osc.({ |msg, st|
++				st[\queue] = Array.new(numVoices);
++				st[\loading] = false;
+ 			}, "/nb_smpkit/reset_loadqueue");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var vox = msg[1].asInteger;
+ 				var path = msg[2].asString;
+-				NB_smpKit.queueLoadSample(vox, path)
++				NB_smpKit.queueLoadSample(st, vox, path)
+ 			}, "/nb_smpkit/load_buffer");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				var vox = msg[1].asInteger;
+-				NB_smpKit.clearSample(vox)
++				NB_smpKit.clearSample(st, vox)
+ 			}, "/nb_smpkit/clear_buffer");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				numVoices.do({ |vox|
+-					NB_smpKit.clearSample(vox)
++					NB_smpKit.clearSample(st, vox)
+ 				});
+ 				"smpkit buffers freed".postln;
+ 			}, "/nb_smpkit/free_buffers");
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 				numVoices.do({ |vox|
+-					NB_smpKit.clearSample(vox)
++					NB_smpKit.clearSample(st, vox)
+ 				});
+-				kitGroup.free;
++				st[\group].free;
++				st[\group] = nil;
+ 				"smpkit removed".postln;
+ 			}, "/nb_smpkit/free_all");
+ 

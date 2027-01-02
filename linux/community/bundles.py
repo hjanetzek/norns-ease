@@ -77,7 +77,13 @@ OVERRIDES = {
     "phonotype": {"fixes": ["sc_asint"]},
     "bitters": {"fixes": ["plugin_copy"]},
     "splnkr": {"fixes": ["sc_rate"]},
-    "nb_mxsynths": {"fixes": ["sc_rate"]},
+    "nb_mxsynths": {"fixes": ["sc_rate", "nb_instance"]},
+    "nb_monamie": {"fixes": ["nb_instance"]},
+    "nb_smpKit": {"fixes": ["nb_instance"]},
+    "nb_tonic": {"fixes": ["nb_instance"]},
+    "nb_sidFM": {"fixes": ["nb_instance"]},
+    "nb_plak": {"fixes": ["nb_instance"]},
+    "nb_rudiments": {"fixes": ["nb_instance"]},
 }
 # what a recipe's patches fix (the "fixes" of an entry)
 FIXES = {
@@ -92,6 +98,7 @@ FIXES = {
     "sc_asint": "the engine calls .asInt, which SuperCollider 3.15 deprecates without an alternative: DeprecatedError then throws and every engine command fails. patch: .asInteger (the same method, not deprecated on 3.14 either)",
     "lattice": "the script uses norns' lattice library from norns 230105 on, expecting methods (reset_phase) that norns' lattice never got; its own lib/lattice.lua has them. patch: always include its own",
     "sc_open_comment": "a .sc file ends inside a /* comment, which SuperCollider 3.14 rejects (and with it the class library of every norns): append */",
+    "nb_instance": "an nb voice mod sends its OSC to sclang's port 57120 and plays on the server (Group.new(Server.default), bus 0, Crone.context): with several norns on one SuperCollider server every norns' notes land in norns 0's output. patch: send to its norns' port (57120 + 10 * NORNS_INSTANCE, 0 if unset); the SC side finds the norns from the port a message came in on ((recvPort - NetAddr.langPort) / 10), keeps groups, voices, params and buffers per norns, in its audio context (Crone.instance(N).context: its og or ig, its out_b, in_b)",
     "sc_rate": "a SynthDef gives Clip, Fold, Wrap, InRange or Schmidt at audio rate (.ar) a control-rate or constant first input, which SuperCollider 3.14 rejects (\"first input is not audio rate\", the SynthDef isn't built). patch: .kr where the result is a control, K2A.ar around the input where it must be audio",
 }
 NB_USE = re.compile(r"""(?:include|require)\s*\(?\s*["']nb/lib/nb["']""")

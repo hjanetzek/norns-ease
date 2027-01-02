@@ -1,0 +1,32 @@
+nb_rudiments: the voice (already into its norns' out_b, 01-sc_bus0) still landed in the server's
+default group: at the head of its norns' og. norns 0 from Crone.context (a stock norns has no
+Crone.instance).
+
+norns-community-recipes.py: the manifest's fix nb_instance.
+
+diff --git a/lib/nb_rudiments.sc b/lib/nb_rudiments.sc
+index c357d1b..bd01f74 100644
+--- a/lib/nb_rudiments.sc
++++ b/lib/nb_rudiments.sc
+@@ -38,8 +38,10 @@ Nb_rudiments {
+ 			}).add;
+ 
+ 			OSCFunc.new({ |msg, time, addr, recvPort|
+-				// norns-ease: the sending norns' instance (the 9th value, 0 if not sent) and its output
+-				var ctx = Crone.instance((msg[9] ? 0).asInteger) !? _.context;
++				// norns-ease: the sending norns' instance (the 9th value, 0 if not sent), its output and
++				// group (the head of its og); norns 0: Crone.context (a stock norns has no Crone.instance)
++				var n = (msg[9] ? 0).asInteger;
++				var ctx = if (n == 0) { Crone.context } { Crone.instance(n) !? _.context };
+ 				var args = [[ \rudiments_shape,
+                 \rudiments_freq,
+                 \rudiments_decay,
+@@ -49,7 +51,7 @@ Nb_rudiments {
+                 \rudiments_lfoSweep,
+                 \rudiments_gain],
+ 				msg[1..8]].lace;
+-                Synth.new(\nb_rudiments, args ++ [\out, ctx !? { ctx.out_b.index } ? 0]);
++                Synth.new(\nb_rudiments, args ++ [\out, ctx !? { ctx.out_b.index } ? 0], ctx !? { ctx.og }, \addToHead);
+ 			}, "/nb_rudiments/perc");
+ 		};
+ 	}

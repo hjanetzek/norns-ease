@@ -1,0 +1,177 @@
+nb_sidFM: with several norns on one SuperCollider server every norns' hits played in one group on the
+server (Group(Server.default)) into bus 0 (norns 0's output). the Lua (mod.lua, fs_sidfm.lua) sends
+to its norns' port (57120 + 10 * NORNS_INSTANCE), the SC side keeps a group (at the head of that
+norns' og) and voices per norns and plays into its out_b; ~sendA/~sendB only for norns 0.
+
+norns-community-recipes.py: the manifest's fix nb_instance.
+
+diff --git a/lib/fs_sidfm.lua b/lib/fs_sidfm.lua
+index 16d2120..f17380b 100644
+--- a/lib/fs_sidfm.lua
++++ b/lib/fs_sidfm.lua
+@@ -6,6 +6,8 @@
+ -- modified for sidFM preview @sonoCircuit
+ 
+ local fs = {}
++-- norns-ease: several norns on one SuperCollider server, norns N's sclang listens on 57120 + 10 * N
++local sc_dest = {'localhost', 57120 + 10 * (tonumber(os.getenv('NORNS_INSTANCE') or '0') or 0)}
+ 
+ local MIN_PREVIEW_INTERVAL = 0.1 -- seconds between preview restarts
+ 
+@@ -176,7 +178,7 @@ local function start()
+           table.insert(msg, v)
+         end
+         table.insert(msg, 1, 1)
+-        osc.send({'localhost', 57120}, '/sidfm/preview', msg)
++        osc.send(sc_dest, '/sidfm/preview', msg)
+       end
+     elseif filetype == "skit" then
+       local kit = tab.load(file)
+@@ -195,7 +197,7 @@ local function start()
+               table.insert(msg, v)
+             end
+             table.insert(msg, 1, i)
+-            osc.send({'localhost', 57120}, '/sidfm/preview', msg)
++            osc.send(sc_dest, '/sidfm/preview', msg)
+             clock.sleep(0.4)
+           end
+         end)
+diff --git a/lib/mod.lua b/lib/mod.lua
+index 8458d71..5ec87dd 100644
+--- a/lib/mod.lua
++++ b/lib/mod.lua
+@@ -4,6 +4,8 @@ local tx = require 'textentry'
+ local mu = require 'musicutil'
+ local md = require 'core/mods'
+ local fs = include 'nb_sidfm/lib/fs_sidfm'
++-- norns-ease: several norns on one SuperCollider server, norns N's sclang listens on 57120 + 10 * N
++local sc_dest = {'localhost', 57120 + 10 * (tonumber(os.getenv('NORNS_INSTANCE') or '0') or 0)}
+ 
+ 
+ local NUM_VOICES = 8
+@@ -296,7 +298,7 @@ local function trig_sidfm(voice, vel)
+   end
+   local slot = (voice - 1) -- sc is zero-indexed!
+   table.insert(msg, 1, slot)
+-  osc.send({'localhost', 57120}, '/sidfm/trig', msg)
++  osc.send(sc_dest, '/sidfm/trig', msg)
+ end
+ 
+ local function add_params()
+@@ -549,7 +551,7 @@ local function post_system()
+ end
+ 
+ local function pre_init()
+-  osc.send({'localhost', 57120}, '/sidfm/init')
++  osc.send(sc_dest, '/sidfm/init')
+   sidfm_add_player()
+ end
+ 
+diff --git a/lib/sidfm.sc b/lib/sidfm.sc
+index a854093..0a8a06a 100644
+--- a/lib/sidfm.sc
++++ b/lib/sidfm.sc
+@@ -4,11 +4,30 @@ Sidfm {
+ 
+ 	*initClass {
+ 
+-		var voxs, params, drmGroup;
++		var params, norns, state, osc, env;
+ 
+ 		StartUp.add {
+ 
+-			voxs = Array.newClear(8);
++			// norns-ease: several norns on one SuperCollider server, each its own group (at the head
++			// of its og: into its out_b) and voices; the norns is the port a message came in on
++			// (norns N sends to sclang's port + 10 * N; a stock norns: 0)
++			norns = IdentityDictionary.new;
++			state = { |recvPort|
++				var i = (recvPort - NetAddr.langPort) div: 10;
++				var ctx = if (i == 0) { Crone.context } { Crone.instance(i) !? _.context };
++				if (ctx.isNil) { ("sidFM: no norns on port" + recvPort).postln; nil } {
++					if (norns[i].isNil or: { norns[i][\ctx] !== ctx }) {
++						norns[i] = (ctx: ctx, index: i, voxs: Array.newClear(8));
++					};
++					norns[i]
++				}
++			};
++			osc = { |func, path|
++				OSCFunc.new({ |msg, time, addr, recvPort| state.(recvPort) !? { |st| func.(msg, st) } }, path)
++			};
++			// the fx mods' buses (~sendA, ~sendB) are the server's, not a norns': norns 0's only
++			env = { |st, key| if (st[\index] == 0) { currentEnvironment[key] } };
++
+ 			params = [
+ 				\pitch,
+ 				\tune,
+@@ -32,11 +51,11 @@ Sidfm {
+ 				\send_b
+ 			];
+ 
+-			OSCFunc.new({ |msg|
++			osc.({ |msg, st|
+ 
+-				if (drmGroup.isNil) {
++				if (st[\group].isNil) {
+ 
+-					drmGroup = Group(Server.default);
++					st[\group] = Group(st[\ctx].og, \addToHead);
+ 
+ 					SynthDef(\sidFM,{
+ 
+@@ -96,20 +115,21 @@ Sidfm {
+ 
+ 			}, "/sidfm/init");
+ 
+-			OSCFunc.new({ |msg|
+-				var drm;
++			osc.({ |msg, st|
++				var drm, voxs = st[\voxs];
+ 				var idx = msg[1];
+ 				var args = [params, msg[2..]].lace;
+ 
+-				if (drmGroup.notNil) {
++				if (st[\group].notNil) {
+ 
+ 					if (voxs[idx].notNil) { voxs[idx].release(0.05) };
+ 
+ 					drm = Synth.new(\sidFM,
+ 						[
+-							\sendABus, ~sendA ? Server.default.outputBus,
+-							\sendBBus, ~sendB ? Server.default.outputBus
+-						] ++ args, target: drmGroup
++							\out, st[\ctx].out_b,
++							\sendABus, env.(st, \sendA) ? st[\ctx].out_b,
++							\sendBBus, env.(st, \sendB) ? st[\ctx].out_b
++						] ++ args, target: st[\group]
+ 					);
+ 
+ 					drm.onFree {
+@@ -122,20 +142,21 @@ Sidfm {
+ 
+ 			}, "/sidfm/trig");
+ 
+-			OSCFunc.new({ |msg|
+-				var drm;
++			osc.({ |msg, st|
++				var drm, voxs = st[\voxs];
+ 				var idx = msg[1];
+ 				var args = msg[2..];
+ 
+-				if (drmGroup.notNil) {
++				if (st[\group].notNil) {
+ 
+ 					if (voxs[idx].notNil) { voxs[idx].release(0.05) };
+ 
+ 					drm = Synth.new(\sidFM,
+ 						[
+-							\sendABus, ~sendA ? Server.default.outputBus,
+-							\sendBBus, ~sendB ? Server.default.outputBus
+-						] ++ args, target: drmGroup
++							\out, st[\ctx].out_b,
++							\sendABus, env.(st, \sendA) ? st[\ctx].out_b,
++							\sendBBus, env.(st, \sendB) ? st[\ctx].out_b
++						] ++ args, target: st[\group]
+ 					);
+ 
+ 					drm.onFree {
