@@ -2,7 +2,7 @@
 """Load scripts in norns' engine build, as zynthian runs it, and report how each did.
 
     python3 linux/tests/scripts/load_all.py --home NORNS_HOME [--manifest linux/community/bundles.json]
-        [--only a,b] [--instances 4] [--settle 6] [--timeout 45] [-o results.json]
+        [--only a,b] [--instances 4] [--settle 6] [--timeout 45] [--mods a,b] [-o results.json]
 
 The scripts must be in NORNS_HOME/dust/code (the bundles linked there by norns-run, or copies).
 norns_host starts the shared SuperCollider server and the instances (norns-run --server,
@@ -61,6 +61,7 @@ def main():
     ap.add_argument("--on", type=int, default=None, help="load every script into this norns only (the others run idle)")
     ap.add_argument("--meter", default=None, help="a file of '<monotonic s> rms1 .. rms8' lines (SuperCollider's outputs, e.g. "
                     "linux/tests/scripts/jrms.c): each result gets the loudest level per output pair while the script settled")
+    ap.add_argument("--mods", default=None, help="the mods each norns loads, \"a,b\" (NORNS_MODS; \"\" none); default: the home's system.mods")
     ap.add_argument("-o", "--output", default="load_all.json")
     a = ap.parse_args()
     home = os.path.abspath(a.home)
@@ -81,7 +82,8 @@ def main():
     if a.on is not None:
         a.instances = max(a.instances, a.on + 1)
     host = NornsHost(home, max_instances=a.instances)
-    insts = [host.start(n) for n in range(a.instances)]
+    mods = None if a.mods is None else [m for m in a.mods.split(",") if m]
+    insts = [host.start(n, mods=mods) for n in range(a.instances)]
     if a.on is not None:
         insts = [i for i in insts if i.n == a.on]
     busy = {}  # n -> dict(folder, path, t0, offset, done_t)
