@@ -72,6 +72,11 @@ static void *clock_host_run(void *p) {
         memset(&m, 0, sizeof(m));
         int rolling = 0;
         if (jack_client_get_transport(&m.beat, &m.tempo, &m.jack_frame, &rolling)) {
+            // starting (a start, a locate): nothing to take yet, the clock runs on as it was
+            if (rolling == 2) {
+                usleep(CLOCK_HOST_POLL_MS * 1000);
+                continue;
+            }
             m.flags = CLOCK_HOST_CONNECTED | (rolling ? CLOCK_HOST_PLAYING : 0u);
         }
         if (m.flags != 0 || clock_host_get_state() != 0) {

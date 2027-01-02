@@ -72,8 +72,10 @@ int jack_client_get_transport(double *beat, double *tempo, uint32_t *frame, int 
     *tempo = pos.beats_per_minute;
     *frame = (uint32_t)jack_time_to_frames(jack_client, pos.usecs);
     // Starting: JACK passes through it on a start and on every locate or reposition while
-    // rolling (a loop): that is no stop, the beat just moves
-    *rolling = state == JackTransportRolling || state == JackTransportStarting;
+    // rolling (a loop), until its slow-sync clients are ready: no stop, but no position either
+    // (the frame stands still, and jack_transport as timebase master publishes a nonsense bar
+    // every cycle meanwhile): 2, for the caller to keep what it has until JACK rolls
+    *rolling = state == JackTransportRolling ? 1 : state == JackTransportStarting ? 2 : 0;
     return 1;
 }
 
